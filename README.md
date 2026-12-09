@@ -14,8 +14,13 @@ burada saklanmaz.
     001.txt
     002.txt
     ...
+    cover.jpg
     status.json
 ```
+
+- `cover.jpg`: kitabın kapağı (orijinal epub'tan çıkarılır, ~400px). Varsa okuyucu
+  ve izleme siteleri buradan gösterir; yoksa yer tutucu kullanılır. Pipeline
+  yazar, elle düzenlenmez.
 
 - Bölüm dosyaları sıfırla doldurulur (`001`, `002`, ...) ki sıralama bozulmasın.
   Dosya numarası sırayla bölüm sırasıdır; web sitesindeki bölüm sırası bununla
