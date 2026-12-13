@@ -21,6 +21,9 @@ burada saklanmaz.
 - `cover.jpg`: kitabın kapağı (orijinal epub'tan çıkarılır, ~400px). Varsa okuyucu
   ve izleme siteleri buradan gösterir; yoksa yer tutucu kullanılır. Pipeline
   yazar, elle düzenlenmez.
+- `.golden/<slug>/`: okuyucu önerilerinden birleşenlerin önce/sonra çiftleri (çeviri
+  kalitesi için aday havuzu). Her öneri PR'ıyla gelir, yalnızca birleşince girer. Hiçbir
+  çeviri promptuna kendiliğinden aktarılmaz; hangi çiftin kullanılacağını insan seçer.
 
 - Bölüm dosyaları sıfırla doldurulur (`001`, `002`, ...) ki sıralama bozulmasın.
   Dosya numarası sırayla bölüm sırasıdır; web sitesindeki bölüm sırası bununla
