@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "slug": "knh-1",
+  "series": "kusuriya",
+  "chapter": "001",
+  "chapter_title": "Bölüm 1: Maomao",
+  "branch": "oneri/knh-1-001-20261212200754",
+  "created": "20261212200754",
+  "pairs": [
+    {
+      "id": "backfill-1",
+      "before": "varışlarından",
+      "after": "buraya getirilmeden",
+      "context_before": "buraya zorla getirilmişti. Ve",
+      "context_after": "önce onlara ahlak kurallarının",
+      "note": "Önerideki 'önce önce' tekrarı birleştirmeden önce elle düzeltildi; 'after' birleşen son metindir."
+    },
+    {
+      "id": "backfill-2",
+      "before": "aşılsa da, harfler aşılmamıştı.",
+      "after": "öğretilse de, harfler öğretilmemişti.",
+      "context_before": "onlara ahlak kurallarının temelleri",
+      "context_after": "Maomao, kırsaldan kaçırılan kızların",
+      "note": ""
+    },
+    {
+      "id": "backfill-3",
+      "before": "hizmetkâzdı.",
+      "after": "hizmetkârdı.",
+      "context_before": "bir pozisyonda olan bir",
+      "context_after": "Sarayda arkasında kimse olmayan,",
+      "note": ""
+    }
+  ]
+}
