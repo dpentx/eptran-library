@@ -11,7 +11,7 @@ except ImportError:
     from lupa import LuaRuntime
 D = sys.argv[1]
 L = LuaRuntime(unpack_returned_tuples=True)
-for f in ("main.lua", "eptranlib.lua", "_meta.lua", "eptranshelf.lua"):
+for f in ("main.lua", "eptranlib.lua", "_meta.lua", "eptranshelf.lua", "eptranupdate.lua"):
     src = open(f"{D}/{f}", encoding="utf-8").read()
     ok, err = L.eval("function(s, n) local f, e = (loadstring or load)(s, n); return f ~= nil, e end")(src, f)
     assert ok, (f, err)
@@ -182,3 +182,287 @@ assert(done_called, "yenileme done")
 assert(Shelf.register({ ui = {} }) == false)
 """)
 print("eptranshelf: uçtan uca testler geçti")
+
+# --- eptranupdate.lua: kendini güncelleme (gerçek geçici klasörde; lfs Python'dan taklit) ---
+import os as _os, tempfile as _tf, shutil as _sh
+L3 = LuaRuntime(unpack_returned_tuples=True)
+L3.execute(f'package.path = "{D}/?.lua;" .. package.path')
+_g = L3.globals()
+def _attr(p, what=None):
+    if _os.path.isdir(p): return "directory"
+    if _os.path.isfile(p): return "file" if what in (None, "mode") else _os.path.getsize(p)
+    return None
+_g.py_attr = _attr
+_g.py_list = lambda p: L3.table_from(sorted(_os.listdir(p)))
+_g.py_mkdir = lambda p: (_os.mkdir(p) or True)
+_g.py_rmdir = lambda p: (_os.rmdir(p) or True)
+L3.execute(r"""
+package.loaded["libs/libkoreader-lfs"] = {
+  attributes = function(p, what) return py_attr(p, what) end,
+  mkdir = function(p) return py_mkdir(p) end,
+  rmdir = function(p) return py_rmdir(p) end,
+  dir = function(p)
+    local names, i = py_list(p), 0
+    return function() i = i + 1; return names[i] end
+  end,
+}
+""")
+_root = _tf.mkdtemp(prefix="eptran-upd-")
+_plug = _os.path.join(_root, "plugins", "eptran.koplugin")
+_os.makedirs(_plug)
+for name, body in {"main.lua": "return 1", "_meta.lua": "return {}", "eptranlib.lua": 'local M={} M.PLUGIN_VERSION = "1.3.0" return M',
+                   "eptranshelf.lua": "return {}", "eptranupdate.lua": "return {}"}.items():
+    open(_os.path.join(_plug, name), "w").write(body)
+_g.PLUG = _plug
+import zipfile as _zf0
+_okzip = _os.path.join(_root, "tam.zip")
+with _zf0.ZipFile(_okzip, "w", _zf0.ZIP_DEFLATED) as _z0:
+    _z0.writestr("eptran.koplugin/main.lua", "return 2\n" * 500)
+_b0 = open(_okzip, "rb").read()
+open(_os.path.join(_root, "yarim.zip"), "wb").write(_b0[: len(_b0) // 2])
+open(_os.path.join(_root, "sinirda.zip"), "wb").write(_b0[: -22])  # yalnızca son kayıt eksik
+_cmt = _os.path.join(_root, "yorumlu.zip")
+with _zf0.ZipFile(_cmt, "w") as _z0:
+    _z0.writestr("a.txt", "PK\x05\x06 içerikte imza")
+    _z0.comment = b"yorum PK\x05\x06 burada"
+_g.OKZIP, _g.ROOT3 = _okzip, _root
+r = L3.execute(r"""
+local U = require("eptranupdate")
+-- sahte ffi/archiver: zip içeriği bellekte
+local function fakeArchiver(entries)
+  local R = {}
+  function R:new() return setmetatable({ entries = entries }, { __index = R }) end
+  function R:open() return true end
+  function R:iterate()
+    local i = 0
+    return function() i = i + 1; local e = self.entries[i]; if e then return { path = e[1], mode = e[3] or "file", size = #e[2] } end end
+  end
+  function R:extractToMemory(p) for _, e in ipairs(self.entries) do if e[1] == p then return e[2] end end end
+  function R:close() end
+  return { Reader = R }
+end
+local NEW = {
+  { "eptran.koplugin/", "", "directory" },
+  { "eptran.koplugin/main.lua", "return 2" },
+  { "eptran.koplugin/_meta.lua", "return { name = 'eptran' }" },
+  { "eptran.koplugin/eptranlib.lua", 'local M={} M.PLUGIN_VERSION = "1.3.1" return M' },
+  { "eptran.koplugin/eptranshelf.lua", "return {}" },
+  { "eptran.koplugin/eptranupdate.lua", "return {}" },
+  { "eptran.koplugin/../kotu.lua", "os.exit()" },
+  { "baska/x.lua", "return 0" },
+}
+local files = assert(U.readZipArchiver(OKZIP, fakeArchiver(NEW)))
+assert(files["main.lua"] == "return 2" and files["../kotu.lua"] == nil and files["x.lua"] == nil)
+-- doğrulama: beklenen sürüm, eksik dosya, bozuk lua
+assert(U.validate(files, "1.3.1", loadstring) == "1.3.1")
+local v, why = U.validate(files, "1.3.2", loadstring); assert(v == nil and why:find("beklenen 1.3.2"))
+local broken = {}; for k, c in pairs(files) do broken[k] = c end; broken["main.lua"] = "return ((("
+v, why = U.validate(broken, nil, loadstring); assert(v == nil and why:find("bozuk dosya: main.lua"))
+local missing = {}; for k, c in pairs(files) do missing[k] = c end; missing["eptranshelf.lua"] = nil
+v, why = U.validate(missing, nil, loadstring); assert(v == nil and why:find("eksik dosya"))
+-- kurulum: yedek alınır, yeni dosyalar yazılır
+assert(not U.hasBackup(PLUG))
+assert(U.install(PLUG, files))
+local fh = io.open(PLUG .. "/main.lua"); local now = fh:read("*a"); fh:close()
+assert(now == "return 2", now)
+assert(U.hasBackup(PLUG))
+-- önceki sürüme dönüş
+assert(U.restore(PLUG))
+fh = io.open(PLUG .. "/main.lua"); now = fh:read("*a"); fh:close()
+assert(now == "return 1", now)
+-- yazma hatası: eski dosyaların hiçbirine dokunulmaz, geçici dosyalar temizlenir
+py_mkdir(PLUG .. "/main.lua.yeni")  -- bu adla dosya yazılamaz
+local okx, ex = U.install(PLUG, files)
+assert(okx == nil and ex:find("dokunulmadı"), ex)
+for _, n in ipairs({ "main.lua", "eptranlib.lua", "_meta.lua" }) do
+  fh = io.open(PLUG .. "/" .. n); now = fh:read("*a"); fh:close()
+  assert(not now:find("1.3.1") and now ~= "return 2", n .. ": " .. now)
+end
+for name in require("libs/libkoreader-lfs").dir(PLUG) do assert(not name:find("%.yeni$"), name) end
+-- eski KOReader yolu: unpack ile geçici klasöre açılmış gibi
+local staging = PLUG:match("^(.*)/[^/]+$") .. "/" .. U.STAGING
+local files2 = assert(U.readZipUnpack(OKZIP, function(_, dest)
+  local d = dest .. "/eptran.koplugin"; U.makePath(d)
+  for _, e in ipairs(NEW) do
+    local rel = U.safeEntry(e[1]); if rel and not rel:find("/") and (e[3] or "file") == "file" then
+      local f = io.open(d .. "/" .. rel, "wb"); f:write(e[2]); f:close() end
+  end
+  return true
+end, staging))
+assert(files2["eptranlib.lua"]:find("1.3.1"))
+local lfs = require("libs/libkoreader-lfs")
+assert(lfs.attributes(staging, "mode") == nil, "geçici klasör silindi")
+-- güvenli yol kontrolü
+assert(U.safeEntry("eptran.koplugin/a/b.lua") == "a/b.lua")
+-- listeleme sessizce erken biterse (yarım indirme) arşivin hata bilgisi yüzünden reddedilir
+local cut = fakeArchiver({ NEW[1], NEW[2] })
+function cut.Reader:open() self.err = "Truncated input file"; return true end
+local f3, e3 = U.readZipArchiver(OKZIP, cut)
+assert(f3 == nil and e3:find("yarım"), e3)
+-- zip bütünlüğü: tam / yarım / yalnızca son kaydı eksik / yorumlu / olmayan dosya
+assert(U.zipComplete(OKZIP) == true)
+assert(U.zipComplete(ROOT3 .. "/yarim.zip") == false)
+assert(U.zipComplete(ROOT3 .. "/sinirda.zip") == false)
+assert(U.zipComplete(ROOT3 .. "/yorumlu.zip") == true)
+assert(U.zipComplete(ROOT3 .. "/yok.zip") == false)
+local f4, e4 = U.readZipArchiver(ROOT3 .. "/yarim.zip", fakeArchiver(NEW))
+assert(f4 == nil and e4:find("yarım inmiş"), e4)
+assert(U.safeEntry("eptran.koplugin//x") == nil and U.safeEntry("eptran.koplugin/x y.lua") == nil)
+return "ok"
+""")
+_sh.rmtree(_root, ignore_errors=True)
+print("eptranupdate: testler geçti")
+
+# --- main.lua: kendini güncelleme akışı uçtan uca (KOReader modülleri taklit edilir) ---
+import re as _re, zipfile as _zf, io as _io, json as _json
+L4 = LuaRuntime(unpack_returned_tuples=True)
+L4.execute(f'package.path = "{D}/?.lua;" .. package.path')
+g4 = L4.globals()
+root4 = _tf.mkdtemp(prefix="eptran-main-")
+plug4 = _os.path.join(root4, "plugins", "eptran.koplugin")
+_os.makedirs(plug4)
+OLD = {"main.lua": "return 'eski'", "_meta.lua": "return {}", "eptranshelf.lua": "return {}",
+       "eptranlib.lua": 'local M = {} M.PLUGIN_VERSION = "1.2.0" return M'}
+for n, b in OLD.items():
+    open(_os.path.join(plug4, n), "w").write(b)
+NEWVER = _re.search(r'PLUGIN_VERSION\s*=\s*"([\d.]+)"', open(f"{D}/eptranlib.lua", encoding="utf-8").read()).group(1)
+_buf = _io.BytesIO()
+with _zf.ZipFile(_buf, "w", _zf.ZIP_DEFLATED) as _z:  # CI'deki "zip -qr" ile aynı düzen
+    _z.writestr("eptran.koplugin/", "")
+    for _n in sorted(_os.listdir(D)):
+        if _os.path.isfile(f"{D}/{_n}"):
+            _z.write(f"{D}/{_n}", "eptran.koplugin/" + _n)
+HTTP = {"https://objects.example/eptran.koplugin.zip": _buf.getvalue(),
+        L4.eval('require("eptranlib").VERSION_URL'): _json.dumps({"surum": NEWVER, "not": "deneme"}).encode()}
+def _zip_entries(path):
+    try:
+        z = _zf.ZipFile(path)
+    except Exception as e:
+        return None, str(e)
+    return L4.table_from([L4.table_from({"path": i.filename, "mode": "directory" if i.is_dir() else "file",
+                                         "size": i.file_size}) for i in z.infolist()]), None
+g4.py_attr = _attr
+g4.py_list = lambda p: L4.table_from(sorted(_os.listdir(p)))
+g4.py_mkdir = lambda p: (_os.mkdir(p) or True)
+g4.py_rmdir = lambda p: (_os.rmdir(p) or True)
+g4.py_makedirs = lambda p: (_os.makedirs(p, exist_ok=True) or True)
+g4.py_zip_entries = _zip_entries
+g4.py_zip_read = lambda path, name: _zf.ZipFile(path).read(name)
+g4.py_http_body = lambda url: HTTP.get(url)
+g4.py_json = lambda s: L4.table_from(_json.loads(s))
+g4.ROOT, g4.PLUG = root4, plug4
+L4.execute(r"""
+local function W() return {
+  new = function(self, o) o = o or {}; o._class = self; return o end,
+  extend = function(self, o) o = o or {}; return setmetatable(o, { __index = self }) end,
+} end
+InfoMessage, ConfirmBox = W(), W()
+shown, restart_text = {}, nil
+local P = package.loaded
+P["ui/widget/infomessage"], P["ui/widget/confirmbox"] = InfoMessage, ConfirmBox
+P["ui/widget/inputdialog"], P["ui/widget/menu"], P["ui/widget/container/widgetcontainer"] = W(), W(), W()
+P["datastorage"] = { getDataDir = function() return ROOT end, getSettingsDir = function() return ROOT end }
+P["luasettings"] = { open = function() return {} end }
+P["ui/network/manager"] = { runWhenOnline = function(_, f) f() end, isOnline = function() return true end }
+P["ui/uimanager"] = {
+  show = function(_, w) shown[#shown + 1] = w end, close = function() end, forceRePaint = function() end,
+  askForRestart = function(_, text) restart_text = text end,
+  scheduleIn = function() end, nextTick = function() end, unschedule = function() end,
+}
+P["json"] = { decode = function(s) return py_json(s) end, encode = function() return "{}" end }
+P["libs/libkoreader-lfs"] = {
+  attributes = function(p, what) return py_attr(p, what) end,
+  mkdir = function(p) return py_mkdir(p) end, rmdir = function(p) return py_rmdir(p) end,
+  dir = function(p) local names, i = py_list(p), 0; return function() i = i + 1; return names[i] end end,
+}
+P["logger"] = { warn = print, info = function() end, dbg = function() end, err = print }
+P["ltn12"] = {
+  sink = {
+    file = function(fh) return function(c) if c then fh:write(c) else fh:close() end return 1 end end,
+    table = function(t) return function(c) if c then t[#t + 1] = c end return 1 end end,
+  },
+  source = { string = function(s) return function() local x = s; s = nil; return x end end },
+}
+P["socket"] = { skip = function(d, ...) return select(d + 1, ...) end }
+P["socketutil"] = { set_timeout = function() end, reset_timeout = function() end }
+P["util"] = { makePath = function(p) return py_makedirs(p) end }
+P["ffi/util"] = { template = function(s, ...)
+  local a = { ... }; return (s:gsub("%%(%d)", function(i) return tostring(a[tonumber(i)]) end)) end }
+P["eptranshelf"] = { register = function() end }
+http_log = {}
+P["socket.http"] = { request = function(t)
+  http_log[#http_log + 1] = t.url
+  if t.url == require("eptranupdate").ZIP_URL then
+    return 1, 302, { location = "https://objects.example/eptran.koplugin.zip" }
+  end
+  local body = py_http_body(t.url)
+  if not body then return 1, 404, {} end
+  t.sink(body); t.sink(nil)
+  return 1, 200, {}
+end }
+local R = {}; R.__index = R
+function R:new() return setmetatable({}, R) end
+function R:open(p)
+  local list, err = py_zip_entries(p)
+  if not list then self.err = err; return nil end
+  self.list, self.file = list, p; return true
+end
+function R:iterate() local i, list = 0, self.list; return function() i = i + 1; return list[i] end end
+function R:extractToMemory(name) return py_zip_read(self.file, name) end
+function R:close() end
+ARCHIVER = { Reader = R }
+P["ffi/archiver"] = ARCHIVER
+""")
+L4.execute(f'Eptran = dofile("{D}/main.lua")')
+L4.execute(r"""
+local saved = {}
+inst = setmetatable({ path = PLUG, settings = {
+  readSetting = function(_, k) return saved[k] end, saveSetting = function(_, k, v) saved[k] = v end,
+  flush = function() end,
+} }, { __index = Eptran })
+""")
+def _read(p):
+    return open(p, "rb").read()
+def _last():
+    return L4.eval("shown[#shown]")
+# 1) Yeni sürüm bildirimi -> "Güncelle" -> indir (yönlendirmeli), doğrula, yedekle, kur
+L4.execute('require("eptranlib").PLUGIN_VERSION = "1.2.0"')
+L4.execute("inst:checkPluginVersion(false)")
+box = _last()
+assert box["ok_text"] == "Güncelle" and NEWVER in box["text"], box["text"]
+box["ok_callback"]()
+assert L4.eval("restart_text") and NEWVER in L4.eval("restart_text"), _last()["text"]
+for _n in _os.listdir(D):
+    if _os.path.isfile(f"{D}/{_n}"):
+        assert _read(f"{plug4}/{_n}") == _read(f"{D}/{_n}"), _n
+_bak = _os.path.join(root4, "plugins", ".eptran.koplugin.yedek")
+assert all(_read(f"{_bak}/{n}") == b.encode() for n, b in OLD.items())
+assert not _os.path.exists(f"{root4}/cache/eptran.koplugin.zip"), "indirilen zip silinmeli"
+assert not _os.path.exists(_os.path.join(root4, "plugins", ".eptran-guncelleme"))
+assert L4.eval("http_log[#http_log]") == "https://objects.example/eptran.koplugin.zip"
+# 2) Release henüz eski sürümdeyse kurulmaz, dosyalara dokunulmaz
+L4.execute("restart_text = nil; inst:selfUpdate('9.9.9')")
+_msg = _last()["text"]
+assert "beklenen 9.9.9" in _msg and "Elle güncelleme" in _msg and L4.eval("restart_text") is None, _msg
+assert _read(f"{plug4}/main.lua") == _read(f"{D}/main.lua")
+# 3) Önceki sürüme dönüş
+assert L4.eval("require('eptranupdate').hasBackup(PLUG)") is True
+L4.execute("inst:rollbackPlugin()")
+_last()["ok_callback"]()
+assert _read(f"{plug4}/main.lua") == b"return 'eski'" and "Önceki sürüm" in L4.eval("restart_text")
+# 4) İndirme başarısız -> elle kurulum tarifi
+HTTP.pop("https://objects.example/eptran.koplugin.zip")
+L4.execute("inst:selfUpdate(nil)")
+assert "indirilemedi" in _last()["text"] and "Elle güncelleme" in _last()["text"], _last()["text"]
+# 5) Zip açacak araç yoksa (çok eski KOReader) -> elle kurulum tarifi
+HTTP["https://objects.example/eptran.koplugin.zip"] = _buf.getvalue()
+L4.execute(r"""
+package.loaded["ffi/archiver"] = nil
+package.preload["ffi/archiver"] = function() error("libarchive yok") end
+package.loaded["device"] = {}
+inst:selfUpdate(nil)
+""")
+assert "zip açılamıyor" in _last()["text"], _last()["text"]
+assert _read(f"{plug4}/main.lua") == b"return 'eski'"
+_sh.rmtree(root4, ignore_errors=True)
+print("main.lua güncelleme akışı: uçtan uca testler geçti")

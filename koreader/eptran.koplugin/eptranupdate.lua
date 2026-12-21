@@ -91,8 +91,33 @@ function M.safeEntry(path)
     return rel
 end
 
+--- Zip tam inmiş mi: tam bir zip, dosyanın tam sonunda biten "merkez dizin sonu" kaydı (PK\5\6
+--- + yorum) taşır; yarım inen dosyada bu kayıt olmaz. (libarchive, dosya sınırında kesilmiş
+--- bir zip'i hata vermeden "bitti" sayabiliyor; bu denetim o durumu yakalar.)
+function M.zipComplete(path)
+    local fh = io.open(path, "rb")
+    if not fh then return false end
+    local size = fh:seek("end")
+    if not size or size < 22 then fh:close(); return false end
+    local n = math.min(size, 22 + 65535)
+    fh:seek("set", size - n)
+    local tail = fh:read(n) or ""
+    fh:close()
+    local init = 1
+    while true do
+        local s = tail:find("PK\5\6", init, true)
+        if not s then return false end
+        local lo, hi = tail:byte(s + 20, s + 21)
+        if lo and hi and s + 21 + lo + hi * 256 == #tail then return true end
+        init = s + 1
+    end
+end
+
+local INCOMPLETE = "zip yarım inmiş ya da bozuk (bağlantını kontrol edip yeniden dene)"
+
 --- Zip içeriği belleğe: { [göreli_yol] = içerik }. archiver = require("ffi/archiver").
 function M.readZipArchiver(zip_path, archiver)
+    if not M.zipComplete(zip_path) then return nil, INCOMPLETE end
     local arc = archiver.Reader:new()
     if not arc:open(zip_path) then
         return nil, "zip açılamadı: " .. tostring(arc.err or "?")
@@ -107,12 +132,20 @@ function M.readZipArchiver(zip_path, archiver)
             paths[#paths + 1] = entry.path
         end
     end
+    if arc.err then
+        -- Yarım inen zip'te listeleme hata vermeden erken biter; hata bilgisi arc.err'de kalır
+        -- (close() onu sildiği için önce alınır).
+        local err = arc.err
+        arc:close()
+        return nil, "zip bozuk ya da yarım inmiş: " .. tostring(err)
+    end
     local files = {}
     for _, p in ipairs(paths) do
         local content = arc:extractToMemory(p)
         if not content then
+            local err = arc.err
             arc:close()
-            return nil, "okunamadı: " .. p
+            return nil, "okunamadı: " .. p .. (err and (" (" .. tostring(err) .. ")") or "")
         end
         files[M.safeEntry(p)] = content
     end
@@ -122,6 +155,7 @@ end
 
 --- Eski KOReader: Device:unpackArchive ile geçici klasöre açıp dosyaları oku (düz klasör).
 function M.readZipUnpack(zip_path, unpack, staging)
+    if not M.zipComplete(zip_path) then return nil, INCOMPLETE end
     M.removeTree(staging)
     local okp, perr = M.makePath(staging)
     if not okp then return nil, "geçici klasör açılamadı: " .. tostring(perr) end
@@ -195,21 +229,51 @@ local function copyFlat(from, to)
     return true
 end
 
---- Kurulum: yedek al, yeni dosyaları yaz; hata olursa yedekten geri yükle.
+--- Kurulum: yedek al; yeni dosyaları önce geçici adla (".yeni") yaz, hepsi yazılınca yerlerine
+--- taşı. Yer yoksa ya da yazılamazsa eski dosyalara hiç dokunulmaz; taşıma sırasında bir sorun
+--- olursa yedekten geri yüklenir. (Eski ve yeni dosyaların karıştığı an böylece çok kısa kalır.)
 function M.install(plugin_dir, files)
     local parent = parentOf(plugin_dir)
     if not parent then return nil, "eklenti klasörü bulunamadı" end
     local backup = parent .. "/" .. M.BACKUP
     local okb, berr = copyFlat(plugin_dir, backup)
     if not okb then return nil, "eski sürüm yedeklenemedi: " .. tostring(berr) end
-    for rel, content in pairs(files) do
+    local names = {}
+    for rel in pairs(files) do names[#names + 1] = rel end
+    table.sort(names)
+    local staged = {}
+    local function cleanup()
+        for _, tmp in ipairs(staged) do os.remove(tmp) end
+    end
+    for _, rel in ipairs(names) do
         local target = plugin_dir .. "/" .. rel
         local dir = parentOf(target)
-        local okd = dir == plugin_dir or M.makePath(dir)
-        local okw, werr = okd and writeFile(target, content)
+        if dir ~= plugin_dir and not M.makePath(dir) then
+            cleanup()
+            return nil, "klasör açılamadı (" .. rel .. "); eski sürüme dokunulmadı"
+        end
+        local tmp = target .. ".yeni"
+        local okw, werr = writeFile(tmp, files[rel])
         if not okw then
-            M.restore(plugin_dir)
-            return nil, "yazılamadı (" .. rel .. "): " .. tostring(werr) .. "; eski sürüm geri yüklendi"
+            os.remove(tmp)
+            cleanup()
+            return nil, "yazılamadı (" .. rel .. "): " .. tostring(werr) .. "; eski sürüme dokunulmadı"
+        end
+        staged[#staged + 1] = tmp
+    end
+    for _, rel in ipairs(names) do
+        local target = plugin_dir .. "/" .. rel
+        local tmp = target .. ".yeni"
+        if not os.rename(tmp, target) then
+            -- Bazı dosya sistemleri var olan dosyanın üzerine taşımaz: doğrudan yaz.
+            local okw = writeFile(target, files[rel])
+            os.remove(tmp)
+            if not okw then
+                cleanup()
+                local okr = M.restore(plugin_dir)
+                return nil, "yerine konamadı (" .. rel .. "); "
+                    .. (okr and "eski sürüm geri yüklendi" or "eski sürüm geri yüklenemedi, elle kur")
+            end
         end
     end
     return true

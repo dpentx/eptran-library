@@ -50,11 +50,31 @@ Bookshelf kurulu değilse eklenti eskisi gibi çalışır (Araçlar → eptran).
 Ayarlar → Dokunma ve hareketler → Hareket yöneticisi'nden bir harekete (ör. köşeye dokunma)
 atanabilir, Bookshelf'in başlat menüsüne de eklenebilir.
 
-## Sürüm
+## Sürüm ve güncelleme
 
 Eklentinin sürümü `eptranlib.lua`'daki `PLUGIN_VERSION`'dadır. Eklentiyi değiştiren her
-değişiklikte bu ve `koreader/version.json`'daki `surum` birlikte artırılır; eklenti daha yeni
-bir sürüm görünce kullanıcıya bir kez haber verir. Testler (KOReader olmadan, LuaJIT ile):
+değişiklikte bu ve `koreader/version.json`'daki `surum` birlikte artırılır.
+
+1.3.0'dan itibaren eklenti kendini günceller (sessizce değil, onayla): daha yeni bir sürüm
+görünce "Güncelle" diye sorar. Güncelleyici (`eptranupdate.lua`):
+
+1. Release'teki zip'i indirir ve tam inip inmediğine bakar (zip'in sonundaki merkez dizin
+   kaydı; yarım inen dosya reddedilir).
+2. KOReader'ın arşiv kütüphanesiyle (`ffi/archiver`; eski sürümlerde `Device:unpackArchive`)
+   açar. Yalnızca `eptran.koplugin/` altındaki sade adlı dosyaları alır.
+3. Doğrular: gerekli dosyalar var mı, sürüm beklenen sürüm mü (Release henüz yenilenmediyse
+   eski zip kurulmaz), her `.lua` dosyası derleniyor mu.
+4. Mevcut dosyaları `plugins/.eptran.koplugin.yedek` klasörüne yedekler, yenilerini önce
+   geçici adla (`.yeni`) yazar, hepsi yazılınca yerlerine taşır. Yazılamazsa eski dosyalara
+   dokunulmaz; taşımada sorun olursa yedek geri konur.
+
+Menüdeki "Eklentinin önceki sürümüne dön" yedeği geri yükler. Zip açılamazsa ya da bir adım
+başarısız olursa elle kurulum tarifi gösterilir. 1.2.0 ve öncesinden 1.3.0'a geçiş bir
+kereliğine elle yapılır.
+
+Testler (`tests/test_koplugin.py`, CI'da da çalışır) güncelleme akışını KOReader modüllerini
+taklit ederek uçtan uca dener: yönlendirmeli indirme, doğrulama, yedekleme, kurulum, sürüm
+uyuşmazlığı, yarım indirme, yazma hatası, geri dönüş ve zip açacak araç olmayan eski KOReader. Testler (KOReader olmadan, LuaJIT ile):
 
 ```
 pip install lupa
