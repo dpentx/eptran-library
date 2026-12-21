@@ -330,6 +330,7 @@ function Eptran:onVolume(vol, state, series)
     end
     local detail = vol.baslik
     if vol.bolum_sayisi then detail = detail .. T("\n%1 bölüm", vol.bolum_sayisi) end
+    if vol.ozet then detail = detail .. "\n\n" .. vol.ozet end
     if state == "guncel" or state == "bilinmiyor" then
         UIManager:show(ConfirmBox:new{
             text = detail .. "\n\nCihazda var.",

@@ -169,6 +169,7 @@ function M.parseCatalog(data)
                         yazar = type(v.yazar) == "string" and v.yazar or nil,
                         bolum_sayisi = tonumber(v.bolum_sayisi),
                         epub = v.epub,
+                        ozet = type(v.ozet) == "string" and v.ozet ~= "" and v.ozet or nil,
                     }
                 end
             end

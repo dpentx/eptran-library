@@ -11,6 +11,8 @@ burada saklanmaz.
 - **Epub:** her cilt, etiketi cilt slug'ı olan Release'te (`<slug>_tr.epub`).
 - **KOReader:** [`koreader/`](koreader/README.md) altındaki eklenti kütüphaneyi listeler,
   indirir, güncellemeleri bildirir ve okurken düzeltme önermeyi sağlar.
+- **OPDS:** her OPDS destekli okuyucu (KOReader, Moon+ Reader, Thorium...) okuyucu sitesinin
+  `/opds` adresini katalog olarak ekleyip ciltleri doğrudan indirebilir.
 
 ## Yapı
 
@@ -24,6 +26,8 @@ catalog.json
     ...
     cover.jpg
     status.json
+    ozet.json      (varsa)
+    hafiza.json    (varsa)
 ```
 
 - `catalog.json`: bütün serilerin `index.json`'larının özeti (ciltler doğal sırayla, kapak
@@ -32,6 +36,12 @@ catalog.json
 - `cover.jpg`: kitabın kapağı (orijinal epub'tan çıkarılır, ~400px). Varsa okuyucu
   ve izleme siteleri buradan gösterir; yoksa yer tutucu kullanılır. Pipeline
   yazar, elle düzenlenmez.
+- `ozet.json`: cildin kısa ve uzun özeti, önemli karakterler, açık uçlar (Gemini; cilt
+  bitince üretilir). `hafiza.json`: cildin çeviri hafızası (karakter adları, terimler).
+  İkisi birlikte **bir sonraki cildin** çevirisine bağlam olarak verilir, böylece adlar ve
+  hitaplar ciltler arasında tutarlı kalır. Kısa özet `catalog.json`'a da girer (OPDS ve
+  KOReader kitap bilgisinde gösterir). Pipeline yazar, elle düzenlenmez.
+- Metinler Türkçe tipografiyle yayımlanır: “kıvrık” tırnak, ’ kesme işareti, … ve —.
 - `.golden/<slug>/`: okuyucu önerilerinden birleşenlerin önce/sonra çiftleri (çeviri
   kalitesi için aday havuzu). Her öneri PR'ıyla gelir, yalnızca birleşince girer. Hiçbir
   çeviri promptuna kendiliğinden aktarılmaz; hangi çiftin kullanılacağını insan seçer.
@@ -50,6 +60,9 @@ catalog.json
   aynasını artımlı yazar. Kitabın onay PR'ı eptran'da merge olunca içeriği
   `main`'e alınır ve bu dal silinir.
 - `main`: onaylanmış, yayımlanmış kitaplar.
+- `oneri/*`: okuyucu düzeltme önerilerinin PR dalları. `yeniden/*`: kısmi yeniden çeviri
+  PR dalları (eptran'daki `retranslate.yml`). İkisi de PR sonuçlanınca silinir; birleşince
+  site ve Release'teki epub otomatik güncellenir.
 - `images` (planlı): PDF modunda çıkarılan görseller. Henüz kullanılmıyor.
 
 ## Bölüm dosyası biçimi
