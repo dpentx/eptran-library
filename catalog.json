@@ -1,0 +1,45 @@
+{
+  "surum": 1,
+  "repo": "dpentx/eptran-library",
+  "seriler": [
+    {
+      "klasor": "kusuriya",
+      "seri": "kusuriya",
+      "ad": "Kusuriya no Hitorigoto (Zehir Ustası / The Apothecary Diaries)",
+      "ciltler": [
+        {
+          "slug": "knh-1",
+          "baslik": "The Apothecary Diaries: Volume 01",
+          "yazar": "Natsu Hyuuga",
+          "bolum_sayisi": 34,
+          "epub": "https://github.com/dpentx/eptran-library/releases/download/knh-1/knh-1_tr.epub",
+          "kapak": "kusuriya/knh-1/cover.jpg"
+        },
+        {
+          "slug": "knh-11",
+          "baslik": "The Apothecary Diaries: Volume 11",
+          "yazar": "Natsu Hyuuga",
+          "bolum_sayisi": 27,
+          "epub": "https://github.com/dpentx/eptran-library/releases/download/knh-11/knh-11_tr.epub",
+          "kapak": "kusuriya/knh-11/cover.jpg"
+        },
+        {
+          "slug": "knh-12",
+          "baslik": "The Apothecary Diaries: Volume 12",
+          "yazar": "Natsu Hyuuga",
+          "bolum_sayisi": 35,
+          "epub": "https://github.com/dpentx/eptran-library/releases/download/knh-12/knh-12_tr.epub",
+          "kapak": "kusuriya/knh-12/cover.jpg"
+        },
+        {
+          "slug": "knh-13",
+          "baslik": "The Apothecary Diaries: Volume 13",
+          "yazar": "Natsu Hyuuga",
+          "bolum_sayisi": 19,
+          "epub": "https://github.com/dpentx/eptran-library/releases/download/knh-13/knh-13_tr.epub",
+          "kapak": "kusuriya/knh-13/cover.jpg"
+        }
+      ]
+    }
+  ]
+}
