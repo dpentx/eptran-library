@@ -34,6 +34,7 @@ local T = require("ffi/util").template
 
 local lib = require("eptranlib")
 local Shelf = require("eptranshelf")
+local has_dispatcher, Dispatcher = pcall(require, "dispatcher")
 
 local USER_AGENT = "eptran-koreader/" .. lib.PLUGIN_VERSION
 local HIGHLIGHT_KEY = "13_eptran_suggest"
@@ -48,7 +49,29 @@ local Eptran = WidgetContainer:extend{
 -- Ayarlar
 -- ---------------------------------------------------------------------------
 
+--- Hareket/tuş atamaları ve Bookshelf'in başlat menüsü için eylemler (KOReader Dispatcher).
+function Eptran:onDispatcherRegisterActions()
+    if not has_dispatcher then return end
+    Dispatcher:registerAction("eptran_library", {
+        category = "none", event = "EptranLibrary", title = "eptran: kütüphane", general = true,
+    })
+    Dispatcher:registerAction("eptran_updates", {
+        category = "none", event = "EptranUpdates", title = "eptran: güncellemeleri denetle", general = true,
+    })
+end
+
+function Eptran:onEptranLibrary()
+    self:showLibrary()
+    return true
+end
+
+function Eptran:onEptranUpdates()
+    self:checkUpdates()
+    return true
+end
+
 function Eptran:init()
+    self:onDispatcherRegisterActions()
     self.settings = LuaSettings:open(DataStorage:getSettingsDir() .. "/eptran.lua")
     self.ui.menu:registerToMainMenu(self)
     if self.ui.highlight and self.ui.highlight.addToHighlightDialog then

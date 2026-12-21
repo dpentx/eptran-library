@@ -44,6 +44,12 @@ yeniler. Raf ağ yokken son bilinen hali gösterir; kapaklar cihazda önbelleğe
 
 Bookshelf kurulu değilse eklenti eskisi gibi çalışır (Araçlar → eptran).
 
+## Hareketler ve kısayollar
+
+"eptran: kütüphane" ve "eptran: güncellemeleri denetle" KOReader eylemi olarak kayıtlıdır:
+Ayarlar → Dokunma ve hareketler → Hareket yöneticisi'nden bir harekete (ör. köşeye dokunma)
+atanabilir, Bookshelf'in başlat menüsüne de eklenebilir.
+
 ## Sürüm
 
 Eklentinin sürümü `eptranlib.lua`'daki `PLUGIN_VERSION`'dadır. Eklentiyi değiştiren her

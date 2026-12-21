@@ -1,4 +1,4 @@
 {
-  "surum": "1.1.0",
-  "not": "Bookshelf eklentisiyle uyum: eptran kütüphanesi Bookshelf’te kapaklı bir raf olarak eklenebilir."
+  "surum": "1.2.0",
+  "not": "Kütüphane ve güncelleme denetimi artık bir harekete (gesture) ya da Bookshelf'in başlat menüsüne atanabilir."
 }
