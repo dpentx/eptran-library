@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "slug": "knh-1",
+  "series": "kusuriya",
+  "chapter": "001",
+  "chapter_title": "Bölüm 1: Maomao",
+  "branch": "oneri/knh-1-001-20261221134213",
+  "created": "20261221134213",
+  "pairs": [
+    {
+      "id": "oK2TjMBJph0XZLB3dWoze",
+      "before": "Ormana bitki toplamaya gittiği gün sanki dünmüş gibi. Orada üç kaçırıcıyla karşılaşmıştı; onlara Köylüler Bir, İki ve Üç diyelim",
+      "after": "Ormana bitki toplamaya gittiği gün sanki dündü. Orada üç kaçırıcıyla karşılaşmıştı; onlara Köylü Bir, İki ve Üç diyelim",
+      "context_before": "bile. Umarım babam düzgün besleniyordur.",
+      "context_after": ". Kraliyet sarayı için kadın arıyorlardı",
+      "note": "baglam"
+    }
+  ]
+}
