@@ -1,4 +1,4 @@
 {
-  "surum": "1.2.0",
-  "not": "Kütüphane ve güncelleme denetimi artık bir harekete (gesture) ya da Bookshelf'in başlat menüsüne atanabilir."
+  "surum": "1.3.0",
+  "not": "Eklenti artık kendini güncelleyebiliyor: yeni sürüm çıkınca \"Güncelle\"ye basman yeterli. Bu sürümü bir kereliğine elle kurman gerekiyor."
 }
