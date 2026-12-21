@@ -10,7 +10,8 @@ burada saklanmaz.
 - **Site:** okuyucu sitesi bölümleri buradan okur.
 - **Epub:** her cilt, etiketi cilt slug'ı olan Release'te (`<slug>_tr.epub`).
 - **KOReader:** [`koreader/`](koreader/README.md) altındaki eklenti kütüphaneyi listeler,
-  indirir, güncellemeleri bildirir ve okurken düzeltme önermeyi sağlar.
+  indirir, güncellemeleri bildirir ve okurken düzeltme önermeyi sağlar. Bookshelf eklentisi
+  kuruluysa kütüphane orada kapaklı, serili bir raf olarak da eklenebilir.
 - **OPDS:** her OPDS destekli okuyucu (KOReader, Moon+ Reader, Thorium...) okuyucu sitesinin
   `/opds` adresini katalog olarak ekleyip ciltleri doğrudan indirebilir.
 
