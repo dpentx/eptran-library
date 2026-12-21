@@ -34,6 +34,7 @@ local T = require("ffi/util").template
 
 local lib = require("eptranlib")
 local Shelf = require("eptranshelf")
+local Update = require("eptranupdate")
 local has_dispatcher, Dispatcher = pcall(require, "dispatcher")
 
 local USER_AGENT = "eptran-koreader/" .. lib.PLUGIN_VERSION
@@ -308,16 +309,94 @@ function Eptran:checkPluginVersion(manual)
             self.settings:saveSetting("notified_version", latest)
             self.settings:flush()
             local note = type(data["not"]) == "string" and ("\n\n" .. data["not"]) or ""
-            UIManager:show(InfoMessage:new{
+            UIManager:show(ConfirmBox:new{
                 text = T("eptran eklentisinin yeni sürümü çıktı: %1 (sende %2).%3\n\n"
-                    .. "Sitedeki KOReader bölümünden yeni zip'i indirip eski eptran.koplugin "
-                    .. "klasörünün üzerine kopyala, KOReader'ı yeniden başlat.",
-                    latest, lib.PLUGIN_VERSION, note),
+                    .. "Şimdi güncellensin mi? Mevcut sürüm yedeklenir; sorun olursa menüden geri "
+                    .. "dönebilirsin.", latest, lib.PLUGIN_VERSION, note),
+                ok_text = "Güncelle",
+                cancel_text = "Sonra",
+                ok_callback = function()
+                    NetworkMgr:runWhenOnline(function() self:selfUpdate(latest) end)
+                end,
             })
         end
     elseif manual then
         notify(T("Eklenti güncel (%1).", lib.PLUGIN_VERSION), 3)
     end
+end
+
+local MANUAL_UPDATE = "Elle güncelleme: sitedeki KOReader bölümünden yeni zip'i indirip eski "
+    .. "eptran.koplugin klasörünün üzerine kopyala, KOReader'ı yeniden başlat."
+
+local function askRestart(text)
+    if UIManager.askForRestart then
+        UIManager:askForRestart(text)
+    else
+        UIManager:show(InfoMessage:new{ text = text .. "\n\nKOReader'ı kapatıp yeniden aç." })
+    end
+end
+
+--- Eklentiyi Release'teki son sürüme günceller (bkz. eptranupdate.lua). expected: beklenen sürüm.
+function Eptran:selfUpdate(expected)
+    local plugin_dir = self.path
+    if type(plugin_dir) ~= "string" or not fileExists(plugin_dir .. "/main.lua") then
+        UIManager:show(InfoMessage:new{ text = "Eklenti klasörü bulunamadı.\n\n" .. MANUAL_UPDATE })
+        return
+    end
+    local parent = plugin_dir:match("^(.*)/[^/]+$")
+    local cache = DataStorage:getDataDir() .. "/cache"
+    if lfs.attributes(cache, "mode") ~= "directory" then util.makePath(cache) end
+    local zip = cache .. "/eptran.koplugin.zip"
+    local version, err = withMessage("eptran eklentisi güncelleniyor…", function()
+        os.remove(zip)
+        local ok, e = request{ url = Update.ZIP_URL, file = zip, block = 15, total = 120 }
+        if not ok then return nil, "indirilemedi: " .. tostring(e) end
+        local files, ferr
+        local has_arc, Archiver = pcall(require, "ffi/archiver")
+        if has_arc and type(Archiver) == "table" and Archiver.Reader then
+            files, ferr = Update.readZipArchiver(zip, Archiver)
+        else
+            local okd, Device = pcall(require, "device")
+            if okd and Device and Device.unpackArchive then
+                files, ferr = Update.readZipUnpack(zip, function(a, d) return Device:unpackArchive(a, d) end,
+                    parent .. "/" .. Update.STAGING)
+            else
+                ferr = "bu KOReader sürümünde zip açılamıyor"
+            end
+        end
+        os.remove(zip)
+        if not files then return nil, ferr end
+        local v, verr = Update.validate(files, expected, loadstring or load)
+        if not v then return nil, verr end
+        local oki, ierr = Update.install(plugin_dir, files)
+        if not oki then return nil, ierr end
+        return v
+    end)
+    if not version then
+        UIManager:show(InfoMessage:new{
+            text = T("Güncellenemedi: %1\n\n%2", err or "?", MANUAL_UPDATE),
+        })
+        return
+    end
+    askRestart(T("eptran eklentisi %1 sürümüne güncellendi. Yeni sürüm KOReader yeniden "
+        .. "başlatılınca (ya da kapatılıp açılınca) devreye girer.", version))
+end
+
+--- Yedekteki önceki sürüme döner.
+function Eptran:rollbackPlugin()
+    UIManager:show(ConfirmBox:new{
+        text = "eptran eklentisinin bir önceki sürümüne dönülsün mü?",
+        ok_text = "Geri dön",
+        ok_callback = function()
+            local ok, err = Update.restore(self.path)
+            if not ok then
+                notify(T("Geri dönülemedi: %1", err or "?"))
+                return
+            end
+            askRestart("Önceki sürüm geri yüklendi. KOReader yeniden başlatılınca (ya da kapatılıp "
+                .. "açılınca) devreye girer.")
+        end,
+    })
 end
 
 -- ---------------------------------------------------------------------------
@@ -634,11 +713,16 @@ function Eptran:addToMainMenu(menu_items)
                 end,
             },
             {
-                text_func = function() return T("Eklenti sürümü: %1 (denetle)", lib.PLUGIN_VERSION) end,
+                text_func = function() return T("Eklenti sürümü: %1 (güncellemeyi denetle)", lib.PLUGIN_VERSION) end,
                 keep_menu_open = true,
                 callback = function()
                     NetworkMgr:runWhenOnline(function() self:checkPluginVersion(true) end)
                 end,
+            },
+            {
+                text = "Eklentinin önceki sürümüne dön",
+                enabled_func = function() return Update.hasBackup(self.path) end,
+                callback = function() self:rollbackPlugin() end,
             },
             {
                 text = "Ayarlar",

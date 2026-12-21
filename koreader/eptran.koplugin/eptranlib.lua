@@ -13,7 +13,7 @@ M.VERSION_URL = M.RAW_BASE .. "koreader/version.json"
 M.DEFAULT_WEB_BASE = "https://eptran-web-virid.vercel.app"
 -- Eklentinin sürümü. koreader/version.json'daki "surum" bundan büyükse kullanıcıya bir kez
 -- "yeni sürüm var" denir. Eklentiyi değiştiren her değişiklikte İKİSİ DE artırılır.
-M.PLUGIN_VERSION = "1.2.0"
+M.PLUGIN_VERSION = "1.3.0"
 M.REMOTE_PREFIX = "eptran://"
 M.MAX_SELECTED = 2000
 M.MAX_SUGGESTED = 4000
