@@ -9,6 +9,11 @@ KOReader içinden eptran kütüphanesini kullanmak için.
   "Düzeltme öner (eptran)" çıkar. Öneri sitedeki kuyruğa gider, oradan kütüphaneye PR
   olarak açılır ve onaylanınca girer (sitedeki "düzelt" düğmesiyle aynı yol).
 
+- **Bookshelf rafı:** [Bookshelf](https://github.com/AndyHazz/bookshelf.koplugin) kuruluysa
+  eptran kütüphanesi orada kapaklı, serili bir raf olarak eklenebilir (aşağıya bak).
+- **Eklenti sürümü:** yeni sürüm çıkınca bir kez haber verir; menüde "Eklenti sürümü"
+  ile elle de denetlenebilir.
+
 ## Kurulum
 
 1. [eptran.koplugin.zip](https://github.com/dpentx/eptran-library/releases/download/koreader/eptran.koplugin.zip)
@@ -21,6 +26,36 @@ KOReader içinden eptran kütüphanesini kullanmak için.
 Kitaplar varsayılan olarak ana klasördeki `eptran/` altına `<slug>_tr.epub` adıyla iner;
 klasör Ayarlar'dan değiştirilebilir. Dosya adını değiştirmemek iyi olur: eklenti eptran
 kitabını adından tanır (eklenti üzerinden indirilenleri yeniden adlandırılsa da bulur).
+
+## Bookshelf ile
+
+Bookshelf, KOReader'a kapak ızgarası ve seri görünümü olan bir ana ekran ekleyen ayrı bir
+eklentidir. İkisi birlikte kuruluysa:
+
+1. Bookshelf'te yeni bir raf ekle (raf düzenleyicide **Source / grouping**).
+2. Kaynak olarak **eptran kütüphanesi**'ni seç ve kaydet.
+
+Rafta bütün ciltler kapaklarıyla, seri adı ve cilt numarasıyla görünür. İndirilmemiş bir
+cilde bir kez dokununca üst panelde önizlenir, ikinci dokunuşta indirilir ve açılır; uzun
+basınca bölüm sayısı, özet ve indirme penceresi çıkar. Yeni sürümü olan cildin başlığında
+"(güncelleme var)" yazar; kitaba uzun basınca Eylemler'de **eptran: yeni sürümü indir**
+çıkar (aynı düğme KOReader'ın kendi dosya menüsünde de var). Rafı aşağı çekmek kataloğu
+yeniler. Raf ağ yokken son bilinen hali gösterir; kapaklar cihazda önbelleğe alınır.
+
+Bookshelf kurulu değilse eklenti eskisi gibi çalışır (Araçlar → eptran).
+
+## Sürüm
+
+Eklentinin sürümü `eptranlib.lua`'daki `PLUGIN_VERSION`'dadır. Eklentiyi değiştiren her
+değişiklikte bu ve `koreader/version.json`'daki `surum` birlikte artırılır; eklenti daha yeni
+bir sürüm görünce kullanıcıya bir kez haber verir. Testler (KOReader olmadan, LuaJIT ile):
+
+```
+pip install lupa
+python koreader/tests/test_koplugin.py koreader/eptran.koplugin
+```
+
+Release'e yüklemeden önce iş akışı da bu testleri çalıştırır.
 
 ## Nasıl çalışır
 

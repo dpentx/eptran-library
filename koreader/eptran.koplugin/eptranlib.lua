@@ -8,7 +8,13 @@ local M = {}
 M.LIBRARY_REPO = "dpentx/eptran-library"
 M.CATALOG_URL = "https://raw.githubusercontent.com/" .. M.LIBRARY_REPO .. "/main/catalog.json"
 M.RELEASES_API = "https://api.github.com/repos/" .. M.LIBRARY_REPO .. "/releases?per_page=100"
+M.RAW_BASE = "https://raw.githubusercontent.com/" .. M.LIBRARY_REPO .. "/main/"
+M.VERSION_URL = M.RAW_BASE .. "koreader/version.json"
 M.DEFAULT_WEB_BASE = "https://eptran-web-virid.vercel.app"
+-- Eklentinin sürümü. koreader/version.json'daki "surum" bundan büyükse kullanıcıya bir kez
+-- "yeni sürüm var" denir. Eklentiyi değiştiren her değişiklikte İKİSİ DE artırılır.
+M.PLUGIN_VERSION = "1.1.0"
+M.REMOTE_PREFIX = "eptran://"
 M.MAX_SELECTED = 2000
 M.MAX_SUGGESTED = 4000
 M.CONTEXT_CHARS = 40
@@ -170,17 +176,110 @@ function M.parseCatalog(data)
                         bolum_sayisi = tonumber(v.bolum_sayisi),
                         epub = v.epub,
                         ozet = type(v.ozet) == "string" and v.ozet ~= "" and v.ozet or nil,
+                        -- library köküne göre kapak yolu; yalnızca güvenli karakterler
+                        kapak = type(v.kapak) == "string" and v.kapak:match("^[%w%-_/%.]+%.[jp][pn]e?g$")
+                            and not v.kapak:find("%.%.") and v.kapak or nil,
                     }
                 end
             end
             table.sort(vols, function(a, b) return M.naturalLess(a.slug, b.slug) end)
             out[#out + 1] = {
                 ad = type(s.ad) == "string" and s.ad or tostring(s.klasor or "?"),
+                klasor = type(s.klasor) == "string" and s.klasor or nil,
+                -- epub'lardaki seri adı (Bookshelf seri gruplaması bununla eşleşsin)
+                kisa_ad = type(s.kisa_ad) == "string" and s.kisa_ad ~= "" and s.kisa_ad or nil,
                 ciltler = vols,
             }
         end
     end
     return out
+end
+
+--- "1.10.2" > "1.9.0" gibi sürüm karşılaştırması (sayısal parçalar).
+function M.versionNewer(a, b)
+    local function parts(v)
+        local t = {}
+        for n in tostring(v or ""):gmatch("%d+") do t[#t + 1] = tonumber(n) end
+        return t
+    end
+    local pa, pb = parts(a), parts(b)
+    for i = 1, math.max(#pa, #pb) do
+        local x, y = pa[i] or 0, pb[i] or 0
+        if x ~= y then return x > y end
+    end
+    return false
+end
+
+--- "eptran://knh-11" -> "knh-11"
+function M.slugFromRemote(path)
+    if type(path) ~= "string" then return nil end
+    return path:match("^eptran://([%l%d][%l%d%-]*)$")
+end
+
+--- Kapak dosyasının ham GitHub adresi (kapak yolu katalogdaki "kapak").
+function M.coverUrl(kapak)
+    if type(kapak) ~= "string" then return nil end
+    return M.RAW_BASE .. kapak
+end
+
+--[[
+Bookshelf rafı kayıtları (bkz. eptranshelf.lua). Saf: dosya sistemi ve önbellek bilgisi
+dışarıdan verilir.
+  series_list  parseCatalog çıktısı
+  opts.books   indirme kaydı { slug = { path, updated_at } }
+  opts.exists  function(path) -> bool
+  opts.cover   function(slug) -> yerel kapak yolu ya da nil
+  opts.releases releaseMap çıktısı (nil olabilir)
+İndirilmiş cildin filepath'i gerçek dosya yoludur (Bookshelf ilerlemeyi kendisi okur);
+indirilmemiş cilt "eptran://<slug>" olur.
+]]
+function M.shelfRecords(series_list, opts)
+    opts = opts or {}
+    local books = opts.books or {}
+    local exists = opts.exists or function() return false end
+    local cover = opts.cover or function() return nil end
+    local releases = opts.releases
+    local out = {}
+    for _, s in ipairs(series_list or {}) do
+        for _, v in ipairs(s.ciltler or {}) do
+            local info = books[v.slug]
+            local here = info and exists(info.path) or false
+            local state = M.volumeState(info, releases and releases[v.slug], here)
+            local num = tostring(v.slug):match("(%d+)$")
+            local rec = {
+                filepath = here and info.path or (M.REMOTE_PREFIX .. v.slug),
+                pose_key = "eptran:" .. v.slug,
+                title = v.baslik,
+                author = v.yazar,
+                authors = v.yazar and { v.yazar } or nil,
+                series_name = s.kisa_ad or s.ad,
+                series_num = num and tostring(tonumber(num)) or nil,
+                cover_image_path = cover(v.slug),
+                format = "EPUB",
+                eptran_slug = v.slug,
+                eptran_state = state,
+            }
+            if state == "guncelleme" then
+                rec.display_title = v.baslik .. " (güncelleme var)"
+            end
+            if not here then
+                rec.status, rec.read_status = "unread", "unread"
+                rec.book_pct, rec.percent_finished = 0, 0
+            end
+            out[#out + 1] = rec
+        end
+    end
+    return out
+end
+
+--- Katalogdaki cilt (slug ile); yoksa nil, seri.
+function M.findVolume(series_list, slug)
+    for _, s in ipairs(series_list or {}) do
+        for _, v in ipairs(s.ciltler or {}) do
+            if v.slug == slug then return v, s end
+        end
+    end
+    return nil
 end
 
 --- Öneri gövdesi (eptran-web POST /api/suggestions); geçersizse nil + sebep.

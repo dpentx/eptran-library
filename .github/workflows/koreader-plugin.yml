@@ -24,6 +24,11 @@ jobs:
           sudo apt-get install -y -qq luajit >/dev/null
           for f in koreader/eptran.koplugin/*.lua; do luajit -bl "$f" >/dev/null || exit 1; done
 
+      - name: Run plugin tests
+        run: |
+          pip install -q lupa
+          python3 koreader/tests/test_koplugin.py koreader/eptran.koplugin
+
       - name: Zip plugin
         run: cd koreader && zip -qr ../eptran.koplugin.zip eptran.koplugin
 

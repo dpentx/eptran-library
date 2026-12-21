@@ -1,0 +1,217 @@
+--[[
+eptran kütüphanesini Bookshelf eklentisinde bir RAF olarak gösterir.
+
+Bookshelf (github.com/AndyHazz/bookshelf.koplugin) diğer eklentilerin kendi raflarını
+eklemesine izin verir (SOURCE_API sürüm 1, "list" kipi). Okur Bookshelf'te yeni bir raf
+ekleyip kaynak olarak "eptran kütüphanesi"ni seçince bütün ciltler kapaklarıyla, seri adı
+ve cilt numarasıyla görünür:
+
+  - İndirilmiş cilt gerçek dosyasıyla gelir; ilerlemeyi Bookshelf kendisi okur.
+  - İndirilmemiş cilt "eptran://<slug>" olarak gelir; dokununca (ikinci dokunuş) indirilir
+    ve açılır, uzun basınca ayrıntı ve indirme penceresi çıkar.
+  - Yeni sürümü olan indirilmiş cildin başlığında "(güncelleme var)" yazar; kitaba uzun
+    basınca (dosya menüsü / Bookshelf'in Eylemler sekmesi) "eptran: yeni sürümü indir" çıkar.
+
+Bookshelf kurulu değilse bu dosya hiçbir şey yapmaz; eklentinin kendi menüsü her zaman çalışır.
+
+Ağ: Bookshelf kendisi hiçbir şey indirmez. Katalog, Release bilgisi ve kapaklar raf ilk
+çizildiğinde (en çok 30 dakikada bir) ve rafı aşağı çekip yenileyince arka planda alınır;
+ağ yoksa son bilinen hal (ayarlarda saklı) gösterilir.
+]]
+
+local DataStorage = require("datastorage")
+local NetworkMgr = require("ui/network/manager")
+local UIManager = require("ui/uimanager")
+local lfs = require("libs/libkoreader-lfs")
+local logger = require("logger")
+local util = require("util")
+
+local lib = require("eptranlib")
+
+local Shelf = {
+    ID = "eptran",
+    REFRESH_EVERY = 30 * 60,
+    -- Oturum boyunca yaşayan durum (FileManager ve okuyucu ayrı eklenti örnekleri açar).
+    plugin = nil,
+    series = nil,
+    last_refresh = 0,
+    refreshing = false,
+}
+
+local function fileExists(path)
+    return type(path) == "string" and lfs.attributes(path, "mode") == "file"
+end
+
+function Shelf.coverDir()
+    return DataStorage:getDataDir() .. "/cache/eptran-covers"
+end
+
+function Shelf.coverPath(slug)
+    local path = Shelf.coverDir() .. "/" .. slug .. ".jpg"
+    return fileExists(path) and path or nil
+end
+
+--- Son bilinen katalog (ağ olmadan da raf dolu görünsün diye ayarlarda saklanır).
+function Shelf.loadCached()
+    local p = Shelf.plugin
+    if Shelf.series or not p then return end
+    local raw = p.settings:readSetting("catalog_cache")
+    if raw then
+        Shelf.series = lib.parseCatalog(raw)
+    end
+    if not p.release_map then
+        p.release_map = p.settings:readSetting("release_cache")
+    end
+end
+
+function Shelf.changed()
+    local p = Shelf.plugin
+    local bs = p and p.ui and p.ui.bookshelf
+    if bs and bs.sourceChanged then
+        pcall(bs.sourceChanged, bs, Shelf.ID)
+    end
+end
+
+function Shelf.records()
+    Shelf.loadCached()
+    local p = Shelf.plugin
+    if not p then return {} end
+    local now = os.time()
+    if not Shelf.refreshing and now - Shelf.last_refresh > Shelf.REFRESH_EVERY then
+        Shelf.refreshSoon()
+    end
+    return lib.shelfRecords(Shelf.series, {
+        books = p:books(),
+        exists = fileExists,
+        cover = Shelf.coverPath,
+        releases = p.release_map,
+    })
+end
+
+--- Kataloğu, Release bilgisini ve eksik kapakları arka planda yeniler. Ağ bağlı değilse
+--- sessizce vazgeçer (kullanıcıya Wi-Fi sorulmaz; rafa bakmak ağ açtırmamalı).
+function Shelf.refreshSoon(done)
+    if Shelf.refreshing then return end
+    Shelf.refreshing = true
+    Shelf.last_refresh = os.time()
+    UIManager:scheduleIn(0.3, function()
+        local ok, err = pcall(Shelf.refreshNow)
+        Shelf.refreshing = false
+        if not ok then logger.warn("eptran rafı yenilenemedi:", err) end
+        Shelf.changed()
+        if done then pcall(done) end
+    end)
+end
+
+function Shelf.refreshNow()
+    local p = Shelf.plugin
+    if not p then return end
+    local connected = true
+    local okc, c = pcall(NetworkMgr.isConnected, NetworkMgr)
+    if okc then connected = c and true or false end
+    if not connected then return end
+    local raw = p:getJson(lib.CATALOG_URL)
+    if raw then
+        local parsed = lib.parseCatalog(raw)
+        if parsed then
+            Shelf.series = parsed
+            p.settings:saveSetting("catalog_cache", raw)
+        end
+    end
+    local releases = p:getJson(lib.RELEASES_API)
+    if type(releases) == "table" and #releases > 0 then
+        p.release_map = lib.releaseMap(releases)
+        p.settings:saveSetting("release_cache", p.release_map)
+    end
+    p.settings:flush()
+    -- Eksik kapaklar (ciltler küçük, ~30-60 KB).
+    local dir = Shelf.coverDir()
+    if lfs.attributes(dir, "mode") ~= "directory" then util.makePath(dir) end
+    for _, s in ipairs(Shelf.series or {}) do
+        for _, v in ipairs(s.ciltler or {}) do
+            if v.kapak and not Shelf.coverPath(v.slug) then
+                local target = dir .. "/" .. v.slug .. ".jpg"
+                local part = target .. ".part"
+                local ok = p:fetchFile(lib.coverUrl(v.kapak), part)
+                if ok and (lfs.attributes(part, "size") or 0) > 0 then
+                    os.rename(part, target)
+                else
+                    os.remove(part)
+                end
+            end
+        end
+    end
+    p:checkPluginVersion()
+end
+
+local function slugOf(book)
+    if type(book) ~= "table" then return nil end
+    return book.eptran_slug or lib.slugFromRemote(book.filepath) or lib.slugFromPath(book.filepath)
+end
+
+--- İndirir; bitince ctx.open ile açar (Bookshelf'in istediği yol).
+local function downloadAndOpen(slug, ctx)
+    local p = Shelf.plugin
+    local vol = lib.findVolume(Shelf.series, slug)
+    if not (p and vol) then return false end
+    NetworkMgr:runWhenOnline(function()
+        p:download(vol, Shelf.changed, {
+            on_done = function(path)
+                if ctx and ctx.open then ctx.open(path) else p:openBook(path) end
+            end,
+        })
+    end)
+    return true
+end
+
+function Shelf.spec()
+    return {
+        api = 1,
+        label = function() return "eptran kütüphanesi" end,
+        shelf_name = function() return "eptran" end,
+        available = function() return Shelf.plugin ~= nil end,
+        remote_prefix = lib.REMOTE_PREFIX,
+        sort_default = { { key = "title", reverse = false } },
+        list = function() return Shelf.records() end,
+        refresh = function(_, _, done)
+            Shelf.last_refresh = 0
+            Shelf.refreshSoon(done)
+        end,
+        owns = function(book)
+            return slugOf(book) ~= nil
+        end,
+        open = function(book, ctx)
+            local slug = slugOf(book)
+            if not slug then return false end
+            local info = Shelf.plugin and Shelf.plugin:books()[slug]
+            if info and fileExists(info.path) then return info.path end
+            return downloadAndOpen(slug, ctx)
+        end,
+        info = function(book, ctx)
+            local slug = slugOf(book)
+            local vol = slug and lib.findVolume(Shelf.series, slug)
+            if not (vol and Shelf.plugin) then return end
+            Shelf.plugin:volumeDialog(vol, {
+                on_download = function() downloadAndOpen(slug, ctx) end,
+            })
+        end,
+        invalidate = function() end,
+    }
+end
+
+--- Bookshelf varsa kaydeder. Döner: kaydedildi mi.
+function Shelf.register(plugin)
+    Shelf.plugin = plugin
+    local bs = plugin.ui and plugin.ui.bookshelf
+    if not (bs and bs.registerSource and (bs.SOURCE_API or 0) >= 1) then
+        return false
+    end
+    local ok, res, why = pcall(bs.registerSource, bs, Shelf.ID, Shelf.spec())
+    if not ok or not res then
+        logger.warn("eptran: Bookshelf rafı kaydedilemedi:", ok and why or res)
+        return false
+    end
+    return true
+end
+
+return Shelf

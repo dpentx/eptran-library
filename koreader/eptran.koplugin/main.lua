@@ -33,9 +33,11 @@ local util = require("util")
 local T = require("ffi/util").template
 
 local lib = require("eptranlib")
+local Shelf = require("eptranshelf")
 
-local USER_AGENT = "eptran-koreader/1.0"
+local USER_AGENT = "eptran-koreader/" .. lib.PLUGIN_VERSION
 local HIGHLIGHT_KEY = "13_eptran_suggest"
+local FILE_BUTTON_KEY = "eptran_update"
 
 local Eptran = WidgetContainer:extend{
     name = "eptran",
@@ -62,6 +64,45 @@ function Eptran:init()
             }
         end)
     end
+    -- Bookshelf rafı (Bookshelf yoksa hiçbir şey olmaz). Eklentiler ad sırasıyla yüklendiği
+    -- için Bookshelf henüz hazır olmayabilir: olmazsa bir sonraki turda tekrar denenir.
+    if not Shelf.register(self) then
+        UIManager:nextTick(function() Shelf.register(self) end)
+    end
+    -- Dosya menüsü (dosya yöneticisi ve Bookshelf'in Eylemler sekmesi): yeni sürümü olan
+    -- eptran cildi için "yeni sürümü indir".
+    if self.ui.addFileDialogButtons then
+        self.ui:addFileDialogButtons(FILE_BUTTON_KEY, function(file, is_file)
+            return self:fileDialogRow(file, is_file)
+        end)
+    end
+end
+
+--- Dosya menüsü satırı: yalnızca güncellemesi bilinen bir eptran cildinde görünür.
+function Eptran:fileDialogRow(file, is_file)
+    if not is_file or type(file) ~= "string" then return nil end
+    local slug = lib.slugFromPath(file)
+    if not slug then
+        for s, info in pairs(self:books()) do
+            if info.path == file then slug = s break end
+        end
+    end
+    if not slug then return nil end
+    Shelf.plugin = Shelf.plugin or self
+    Shelf.loadCached()
+    local vol = lib.findVolume(Shelf.series, slug)
+    local info = self:books()[slug]
+    if not (vol and info) then return nil end
+    local release = self.release_map and self.release_map[slug]
+    if lib.volumeState(info, release, true) ~= "guncelleme" then return nil end
+    return {{
+        text = "eptran: yeni sürümü indir",
+        callback = function()
+            local fm = self.ui
+            if fm and fm.file_dialog then UIManager:close(fm.file_dialog) end
+            NetworkMgr:runWhenOnline(function() self:download(vol, Shelf.changed) end)
+        end,
+    }}
 end
 
 function Eptran:books()
@@ -199,16 +240,61 @@ local function notify(text, timeout)
     UIManager:show(InfoMessage:new{ text = text, timeout = timeout })
 end
 
+function Eptran:getJson(url)
+    return getJson(url)
+end
+
+--- Dosya indirir (kısa zaman aşımı; kapak gibi küçük dosyalar için). Döner: başarılı mı.
+function Eptran:fetchFile(url, path)
+    if not url then return false end
+    local ok = request{ url = url, file = path, block = 10, total = 60 }
+    return ok
+end
+
 function Eptran:fetchCatalog()
     local data, err = getJson(lib.CATALOG_URL)
     if not data then return nil, err end
     local series, perr = lib.parseCatalog(data)
     if not series then return nil, perr end
+    self.settings:saveSetting("catalog_cache", data)
+    Shelf.series = series
     -- Release bilgisi (güncelleme kontrolü). Başarısızsa (ör. GitHub API kotası) katalog
     -- yine gösterilir, yalnızca "güncelleme var" işareti olmaz.
     local releases = getJson(lib.RELEASES_API)
-    self.release_map = lib.releaseMap(releases)
+    if type(releases) == "table" and #releases > 0 then
+        self.release_map = lib.releaseMap(releases)
+        self.settings:saveSetting("release_cache", self.release_map)
+    else
+        self.release_map = self.release_map or self.settings:readSetting("release_cache") or {}
+    end
+    self.settings:flush()
+    self:checkPluginVersion()
     return series
+end
+
+--- Eklentinin yeni sürümü çıktıysa (koreader/version.json) her sürüm için BİR KEZ söyler.
+function Eptran:checkPluginVersion(manual)
+    local data = getJson(lib.VERSION_URL)
+    local latest = type(data) == "table" and data.surum or nil
+    if type(latest) ~= "string" then
+        if manual then notify("Sürüm bilgisi alınamadı.") end
+        return
+    end
+    if lib.versionNewer(latest, lib.PLUGIN_VERSION) then
+        if manual or self.settings:readSetting("notified_version") ~= latest then
+            self.settings:saveSetting("notified_version", latest)
+            self.settings:flush()
+            local note = type(data["not"]) == "string" and ("\n\n" .. data["not"]) or ""
+            UIManager:show(InfoMessage:new{
+                text = T("eptran eklentisinin yeni sürümü çıktı: %1 (sende %2).%3\n\n"
+                    .. "Sitedeki KOReader bölümünden yeni zip'i indirip eski eptran.koplugin "
+                    .. "klasörünün üzerine kopyala, KOReader'ı yeniden başlat.",
+                    latest, lib.PLUGIN_VERSION, note),
+            })
+        end
+    elseif manual then
+        notify(T("Eklenti güncel (%1).", lib.PLUGIN_VERSION), 3)
+    end
 end
 
 -- ---------------------------------------------------------------------------
@@ -227,7 +313,12 @@ function Eptran:openBook(path)
     end
 end
 
-function Eptran:download(vol, after)
+--[[
+Cildi indirir. after(): kayıt güncellendikten sonra (menü yenileme vb.).
+opts.on_done(path): verilirse "şimdi açılsın mı?" sorulmaz, doğrudan bu çağrılır
+(Bookshelf rafı indirince kitabı kendisi açar).
+]]
+function Eptran:download(vol, after, opts)
     local dir = self:downloadDir()
     if lfs.attributes(dir, "mode") ~= "directory" then
         util.makePath(dir)
@@ -264,6 +355,10 @@ function Eptran:download(vol, after)
         size = lfs.attributes(path, "size"),
     })
     if after then after() end
+    if opts and opts.on_done then
+        opts.on_done(path)
+        return
+    end
     UIManager:show(ConfirmBox:new{
         text = T("%1 indirildi.\n\n%2\n\nŞimdi açılsın mı?", vol.baslik, path),
         ok_text = "Aç",
@@ -369,6 +464,38 @@ function Eptran:onVolume(vol, state, series)
             end,
         })
     end
+end
+
+--- Bookshelf rafında uzun basınca: ayrıntı (bölüm sayısı, özet, durum) ve indirme.
+function Eptran:volumeDialog(vol, opts)
+    local info = self:books()[vol.slug]
+    local here = info and fileExists(info.path)
+    local state = lib.volumeState(info, self.release_map and self.release_map[vol.slug], here)
+    local detail = vol.baslik
+    if vol.bolum_sayisi then detail = detail .. T("\n%1 bölüm", vol.bolum_sayisi) end
+    if vol.ozet then detail = detail .. "\n\n" .. vol.ozet end
+    local release = self.release_map and self.release_map[vol.slug]
+    local size = release and release.size and T(" (~%1 MB)", math.floor(release.size / 1048576 + 0.5)) or ""
+    local ok_text, question
+    if state == "yok" then
+        ok_text, question = "İndir", "Cihazda yok. İndirilsin mi?" .. size
+    elseif state == "guncelleme" then
+        ok_text, question = "Güncelle", "Daha yeni bir sürümü var (okur düzeltmeleri). Okuma konumun korunur."
+    else
+        ok_text, question = "Yeniden indir", "Cihazda var."
+    end
+    UIManager:show(ConfirmBox:new{
+        text = detail .. "\n\n" .. question,
+        ok_text = ok_text,
+        cancel_text = "Kapat",
+        ok_callback = function()
+            if opts and opts.on_download and state == "yok" then
+                opts.on_download()
+            else
+                NetworkMgr:runWhenOnline(function() self:download(vol, Shelf.changed) end)
+            end
+        end,
+    })
 end
 
 function Eptran:showLibrary()
@@ -481,6 +608,13 @@ function Eptran:addToMainMenu(menu_items)
                             .. "(eptran)\"e dokun.\n\nÖneriler incelendikten sonra kütüphaneye girer "
                             .. "ve güncellenen epub \"Güncellemeleri denetle\"de görünür.",
                     })
+                end,
+            },
+            {
+                text_func = function() return T("Eklenti sürümü: %1 (denetle)", lib.PLUGIN_VERSION) end,
+                keep_menu_open = true,
+                callback = function()
+                    NetworkMgr:runWhenOnline(function() self:checkPluginVersion(true) end)
                 end,
             },
             {
@@ -628,6 +762,9 @@ end
 function Eptran:onCloseWidget()
     if self.ui.highlight and self.ui.highlight.removeFromHighlightDialog then
         self.ui.highlight:removeFromHighlightDialog(HIGHLIGHT_KEY)
+    end
+    if self.ui.removeFileDialogButtons then
+        self.ui:removeFileDialogButtons(FILE_BUTTON_KEY)
     end
 end
 
