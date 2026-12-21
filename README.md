@@ -5,9 +5,17 @@ GitHub Actions) staging dallarına yazar; kitap onaylanınca `main`'e alınır.
 Bu repo public'tir ve **sadece çeviriyi** tutar: orijinal (İngilizce) metin
 burada saklanmaz.
 
+## Okuma
+
+- **Site:** okuyucu sitesi bölümleri buradan okur.
+- **Epub:** her cilt, etiketi cilt slug'ı olan Release'te (`<slug>_tr.epub`).
+- **KOReader:** [`koreader/`](koreader/README.md) altındaki eklenti kütüphaneyi listeler,
+  indirir, güncellemeleri bildirir ve okurken düzeltme önermeyi sağlar.
+
 ## Yapı
 
 ```
+catalog.json
 <seri-slug>/
   index.json
   <cilt-slug>/
@@ -18,6 +26,9 @@ burada saklanmaz.
     status.json
 ```
 
+- `catalog.json`: bütün serilerin `index.json`'larının özeti (ciltler doğal sırayla, kapak
+  yolu dahil). Pipeline her yayında baştan yazar, elle düzenlenmez. KOReader eklentisi
+  kütüphaneyi bu tek dosyadan okur.
 - `cover.jpg`: kitabın kapağı (orijinal epub'tan çıkarılır, ~400px). Varsa okuyucu
   ve izleme siteleri buradan gösterir; yoksa yer tutucu kullanılır. Pipeline
   yazar, elle düzenlenmez.

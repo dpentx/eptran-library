@@ -1,0 +1,195 @@
+--[[
+eptran KOReader eklentisinin KOReader'a bağımlı olmayan saf mantığı.
+Arayüz ve ağ main.lua'da; burası ayrıca test edilebilsin diye ayrı tutuldu.
+]]
+
+local M = {}
+
+M.LIBRARY_REPO = "dpentx/eptran-library"
+M.CATALOG_URL = "https://raw.githubusercontent.com/" .. M.LIBRARY_REPO .. "/main/catalog.json"
+M.RELEASES_API = "https://api.github.com/repos/" .. M.LIBRARY_REPO .. "/releases?per_page=100"
+M.DEFAULT_WEB_BASE = "https://eptran-web-virid.vercel.app"
+M.MAX_SELECTED = 2000
+M.MAX_SUGGESTED = 4000
+M.CONTEXT_CHARS = 40
+
+--- "…/knh-13_tr.epub" -> "knh-13". eptran epub'ı değilse nil.
+function M.slugFromPath(path)
+    if type(path) ~= "string" then return nil end
+    local name = path:match("([^/\\]+)$") or path
+    local slug = name:match("^([%l%d][%l%d%-]*)_tr%.epub$")
+    return slug
+end
+
+--- Doğal sıralama anahtarı karşılaştırması (knh-2 < knh-11).
+function M.naturalLess(a, b)
+    local function parts(s)
+        local t = {}
+        for txt, num in tostring(s):gmatch("(%D*)(%d*)") do
+            if txt ~= "" then t[#t + 1] = txt end
+            if num ~= "" then t[#t + 1] = tonumber(num) end
+        end
+        return t
+    end
+    local pa, pb = parts(a), parts(b)
+    for i = 1, math.max(#pa, #pb) do
+        local x, y = pa[i], pb[i]
+        if x == nil then return true end
+        if y == nil then return false end
+        if type(x) ~= type(y) then x, y = tostring(x), tostring(y) end
+        if x ~= y then return x < y end
+    end
+    return false
+end
+
+--- UTF-8 karakterlerine böler (bayt ortasından kesip bozuk metin göndermemek için).
+function M.utf8Chars(s)
+    local t = {}
+    for ch in tostring(s or ""):gmatch("[%z\1-\127\194-\244][\128-\191]*") do
+        t[#t + 1] = ch
+    end
+    return t
+end
+
+function M.utf8Len(s)
+    return #M.utf8Chars(s)
+end
+
+function M.utf8Tail(s, n)
+    local c = M.utf8Chars(s)
+    if #c <= n then return table.concat(c) end
+    return table.concat(c, "", #c - n + 1, #c)
+end
+
+function M.utf8Head(s, n)
+    local c = M.utf8Chars(s)
+    if #c <= n then return table.concat(c) end
+    return table.concat(c, "", 1, n)
+end
+
+function M.trim(s)
+    return (tostring(s or ""):gsub("^%s+", ""):gsub("%s+$", ""))
+end
+
+--[[
+İçindekiler listesindeki bir girişten (toc[idx]) bölüm sırasını bulur.
+
+eptran epub'larında üst düzey içindekiler girişleri, kütüphanedeki bölüm dosyalarıyla
+birebir aynı sıradadır (001.txt = ilk giriş). Alt düzey bir girişteysek üst düzey
+atasına çıkılır. Döner: 0 tabanlı sıra ve başlık; bulunamazsa nil.
+]]
+function M.chapterIndexFromToc(toc, idx)
+    if type(toc) ~= "table" or type(idx) ~= "number" or not toc[idx] then return nil end
+    while idx > 1 and (toc[idx].depth or 1) > 1 do idx = idx - 1 end
+    local n = 0
+    for i = 1, idx do
+        if (toc[i].depth or 1) == 1 then n = n + 1 end
+    end
+    if n == 0 then return nil end
+    return n - 1, toc[idx].title
+end
+
+--- Üst düzey içindekiler girişi sayısı (katalogdaki bölüm sayısıyla karşılaştırmak için).
+function M.topLevelCount(toc)
+    local n = 0
+    for _, e in ipairs(toc or {}) do
+        if (e.depth or 1) == 1 then n = n + 1 end
+    end
+    return n
+end
+
+--- GitHub releases API yanıtından etiket -> {updated_at, size, url} haritası.
+function M.releaseMap(releases)
+    local map = {}
+    if type(releases) ~= "table" then return map end
+    for _, r in ipairs(releases) do
+        if type(r) == "table" and type(r.tag_name) == "string" and r.draft ~= true
+                and type(r.assets) == "table" then
+            for _, a in ipairs(r.assets) do
+                if type(a) == "table" and a.name == r.tag_name .. "_tr.epub" then
+                    map[r.tag_name] = {
+                        updated_at = a.updated_at,
+                        size = tonumber(a.size),
+                        url = a.browser_download_url,
+                    }
+                end
+            end
+        end
+    end
+    return map
+end
+
+--[[
+Bir cildin durumu: "yok" (indirilmedi), "guncel", "guncelleme" (Release'teki epub
+indirdiğimizden yeni) ya da "bilinmiyor" (indirildi ama Release bilgisi alınamadı).
+local_info: ayarlardaki kayıt {path=…, updated_at=…, size=…}; file_exists: bool.
+]]
+function M.volumeState(local_info, release, file_exists)
+    if not local_info or not file_exists then return "yok" end
+    if not release or not release.updated_at then return "bilinmiyor" end
+    if local_info.updated_at ~= release.updated_at then return "guncelleme" end
+    return "guncel"
+end
+
+M.STATE_LABEL = {
+    yok = "",
+    guncel = "✓",
+    guncelleme = "güncelleme var",
+    bilinmiyor = "indirildi",
+}
+
+--- Katalog doğrulama: beklenen biçimde değilse nil + hata.
+function M.parseCatalog(data)
+    if type(data) ~= "table" or type(data.seriler) ~= "table" then
+        return nil, "katalog beklenen biçimde değil"
+    end
+    local out = {}
+    for _, s in ipairs(data.seriler) do
+        if type(s) == "table" and type(s.ciltler) == "table" then
+            local vols = {}
+            for _, v in ipairs(s.ciltler) do
+                if type(v) == "table" and type(v.slug) == "string" and type(v.epub) == "string"
+                        and v.slug:match("^[%l%d][%l%d%-]*$") then
+                    vols[#vols + 1] = {
+                        slug = v.slug,
+                        baslik = type(v.baslik) == "string" and v.baslik or v.slug,
+                        yazar = type(v.yazar) == "string" and v.yazar or nil,
+                        bolum_sayisi = tonumber(v.bolum_sayisi),
+                        epub = v.epub,
+                    }
+                end
+            end
+            table.sort(vols, function(a, b) return M.naturalLess(a.slug, b.slug) end)
+            out[#out + 1] = {
+                ad = type(s.ad) == "string" and s.ad or tostring(s.klasor or "?"),
+                ciltler = vols,
+            }
+        end
+    end
+    return out
+end
+
+--- Öneri gövdesi (eptran-web POST /api/suggestions); geçersizse nil + sebep.
+function M.buildSuggestion(args)
+    local selected = M.trim(args.selected)
+    local suggested = M.trim(args.suggested)
+    if selected == "" then return nil, "Seçili metin boş." end
+    if suggested == "" then return nil, "Önerilen metin boş olamaz." end
+    if selected == suggested then return nil, "Metinde henüz bir değişiklik yapmadın." end
+    if M.utf8Len(selected) > M.MAX_SELECTED then return nil, "Seçim çok uzun, daha kısa bir kısım seç." end
+    if M.utf8Len(suggested) > M.MAX_SUGGESTED then return nil, "Öneri çok uzun." end
+    if type(args.slug) ~= "string" or type(args.chapterIndex) ~= "number" then
+        return nil, "Bu metnin hangi bölümde olduğu bulunamadı."
+    end
+    return {
+        sourceKey = args.slug,
+        chapterIndex = args.chapterIndex,
+        selectedText = selected,
+        contextBefore = M.utf8Tail(args.before or "", M.CONTEXT_CHARS),
+        contextAfter = M.utf8Head(args.after or "", M.CONTEXT_CHARS),
+        suggestedText = suggested,
+        note = args.note or "typo",
+    }
+end
+
+return M

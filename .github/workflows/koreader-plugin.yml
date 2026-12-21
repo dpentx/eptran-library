@@ -1,0 +1,40 @@
+name: KOReader eklentisi
+
+# koreader/eptran.koplugin değişince klasörü zipleyip "koreader" etiketli Release'e koyar.
+# İndirme adresi sabit kalır:
+#   https://github.com/dpentx/eptran-library/releases/download/koreader/eptran.koplugin.zip
+on:
+  push:
+    branches: [main]
+    paths: ["koreader/**", ".github/workflows/koreader-plugin.yml"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check Lua syntax
+        run: |
+          sudo apt-get install -y -qq luajit >/dev/null
+          for f in koreader/eptran.koplugin/*.lua; do luajit -bl "$f" >/dev/null || exit 1; done
+
+      - name: Zip plugin
+        run: cd koreader && zip -qr ../eptran.koplugin.zip eptran.koplugin
+
+      - name: Publish to the koreader release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view koreader --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload koreader eptran.koplugin.zip --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create koreader eptran.koplugin.zip --repo "$GITHUB_REPOSITORY" \
+              --title "KOReader eklentisi" --latest=false \
+              --notes "eptran kütüphanesi için KOReader eklentisi. Kurulum: koreader/README.md"
+          fi
