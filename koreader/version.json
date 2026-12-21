@@ -1,4 +1,4 @@
 {
-  "surum": "1.3.0",
-  "not": "Eklenti artık kendini güncelleyebiliyor: yeni sürüm çıkınca \"Güncelle\"ye basman yeterli. Bu sürümü bir kereliğine elle kurman gerekiyor."
+  "surum": "1.3.1",
+  "not": "Bakım sürümü: içerikte değişiklik yok, kendini güncellemenin sınandığı ilk sürüm. 1.2.0 ya da daha eskisini kullanıyorsan bu sürümü bir kereliğine elle kurman gerekiyor; sonrası tek dokunuş."
 }
