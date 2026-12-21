@@ -313,7 +313,7 @@ function Eptran:volumeItems(series)
         local state = lib.volumeState(info, self.release_map and self.release_map[vol.slug],
                                       info and fileExists(info.path))
         items[#items + 1] = {
-            text = vol.baslik,
+            text = lib.volumeLabel(vol.slug) .. " — " .. vol.baslik,
             mandatory = lib.STATE_LABEL[state],
             callback = function() self:onVolume(vol, state, series) end,
         }
@@ -383,22 +383,30 @@ function Eptran:showLibrary()
             notify("Kütüphanede henüz kitap yok.")
             return
         end
+        -- Seriler tek çatı altında: önce seri listesi (cilt sayısı ve en son cilt), dokununca
+        -- o serinin ciltleri doğal sırayla açılır (sitedeki akordiyonla aynı düzen).
         local function showSeries(s)
             self.volume_menu = self:showList(s.ad, self:volumeItems(s))
         end
-        if #series == 1 then
-            showSeries(series[1])
-            return
-        end
+        local books = self:books()
         local items = {}
         for _, s in ipairs(series) do
+            local updates = 0
+            for _, vol in ipairs(s.ciltler) do
+                local info = books[vol.slug]
+                if info and fileExists(info.path) and lib.volumeState(info,
+                        self.release_map and self.release_map[vol.slug], true) == "guncelleme" then
+                    updates = updates + 1
+                end
+            end
             items[#items + 1] = {
                 text = s.ad,
-                mandatory = tostring(#s.ciltler),
+                mandatory = updates > 0 and (lib.seriesSummary(s) .. " · " .. updates .. " güncelleme")
+                    or lib.seriesSummary(s),
                 callback = function() showSeries(s) end,
             }
         end
-        self:showList("eptran", items)
+        self:showList("eptran kütüphanesi", items)
     end)
 end
 

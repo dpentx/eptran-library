@@ -138,6 +138,19 @@ M.STATE_LABEL = {
     bilinmiyor = "indirildi",
 }
 
+--- "knh-15" -> "Cilt 15"; sonu sayı değilse slug'ın kendisi.
+function M.volumeLabel(slug)
+    local n = tostring(slug or ""):match("(%d+)$")
+    return n and ("Cilt " .. tonumber(n)) or tostring(slug or "")
+end
+
+--- Seri satırının sağ yanı: "4 cilt · son: Cilt 15" (ciltler doğal sırada olmalı).
+function M.seriesSummary(series)
+    local vols = series and series.ciltler or {}
+    if #vols == 0 then return "boş" end
+    return #vols .. " cilt · son: " .. M.volumeLabel(vols[#vols].slug)
+end
+
 --- Katalog doğrulama: beklenen biçimde değilse nil + hata.
 function M.parseCatalog(data)
     if type(data) ~= "table" or type(data.seriler) ~= "table" then
