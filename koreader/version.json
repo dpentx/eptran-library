@@ -1,4 +1,4 @@
 {
-  "surum": "1.3.1",
-  "not": "Bakım sürümü: içerikte değişiklik yok, kendini güncellemenin sınandığı ilk sürüm. 1.2.0 ya da daha eskisini kullanıyorsan bu sürümü bir kereliğine elle kurman gerekiyor; sonrası tek dokunuş."
+  "surum": "1.4.0",
+  "not": "Sıradaki cilt: bir cildin sonuna gelince serinin bir sonraki cildi kütüphanede varsa açmayı ya da indirmeyi önerir (her cilt için bir kez). Menüde de \"Sıradaki cilt\" var."
 }
