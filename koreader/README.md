@@ -9,6 +9,10 @@ KOReader içinden eptran kütüphanesini kullanmak için.
   "Düzeltme öner (eptran)" çıkar. Öneri sitedeki kuyruğa gider, oradan kütüphaneye PR
   olarak açılır ve onaylanınca girer (sitedeki "düzelt" düğmesiyle aynı yol).
 
+- **Sıradaki cilt:** bir cildin sonuna gelince aynı serinin bir sonraki cildi (numarası tam
+  bir fazlası) kütüphanede varsa, cihazdaysa açmayı, değilse indirmeyi önerir. Her cilt için
+  bir kez sorar; menüdeki "Sıradaki cilt" ile istendiğinde de açılır. KOReader'ın kendi kitap
+  sonu davranışı (durum penceresi vb.) değişmez.
 - **Bookshelf rafı:** [Bookshelf](https://github.com/AndyHazz/bookshelf.koplugin) kuruluysa
   eptran kütüphanesi orada kapaklı, serili bir raf olarak eklenebilir (aşağıya bak).
 - **Eklenti sürümü:** yeni sürüm çıkınca bir kez haber verir; menüde "Eklenti sürümü"

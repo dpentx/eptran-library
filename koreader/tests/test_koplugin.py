@@ -51,6 +51,12 @@ assert t('''local s = lib.parseCatalog({seriler={{ad="Seri", ciltler={
    {slug="knh-11", epub="e", baslik="B11"}, {slug="knh-2", epub="e"}, {slug="Kötü Slug", epub="e"}, {slug="knh-3"}}}}})
    return #s, #s[1].ciltler, s[1].ciltler[1].slug, s[1].ciltler[1].baslik, s[1].ciltler[2].slug''') == (1, 2, "knh-2", "knh-2", "knh-11")
 assert t('return select(2, lib.parseCatalog({}))') == "katalog beklenen biçimde değil"
+_cat = 'local s = lib.parseCatalog({seriler={{ad="S", ciltler={{slug="knh-1",epub="e"},{slug="knh-2",epub="e"},{slug="knh-11",epub="e"}}}}}); '
+assert t(_cat + 'return lib.nextVolume(s, "knh-1").slug') == "knh-2"
+assert t(_cat + 'return lib.nextVolume(s, "knh-2")') is None  # 3 yok: 11 önerilmez
+assert t(_cat + 'return lib.nextVolume(s, "knh-11")') is None
+assert t(_cat + 'return lib.nextVolume(s, "yok")') is None
+assert t('return lib.nextVolume(nil, "knh-1")') is None
 # öneri gövdesi
 assert t('''local p = lib.buildSuggestion{slug="knh-13", chapterIndex=4, selected="  çöktü ", suggested="indi",
    before=string.rep("a", 50) .. "ğ", after="ş" .. string.rep("b", 60), note="baglam"}
@@ -464,5 +470,42 @@ inst:selfUpdate(nil)
 """)
 assert "zip açılamıyor" in _last()["text"], _last()["text"]
 assert _read(f"{plug4}/main.lua") == b"return 'eski'"
+# 6) Kitabın sonu: sıradaki cilt önerisi (her cilt için bir kez; numarada boşluk varsa yok)
+L4.execute(r"""
+package.loaded["ui/uimanager"].scheduleIn = function(_, _, f) f() end
+shown, downloads, opened = {}, {}, {}
+inst.download = function(_, vol) downloads[#downloads + 1] = vol.slug end
+inst.openBook = function(_, p) opened[#opened + 1] = p end
+inst.settings:saveSetting("catalog_cache", { seriler = { { ad = "Seri", klasor = "kusuriya", ciltler = {
+  { slug = "knh-1", epub = "e1", baslik = "Cilt Bir" }, { slug = "knh-2", epub = "e2", baslik = "Cilt İki" },
+  { slug = "knh-11", epub = "e11", baslik = "Cilt On Bir" } } } } })
+inst.ui = { document = { file = "/kitaplar/knh-1_tr.epub" } }
+inst:onEndOfBook()
+""")
+box = _last()
+assert box and "Bu cildi bitirdin" in box["text"] and "Cilt 2 — Cilt İki" in box["text"], box and box["text"]
+assert box["ok_text"] == "İndir"
+box["ok_callback"]()
+assert L4.eval("downloads[1]") == "knh-2"
+L4.execute("shown = {}; inst:onEndOfBook()")
+assert L4.eval("#shown") == 0, "aynı cilt için ikinci kez sorulmamalı"
+# cihazdaki sıradaki cilt: "Aç"
+_f = _os.path.join(root4, "knh-2_tr.epub"); open(_f, "wb").write(b"x")
+L4.globals().KNH2 = _f
+L4.execute(r"""
+shown = {}
+inst.settings:saveSetting("books", { ["knh-2"] = { path = KNH2 } })
+inst:offerVolume(require("eptranlib").findVolume(inst:cachedSeries(), "knh-2"), false)
+""")
+box = _last()
+assert box["ok_text"] == "Aç" and "cihazda" in box["text"] and "bitirdin" not in box["text"], box["text"]
+box["ok_callback"]()
+assert L4.eval("opened[1]") == _f
+# 2. cildin sonu: sıradaki numara (3) katalogda yok -> öneri yok ("Cilt 11" önerilmez)
+L4.execute('shown = {}; inst.ui = { document = { file = "/kitaplar/knh-2_tr.epub" } }; inst:onEndOfBook()')
+assert L4.eval("#shown") == 0
+# eptran kitabı değilse hiçbir şey olmaz
+L4.execute('inst.ui = { document = { file = "/kitaplar/Baska Kitap.epub" } }; inst:onEndOfBook()')
+assert L4.eval("#shown") == 0
 _sh.rmtree(root4, ignore_errors=True)
-print("main.lua güncelleme akışı: uçtan uca testler geçti")
+print("main.lua güncelleme akışı ve sıradaki cilt önerisi: uçtan uca testler geçti")
