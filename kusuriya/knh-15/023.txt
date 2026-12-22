@@ -1,45 +1,27 @@
 Çevirmen Notları
 
-Hastalık Adında Ne Var?
+Hastalığın Adında Ne Var?
 
-Merhaba!
-Eczacı Günlükleri
-serisinin bir cildini daha bizimle paylaştığınız için teşekkürler!
+Merhaba! Eczacı Günlükleri’nin bir cildini daha bizimle paylaştığınız için teşekkürler!
 
-Maomao’nun zehir kadar sevdiği bir şey varsa, o da hastalıklardır ve 15. cilt gizemli bir hastalık etrafında dönüyor. Bu durum yalnızca saray hekimleri için bir sınav değil; çeviri ekibi de yerelleştirme işini doğru yapabilmek için epey uğraştı. Bir bakalım!
+Maomao’nun zehir kadar sevdiği bir şey varsa o da hastalıklardır; 15. cilt de gizemli bir hastalığın etrafında dönüyor. Ama bu yalnızca saray hekimleri için bir sınav değil; çeviri ekibi de yerelleştirmeyi oturtmak için epey uğraştı. Gelin bir bakalım!
 
-İmparator’un durumu ilk kez anıldığında, buna 盲腸炎 (
-mouchouen
-) deniyor. Kelimesi kelimesine çevrildiğinde bu terim,
-çekum iltihabı
-anlamına geliyor. Çekum, bağırsak sisteminin bir parçasıdır; ince bağırsak ile kalın bağırsakların başlangıcı olan kalın bağırsağı birbirine bağlar. (Daha da kelimesi kelimesine çevirirsek,
-mouchou
-karakterleri
-kör bağırsak
-anlamına geliyor; bu bilgiyi partilerde küçük sohbetler yapmaya çalışırken işinize yarayacağından eminiz.)
+İmparator’un rahatsızlığından ilk söz edildiğinde ona 盲腸炎 (mouchouen) deniyor. Kelimesi kelimesine bu, “çekum iltihabı” demek. Çekum, bağırsak kanalının bir parçasıdır; ince bağırsağı, kalın bağırsağın başlangıcı olan kolona bağlar. (Daha da kelimesi kelimesine söylersek, mouchou karakterleri “kör bağırsak” anlamına geliyor; bu bilginin partilerde laf arasında çok işinize yarayacağından eminiz.)
 
-Çeviri ekibinin, bu terim kitapta ilk kez geçtiğinde
-mouchouen
-kelimesiyle pek de aşina olmadığını söylemek yerinde olur. Birçok çevirmen notunda öğrendiğimiz gibi, tanımadığınız bir kelimeyle karşılaştığınızda ilk yapmanız gereken şey onu araştırmaktır. İlginç olan şu ki,
-mouchouen
-için basit bir çevrimiçi arama yaptığınızda, neredeyse her sonuç aslında başka bir duruma, yani
-chuusuien
-() ile ilgili çıkıyor. Hatta
-mouchouen
-için Japonca Wikipedia’da arama yaptığınızda, sizi otomatik olarak
-chuusuien
-sayfasına yönlendiriyor.
+Çeviri ekibinin, terim kitapta ilk geçtiğinde mouchouen’i tanımadığını söylemek yanlış olmaz. Pek çok çevirmen notu önce öğrendiğimiz gibi, bilmediğiniz bir kelimeyle karşılaşınca ilk yapılacak şey onu araştırmaktır! İlginç olan şu: mouchouen için basit bir internet araması yaparsanız, sonuçların neredeyse hepsi aslında başka bir rahatsızlıkla, chuusuien (虫垂炎) ile ilgili çıkıyor. Hatta Japonca Vikipedi’de mouchouen’i ararsanız sizi otomatik olarak chuusuien sayfasına yönlendiriyor.
 
-Peki apandisit nedir? Bunu anlamak oldukça kolay: apandisit. (Apandisit kelimesi kelimesine çevrildiğinde apandisit iltihabı anlamına geliyor. Boş sohbet hazinenize bir şeyler eklemek isterseniz, apandisit —yani apandisit— asılı solucan karakterleriyle yazılıyor. Bu, aslında İngilizcedeki resmi ad olan solucan biçimli apandisit ile oldukça benzer.) Her şeyin basit ve kolay olması gerekmez mi? Apandisit kelimesini apandisit olarak çeviririz ve işimiz biter.
+Peki chuusuien nedir? Bu epey kolay: apandisit. (Chuusuien kelimesi kelimesine “apandis iltihabı” demek. Boş sohbet dağarcığınıza bir şey daha ekleyelim: Chuusui, yani apandis, “sarkan solucan” anlamına gelen karakterlerle yazılıyor. Bu da onu İngilizcedeki resmî ad olan vermiform [solucan biçimli] appendix’e epey yaklaştırıyor.) O hâlde her şey gayet basit, değil mi? Mouchouen’i apandisit diye çevirdik mi iş tamam.
 
-Ama durun! Kada’nın Kitabı’nı okurken Maomao, mouchouen’in chuusuien ile sık sık karıştırıldığını belirten bir uyarı buluyor ve aslında neyle karşı karşıya olduklarını sorgulamaya başlıyor. Başka bir deyişle, metin bu iki terimi birbirinin yerine kullanılabilir olarak ele almıyor; aksine, farklı durumlara işaret ediyorlar.
+Ama durun! Maomao, Kada’nın Kitabı’nı okurken mouchouen’in sık sık chuusuien’le karıştırıldığına dair bir uyarıyla karşılaşıyor ve aslında neyle uğraştıklarını merak etmeye başlıyor. Yani metin bu iki terimi birbirinin yerine kullanılabilir saymıyor; tersine, ikisi ayrı rahatsızlıkları anlatıyor.
 
-Bu kelimelerin nasıl yerelleştirileceğine karar vermeye çalışırken, en uygun başlangıç noktası chuusuien’dir. Maomao, bunun “solucan gibi görünen” bir organla, yani apandisit ile ilgili olduğunu özellikle belirtiyor; dolayısıyla onun apandisitten bahsettiğini biliyoruz. Ancak bu durumda, mouchouen için bir çeviri kalmıyor.
+Bu kelimelerin nasıl yerelleştirileceğine karar verirken en elverişli başlangıç noktası chuusuien. Maomao bunun özellikle “solucana benzeyen” bir organla, yani apandisle ilgili olduğunu söylüyor; demek ki asıl apandisiti düşünüyor olmalı. Ama bu durumda mouchouen için elimizde bir karşılık kalmıyor.
 
-Çeviri sürecinin bu aşamasında, çeviri ekibi henüz çekum kelimesini öğrenmemişti. (Anadilinizde bile keşfedilecek her zaman yeni şeyler olduğunu hatırlatmak isteriz!) Bunun yerine, mouchou’nun ne olduğunu bilmedikleri için bir hayli çaresiz kalan ekip, başka bir çevirmene başvurdu. (Her meslek grubunda olduğu gibi, aynı işi yapan insanları tanımak, takıldığınızda size faydalı bir kaynaktır.) Bu kişi, Japonca hazırlanmış bir sindirim sistemi şeması bulmayı başardı ve şemada mouchou olarak etiketlenmiş bir yapı vardı. Tesadüfe bakın ki, bu kişinin eşi tıp alanında çalışıyordu ve gizemli anatomik yapıyı çekum olarak tanımladı.
+Gerçek çeviri sürecinin bu aşamasında çeviri ekibi henüz cecum kelimesini öğrenmemişti. (İnsanın kendi anadilinde bile keşfedecek daha çok şey olduğunun bir başka hatırlatıcısı!) Bunun yerine, mouchou’nun ne olduğunu bilemeyip biraz çaresiz kalan ekip başka bir çevirmene danıştı. (Her meslek grubunda olduğu gibi, takıldığınızda aynı işi yapan insanları tanımak işe yarar bir kaynaktır.) Bu kişi Japonca bir sindirim sistemi şeması bulmayı başardı; şemada mouchou diye işaretlenmiş bir şey vardı. Tesadüfe bakın ki bu kişinin eşi tıp mesleğindendi ve bu gizemli yapının cecum, yani çekum olduğunu söyledi.
 
-Tıbbi kaynağımız bize ayrıca, çekum iltihabının İngilizcede kendi adının olduğunu da bildirdi: tiflit. İmparator’un sahip olduğu durumu tam olarak tanımlamanın yanı sıra, tiflit teriminin İngilizcede oldukça az bilinen bir terim olması da bir avantaj—tıp personeli bile bunu anında tanımayabilir. Bu da, İngilizce yerelleştirme okurlarına, çeviri ekibinin bu terimle ilk karşılaştığında hissettiği gizem duygusunu bir ölçüde yaşatıyor.
+Tıp alanındaki kaynağımız bize ayrıca çekum iltihabının İngilizcede kendine ait bir adı olduğunu da söyledi: typhlitis. Typhlitis, İmparator’un rahatsızlığını tam olarak anlatmasının yanı sıra İngilizcede epey az bilinen bir terim olma avantajına da sahip; tıp çalışanları bile hemen tanımayabilir. Bu da İngilizce yerelleştirmenin okurlarına, çeviri ekibinin bu terimle ilk karşılaştığında hissettiği gizemden bir parça yaşatıyor.
 
-Bu arada, günümüzde tiflitin yönetimi veya tedavisi için antibiyotikler ve kan transfüzyonu dahil olmak üzere çeşitli yöntemlerimiz var. Ancak bir strateji hâlâ geçerliliğini koruyor: “dekompresif laparotomi”—yani karın boşluğunu kesip açarak karın içi basıncını azaltmak için bir işlem yapmak. Ne kadar çok şey değişse de…
+(Türkçe çeviri notu: Bu ciltte typhlitis için Türkçedeki yerleşik ad olan “kör bağırsak iltihabı”, appendicitis için de “apandisit” kullanıldı.)
 
-Tıbbi kaynaklı çeviri sıkıntılarının bu kısa yolculuğunu beğendiğinizi umuyoruz. Eğlenin, bol okuyun ve tekrar görüşmek üzere!
+Bu arada günümüzde typhlitis’i yönetmenin ya da tedavi etmenin antibiyotikler ve kan nakli dahil birkaç farklı yolu var. Yine de yöntemlerden biri hâlâ “dekompresif laparotomi”, yani karnı açıp karın boşluğundaki basıncı azaltmak için bir işlem yapmak. Bazı şeyler ne kadar değişse de aynı kalıyor…
+
+Tıp kaynaklı çeviri dertlerimiz arasındaki bu kısa gezintiyi beğendiğinizi umuyoruz. İyi eğlenceler, bol bol okuyun; tekrar görüşmek üzere!
