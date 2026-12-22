@@ -476,6 +476,58 @@ end
 -- Menüler
 -- ---------------------------------------------------------------------------
 
+--- Katalog: önce bu oturumda yüklenen, yoksa önbellekteki (ağa çıkmadan).
+function Eptran:cachedSeries()
+    if Shelf.series then return Shelf.series end
+    local cache = self.settings:readSetting("catalog_cache")
+    return cache and lib.parseCatalog(cache) or nil
+end
+
+--[[
+Kitabın sonuna gelince (KOReader'ın "EndOfBook" olayı) aynı serinin sıradaki cildini önerir:
+cihazdaysa açmayı, değilse indirmeyi. Her cilt için yalnızca BİR KEZ sorar (son sayfada ileri
+basmak olayı tekrar tekrar gönderir). Olayı tüketmez: KOReader'ın kendi kitap sonu davranışı
+(durum penceresi, sonraki dosya...) aynen sürer, öneri onun ardından gelir.
+]]
+function Eptran:onEndOfBook()
+    local slug = self:currentSlug()
+    if not slug then return end
+    local asked = self.settings:readSetting("next_asked") or {}
+    if asked[slug] then return end
+    local vol = lib.nextVolume(self:cachedSeries(), slug)
+    if not vol then return end
+    asked[slug] = true
+    self.settings:saveSetting("next_asked", asked)
+    self.settings:flush()
+    UIManager:scheduleIn(0.5, function() self:offerVolume(vol, true) end)
+end
+
+--- Sıradaki cildi aç ya da indir (kitap sonu önerisi ve menüdeki "Sıradaki cilt").
+function Eptran:offerVolume(vol, finished)
+    local label = lib.volumeLabel(vol.slug) .. " — " .. vol.baslik
+    local lead = finished and "Bu cildi bitirdin. " or ""
+    local info = self:books()[vol.slug]
+    if info and fileExists(info.path) then
+        UIManager:show(ConfirmBox:new{
+            text = T("%1Sıradaki cilt cihazda: %2\n\nAçılsın mı?", lead, label),
+            ok_text = "Aç",
+            cancel_text = "Sonra",
+            ok_callback = function() self:openBook(info.path) end,
+        })
+        return
+    end
+    local release = self.release_map and self.release_map[vol.slug]
+    local size = release and release.size and T(" (~%1 MB)", math.floor(release.size / 1048576 + 0.5)) or ""
+    UIManager:show(ConfirmBox:new{
+        text = T("%1Sıradaki cilt: %2%3\n\nİndirilsin mi?", lead, label, size),
+        ok_text = "İndir",
+        cancel_text = "Sonra",
+        ok_callback = function()
+            NetworkMgr:runWhenOnline(function() self:download(vol, Shelf.changed) end)
+        end,
+    })
+end
+
 function Eptran:closeMenus()
     for _, m in ipairs(self.open_menus or {}) do UIManager:close(m) end
     self.open_menus = {}
@@ -699,6 +751,16 @@ function Eptran:addToMainMenu(menu_items)
             {
                 text = "Güncellemeleri denetle",
                 callback = function() self:checkUpdates() end,
+            },
+            {
+                text = "Sıradaki cilt",
+                enabled_func = function()
+                    return lib.nextVolume(self:cachedSeries(), self:currentSlug()) ~= nil
+                end,
+                callback = function()
+                    local vol = lib.nextVolume(self:cachedSeries(), self:currentSlug())
+                    if vol then self:offerVolume(vol, false) end
+                end,
             },
             {
                 text = "Düzeltme önermek için",

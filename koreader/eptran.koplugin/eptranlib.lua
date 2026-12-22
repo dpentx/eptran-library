@@ -13,7 +13,7 @@ M.VERSION_URL = M.RAW_BASE .. "koreader/version.json"
 M.DEFAULT_WEB_BASE = "https://eptran-web-virid.vercel.app"
 -- Eklentinin sürümü. koreader/version.json'daki "surum" bundan büyükse kullanıcıya bir kez
 -- "yeni sürüm var" denir. Eklentiyi değiştiren her değişiklikte İKİSİ DE artırılır.
-M.PLUGIN_VERSION = "1.3.1"
+M.PLUGIN_VERSION = "1.4.0"
 M.REMOTE_PREFIX = "eptran://"
 M.MAX_SELECTED = 2000
 M.MAX_SUGGESTED = 4000
@@ -277,6 +277,25 @@ function M.findVolume(series_list, slug)
     for _, s in ipairs(series_list or {}) do
         for _, v in ipairs(s.ciltler or {}) do
             if v.slug == slug then return v, s end
+        end
+    end
+    return nil
+end
+
+--- Aynı serinin sıradaki cildi; yoksa nil. Ciltler numaralıysa yalnızca bir sonraki numara
+--- sayılır: library'de 2-10 yokken 1. cildi bitirene "Cilt 11" önermek yanıltıcı olurdu.
+function M.nextVolume(series_list, slug)
+    local function num(s) local n = tostring(s or ""):match("(%d+)$"); return n and tonumber(n) end
+    for _, s in ipairs(series_list or {}) do
+        local vols = s.ciltler or {}
+        for i, v in ipairs(vols) do
+            if v.slug == slug then
+                local nxt = vols[i + 1]
+                if not nxt then return nil end
+                local a, b = num(v.slug), num(nxt.slug)
+                if a and b and b ~= a + 1 then return nil end
+                return nxt, s
+            end
         end
     end
     return nil
