@@ -1,7 +1,7 @@
 {
   "characters": {
     "Maomao": "Maomao",
-    "Villagers One, Two, and Three": "Köylüler Bir, İki ve Üç",
+    "Villagers One, Two, and Three": "Köylü Bir, İki ve Üç",
     "Lahan's Brother": "Lahan'ın Kardeşi",
     "Lahan": "Lahan",
     "Lakan": "Lakan",
@@ -76,7 +76,7 @@
     "Office of Serving Women": "Hizmetçi Kadınlar Dairesi",
     "Office of the Interior": "İç Daire",
     "Domestic Service Department": "Ev Hizmetleri Dairesi",
-    "shang": "Bölüm/Daire",
+    "shang": "shang (hizmet dairesi)",
     "shang fu": "shang fu (Giyim Dairesi)",
     "Wardrobe Service": "Giyim Dairesi",
     "Matron of the Serving Women": "Hizmetçi Kadınlar Amiresi",
@@ -87,7 +87,7 @@
     "Housekeeping Service": "Temizlik Dairesi",
     "chaise longue": "uzanma koltuğu",
     "rhododendron": "ormangülü",
-    "Upper Fourth rank": "Üst Dördüncü Sınıf",
+    "Upper Fourth rank": "üst dördüncü rütbe",
     "Cacao": "Kakao",
     "zacha": "zacha (baharatlı eski çay)",
     "mooncakes": "ay çöreği",
@@ -97,7 +97,7 @@
     "xianfei": "Bilge Konsort",
     "defei": "Erdemli Konsort",
     "shufei": "Saf Konsort",
-    "Upper First rank": "Üst Birinci Sınıf",
+    "Upper First rank": "üst birinci rütbe",
     "silver hair stick": "gümüş saç çubuğu",
     "red-light district": "kırmızı ışık bölgesi",
     "decorative hair stick": "süs saç çubuğu",
@@ -105,7 +105,7 @@
     "former Emperor": "önceki imparator",
     "period of mourning": "yas dönemi",
     "nun": "rahibe",
-    "quartz ornaments": "kuvars süsleri",
+    "quartz ornaments": "kuvars süs",
     "ladies' curtain": "hanımlar perdesi",
     "qilin": "kilin (efsanevi hayvan)",
     "candied hawthorn berries": "şekerli alıç",
@@ -138,7 +138,9 @@
     "Imagica Infos Co., Ltd.": "Imagica Infos Ltd.",
     "Shufunotomo Co., Ltd.": "Shufunotomo Ltd.",
     "J-Novel Club LLC": "J-Novel Club LLC",
-    "lady-in-waiting": "nedime"
+    "lady-in-waiting": "nedime",
+    "courtesan": "fahişe",
+    "madam": "sahibe"
   },
   "style_notes": "Anlatıcı, Maomao'nun acımasız ve alaycı iç sesini yansıtan, kuru ve zeki bir ton kullanır; cümleler kısa, keskin ve karakterin çevresindeki sahte zarafeti eleştiren bir üslupla ilerler."
 }
