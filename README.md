@@ -1,4 +1,6 @@
-# eptran-library
+<p align="center"><img src=".github/logo.svg" width="96" height="96" alt=""></p>
+
+<h1 align="center">eptran-library</h1>
 
 eptran'ın bitmiş çevirilerinin kütüphanesi. Çeviri pipeline'ı (eptran reposundaki
 GitHub Actions) staging dallarına yazar; kitap onaylanınca `main`'e alınır.
