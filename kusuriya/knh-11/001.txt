@@ -6,11 +6,11 @@ Eskiden zevk mahallesinde eczacıydı. İlaçlara ve zehirlere takıntılı dere
 
 Jinshi
 
-İmparator’un küçük kardeşi. İnsanüstü bir güzelliğe sahip. Bu denli yakışıklı biri için şaşırtıcı derecede mütevazı ve gerçekçi bir tavrı var, ancak kendini salıverirse ne yapabileceği bilinmez. Ortalama düzeydeki zekâsı hakkında bir aşağılık kompleksine sahip. Gerçek adı: Ka Zuigetsu. Yirmi bir yaşında.
+İmparator’un küçük kardeşi. İnsanüstü bir güzelliği var. Bu kadar güzel biri için şaşırtıcı derecede ayakları yere basıyor, ama kendini koyverirse ne yapacağı bilinmez. Zekâsının ortalamayı aşmaması konusunda bir aşağılık duygusu taşıyor. Gerçek adı: Ka Zuigetsu. Yirmi bir yaşında.
 
 Basen
 
-Gaoshun’un oğlu; Jinshi’nin yardımcısı. Ağrıyı çoğu insandan daha az keskin hisseder, bu da ona çoğu insandan çok daha büyük fiziksel kapasiteler kazandırır. Çok ciddidir, ama bu onu kolayca kışkırtılabilir kılar. Konsort Lishu’ya âşıktır.
+Gaoshun’un oğlu; Jinshi’nin yardımcısı. Acıyı çoğu insan kadar keskin hissetmez; bu da ona sıradan insanlardan çok daha büyük bir beden gücü kazandırır. Çok ciddidir, bu yüzden onu kızdırmak kolaydır. Lishu Hanım’a âşıktır.
 
 Gaoshun
 
@@ -18,48 +18,48 @@ Basen’in babası. Sağlam yapılı bir asker; eskiden Jinshi’nin yardımcıs
 
 Chue
 
-Baryou’nun eşi ve çocuğunun annesi. Aşırı çarpıcı bir güzelliğe sahip değil, ama girişkenliği ve komik kişiliğiyle bunu telafi ediyor.
+Baryou’nun karısı ve çocuğunun annesi. Göz alıcı bir güzelliği yok, ama atılganlığı ve şakacı kişiliğiyle bunu fazlasıyla kapatıyor.
 
 Lakan
 
-Maomao’nun biyolojik babası ve Luomen’in yeğeni. Tek gözlük takan bir garip. Orduda üst düzey bir üye, ancak tuhaf davranışları insanların ondan uzak durmasına neden oluyor. Go ve Shogi’yi seviyor ve zorlu bir rakip.
+Maomao’nun öz babası ve Luomen’in yeğeni. Tek gözlüklü, tuhaf bir adam. Orduda yüksek rütbeli biri, ama tuhaf davranışları yüzünden insanlar ondan uzak durur. Go’ya ve shogiye bayılır, çok güçlü bir oyuncudur.
 
 İmparatoriçe Gyokuyou
 
-İmparator’un yasal eşi. Kırmızı saçlı ve yeşil gözlü egzotik bir güzellik. Yirmi iki yaşında.
+İmparator’un resmî eşi. Kızıl saçlı, yeşil gözlü, yabancı güzelliğiyle göz alan bir kadın. Yirmi iki yaşında.
 
 Rikuson
 
-Eskiden Lakan’ın yardımcısıydı, şimdi batı başkentinde görev yapıyor. İnsanların yüzleri için fotoğrafik bir hafızaya sahip.
+Eskiden Lakan’ın yardımcısıydı, şimdi Batı Başkenti’nde görev yapıyor. Gördüğü yüzleri fotoğraf gibi hatırlar.
 
 Gyokuen
 
-İmparatoriçe Gyokuyou’nun babası. Resmi olarak batı başkentinin yöneticisi, ancak kızı tahta çıktığında kraliyet başkentine taşındı.
+İmparatoriçe Gyokuyou’nun babası. Resmî olarak Batı Başkenti’nin yöneticisi, ama kızı imparatoriçe olunca başkente taşındı.
 
 Gyoku-ou
 
-Gyokuen’in en büyük oğlu; İmparatoriçe Gyokuyou’nun yarım kardeşi. Babası yokken şu anda batı başkentinin yönetimini üstleniyor.
+Gyokuen’in en büyük oğlu; İmparatoriçe Gyokuyou’nun baba bir ağabeyi. Babasının yokluğunda Batı Başkenti’ni o yönetiyor.
 
 Suiren
 
-Jinshi’nin harem kadını ve eski süt annesi.
+Jinshi’nin nedimesi ve eski süt annesi.
 
 Taomei
 
-Basen’in annesi ve Gaoshun’un eşi. Bir gözü kör. Yırtıcı bir hayvanı hatırlatan, “kadın başyapıtı” sayılabilecek bir kadın. Gaoshun’dan altı yaş büyük.
+Basen’in annesi ve Gaoshun’un karısı. Bir gözü görmüyor. Yırtıcı bir hayvanı andıran, “kadınların şaheseri” denebilecek biri. Gaoshun’dan altı yaş büyük.
 
 Baryou
 
-Gaoshun’un oğlu ve Basen’in büyük kardeşi. Zamanının çoğunu bir perdenin arkasında saklanarak geçirir.
+Gaoshun’un oğlu ve Basen’in ağabeyi. Zamanının çoğunu bir perdenin arkasına saklanarak geçirir.
 
 Tianyu
 
-Maomao’nun meslektaşlarından biri; genç bir hekim. Hafif kanatlı görünebilir ve En’en’e bir zaafı var. İlgi çeken bir şey olduğunda hemen burnunu sokar.
+Maomao’nun iş arkadaşlarından biri; genç bir hekim. Uçarı görünebilir ve En’en’e ilgi duyuyor. İlgisini çeken bir şey olunca hemen burnunu sokar.
 
 Dr. You
 
-Batı başkentinden gelen bir baş hekim.
+Batı Başkenti’nden gelen üst rütbeli bir hekim.
 
 Lahan’ın Kardeşi
 
-Lahan’ın büyük kardeşi; Lakan’ın yeğeni ve evlatlık oğlu. Tamamen sıradan bir insan, ancak laf atarken parlar.
+Lahan’ın ağabeyi; Lakan’ın yeğeni ve evlatlık oğlu. Son derece sıradan biri, ama yerinde laf sokmakta üstüne yoktur.

@@ -1,0 +1,32 @@
+{
+  "slug": "knh-11",
+  "olusturma": "2026-12-22",
+  "kisa": "Çekirge sürüsünün vurduğu Batı Başkenti’nde Maomao, ek binadaki tıp dairesinde yaralılara ve hastalara bakar. Tuhaf stratejist Lakan da şehre gelip yaşlı shogi ustası Büyük Lin’le oynamaya başlar; Büyük Lin’in yanındaki Küçük Lin’in ortadan kaybolması, eski oyun kayıtlarına gizlenmiş bir haritayı ve kömür meselesini gün yüzüne çıkarır. Kıtlıkla boğuşan halk İmparator’un küçük kardeşi Jinshi’ye düşmanlaşırken vekil vali Gyoku-ou, Shaoh’la savaş fikrini körükler. Bir devlet töreni günü yaşananlar hem Batı Başkenti’nin geleceğini hem de Rikuson’un sakladığı geçmişi değiştirecektir.",
+  "uzun": "Çekirge sürüsü Batı Başkenti’ni vurduktan sonra Maomao, Gyokuen’in ek binasındaki tıp dairesinde şarlatan doktorla birlikte yaralılara bakar; kurutulmuş meyve ve saçtan oluşan bir topak yüzünden bağırsağı tıkanan bir kızı ameliyat eder. Sürü ikinci kez gelir, Lahan’ın Kardeşi de köylerden döner. Tuhaf stratejist Lakan, belleği zayıflamaya başlamış eski kâtip ve shogi ustası Büyük Lin’le oynamak için ek binaya gelir. Büyük Lin’in yanındaki Küçük Lin ortadan kaybolunca Maomao, Chue ve Onsou yaşlı adamın shogi kayıtlarının aslında şehrin eski bir haritası olduğunu çözer.\n\nBaşkentte Lahan, Yao ile En’en’i evinde ağırlar. Batı Başkenti’nde ise beklenen mektupların gelmemesi Rikuson’u kuşkulandırır; Lahan’ın mektuplarındaki şifre çözülünce “kömür” sözcüğü çıkar, mektupların açılıp yeniden yapıştırıldığı da anlaşılır. Jinshi neredeyse ev hapsinde yaşarken vekil vali Gyoku-ou haritada Shaoh’u gösterir. Chue, bastırılanlar arasında kömür madenciliğinden sorumlu birinin bulunduğunu ve Gyoku-ou’nun gözünün Shaoh’ta olduğunu anlatır. Basen, Dr. You ve genç hekim Tianyu’yla birlikte Jinshi adına hastaları ziyaret eder; ama halk sürüyü İmparator’un küçük kardeşinin getirdiğine inanmaya başlar ve ek binanın kapısına bir ayaklanma dayanır.\n\nDevlet töreni günü Gyoku-ou kardeşlerini toplayıp kömür madenleri için Shaoh’a savaş açmayı önerir ve Ay Prensi’nin aslında İmparator’un oğlu olduğu söylentisini ortaya atar. Ardından süt kardeşi Takubatsu gelir: Elindeki nüfus kütüğü, Gyoku-ou’nun Gyokuen’in değil, annesi Seibo’nun kölelikteki sahibi olan Shaohlu bir tüccarın oğlu olduğunu göstermektedir. Gyoku-ou onu öldürür, hemen ardından odaya giren Rikuson da Gyoku-ou’yu öldürür. Rikuson, on yedi yıl önce Gyoku-ou’nun kışkırttığı ayaklanmayla yok edilen Yi klanından sağ kalan bir oğlandır; Gyokuen onu yeni bir adla merkeze göndermiş, yıllar sonra Gyoku-ou’ya göz kulak olsun diye geri yollamıştır. Lakan, Rikuson’un anlattıklarını doğrulayarak onu korur; Chue de nüfus kütüğünü ortadan kaldırılmak üzere alır.\n\nBatı Başkenti’ni kimin yöneteceği belirsiz kalınca Rikuson, Jinshi’nin “yüz” olarak kalmasını önerir. Jinshi, Maomao’yu merkeze geri göndermeyi düşünür, ama Maomao kalmakta direnir. Epilogda Rikuson, İmparatoriçe Gyokuyou’dan gelen “Dilediğin gibi” mektubunu düşünür ve Batı Başkenti için çalışmayı sürdürmeye karar verir.",
+  "karakterler": {
+    "Maomao": "Eczacı; Batı Başkenti’nde ek binadaki tıp dairesinde çalışır, Jinshi’nin yanında kalmakta direnir.",
+    "Jinshi": "Ay Prensi, İmparator’un küçük kardeşi; çekirge felaketinin ardından Batı Başkenti’nde neredeyse ev hapsinde yaşar.",
+    "Rikuson": "Lakan’ın eski yardımcısı; Batı Başkenti’nde Gyoku-ou’nun yanında çalışır, geçmişi Yi klanına uzanır.",
+    "Gyoku-ou": "Gyokuen’in en büyük oğlu ve Batı Başkenti’nin vekil valisi; Shaoh’la savaşı körükler.",
+    "Gyokuen": "Batı Başkenti’nin eski yöneticisi, İmparatoriçe Gyokuyou’nun babası; şimdi merkezde.",
+    "Lakan": "Tuhaf stratejist; Büyük Lin’le shogi oynamak için Batı Başkenti’ne gelir.",
+    "Chue": "Neşeli nedime ve casus; Maomao’nun yanında, olup biteni herkesten önce öğrenir.",
+    "Lahan’ın Kardeşi": "Lahan’ın çiftçi kardeşi; köylerde çekirgelere karşı çalışır, sonra Batı Başkenti’ne döner.",
+    "Büyük Lin": "Batı Başkenti’nin eski kâtibi ve en iyi shogi oyuncusu; belleği zayıflamış yaşlı adam.",
+    "Küçük Lin": "Büyük Lin’in yanında görünen akrabası; bir gün ortadan kaybolur.",
+    "Takubatsu": "Gyoku-ou’nun süt kardeşi; onun kökenini gösteren nüfus kütüğünü bulur.",
+    "Dahai": "Gyokuen’in üçüncü oğlu, limanlardan sorumlu; Shaoh’la savaşa karşı çıkar.",
+    "Dr. You": "Batı Başkenti’nin sorumlu hekimi; işine bağlı ama esnek düşünen biri.",
+    "Tianyu": "Dr. You’nun yanındaki genç hekim; avcı bir aileden gelir.",
+    "Onsou": "Lakan’ın yeni yardımcısı; stratejistin ardını toplamaya alışkın.",
+    "Basen": "Gaoshun’un oğlu; Jinshi adına hasta ziyaretlerine gider."
+  },
+  "acik_uclar": [
+    "Batı Başkenti’nin yönetimi belirsiz: Jinshi fiilen “yüz” olarak kalıyor, gündelik işleri Rikuson yürütüyor.",
+    "Gyoku-ou’nun ölümü bir çiftçinin saldırısı olarak duyuruldu; gerçeği bilenler susuyor.",
+    "Chue, Gyoku-ou’nun kökenini gösteren nüfus kütüğünü üstlerine götürdü.",
+    "Shaoh’la gerginlik ve kömür madenleri meselesi çözülmedi.",
+    "Ay Prensi’nin doğumuna dair söylenti Gyokuen’in çocukları arasında yayıldı.",
+    "Maomao Batı Başkenti’nde kalmayı seçti; başkente dönüş tarihi belli değil."
+  ]
+}
