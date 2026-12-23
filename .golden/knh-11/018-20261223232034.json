@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "slug": "knh-11",
+  "series": "kusuriya",
+  "chapter": "018",
+  "chapter_title": "Bölüm 16: Gyokuen’in Çocukları",
+  "branch": "oneri/knh-11-018-20261223232034",
+  "created": "20261223232034",
+  "pairs": [
+    {
+      "id": "gIreNz0uLNdBlfAPEEtjH",
+      "before": "Limanın yakınında yabancılara hizmet veren bir hanlar mahallesi var",
+      "after": "Limanın yakınında yabancılara hizmet veren bir han mahallesi var",
+      "context_before": "paha biçilmez komşular olarak görüyor.",
+      "context_after": ". Stratejist orayı tamamen kiraladı.”\n“B",
+      "note": "typo"
+    },
+    {
+      "id": "irlpScB3NoltfHyncf-ua",
+      "before": "ayrılması çok haksızlıktı.",
+      "after": "ayrılması haksızlıktı!",
+      "context_before": "ma dar değildi. “Bir tek kocacığıma yer",
+      "context_after": "Chue Hanım da kendine bir köşe yaptı.”",
+      "note": "baglam"
+    },
+    {
+      "id": "9q2Lrzur9C1j08WKbUtlc",
+      "before": "İkisinin de sağ ellerini kullanması işi tuhaf biçimde garip kılıyordu.",
+      "after": "İkisinin de sağ ellerini kullanması işi tuhaflaştırıyordu.",
+      "context_before": "rmaklarının arasına kaydığını hissetti.",
+      "context_after": "Jinshi’nin uzun parmakları Maomao’nun el",
+      "note": "baglam"
+    },
+    {
+      "id": "cQxuGSWKmn6NUK6UsqnOk",
+      "before": "sarıyordu",
+      "after": "tutuyordu",
+      "context_before": "i Jinshi, ama eli hâlâ Maomao’nun elini",
+      "context_after": ".\nBütün konuşmayı böyle mi yapacak?\nJins",
+      "note": "diger"
+    }
+  ]
+}
