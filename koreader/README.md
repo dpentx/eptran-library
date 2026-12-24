@@ -2,7 +2,7 @@
 
 KOReader içinden eptran kütüphanesini kullanmak için.
 
-- **Kütüphane:** ciltleri listeler, epub'ı indirir ve açar.
+- **Kütüphane:** ciltleri listeler, epub'ı ilerleme çubuğuyla indirir ve açar.
 - **Güncellemeler:** okuyucu düzeltmeleri birleşince Release'teki epub güncellenir; eklenti
   bunu görüp yenisini indirmeyi önerir. Okuma konumu ve notlar korunur.
 - **Düzeltme öner:** eptran'dan indirilen bir kitapta metin seçince vurgulama menüsünde

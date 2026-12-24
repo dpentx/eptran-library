@@ -864,6 +864,44 @@ _r11 = L4.eval('inst:books()["knh-11"]')
 assert _r11["path"] == _old11 and _r11["updated_at"] == "T2" and _r11["size"] == 12 and _r11["bulundu"] is None
 _new12 = _os.path.join(root4, "eptran", "knh-12_tr.epub")
 assert L4.eval("DONE[2]") == _new12 and open(_new12, "rb").read() == b"on iki"
+# 9) İndirirken ilerleme çubuğu: parça parça ilerler, hata olsa da kapanır; boyut bilinmiyorsa düz mesaj
+L4.execute(r"""
+BAR = { log = {}, open = 0, made = 0 }
+package.loaded["ui/widget/progressbardialog"] = { new = function(_, o)
+  BAR.made, BAR.max, BAR.title = BAR.made + 1, o.progress_max, o.title
+  o.show = function() BAR.open = BAR.open + 1 end
+  o.close = function() BAR.open = BAR.open - 1 end
+  o.reportProgress = function(_, n) BAR.log[#BAR.log + 1] = n; if BAR.boom then error("çizim") end end
+  return o end }
+local http = package.loaded["socket.http"]
+local old = http.request
+CHUNKED = true
+http.request = function(t)
+  if t.url == "https://example.test/knh-12_tr.epub" and not REDIR then
+    REDIR = true; t.sink("yönlendirme"); t.sink(nil); return 1, 302, { location = t.url } end
+  local body = py_http_body(t.url)
+  if not body then return 1, 404, {} end
+  for i = 1, #body, 2 do assert(t.sink(body:sub(i, i + 1))) end
+  t.sink(nil); return 1, 200, {}
+end
+VOL = { slug = "knh-12", baslik = "Cilt On İki", epub = "https://example.test/knh-12_tr.epub" }
+OPT = { on_done = function(p) DONE[#DONE + 1] = p end }
+Eptran.download(inst, VOL, nil, OPT)
+assert(table.concat(BAR.log, ",", #BAR.log - 2) == "2,4,6", table.concat(BAR.log, ","))
+assert(BAR.max == 6 and BAR.open == 0 and #DONE == 3)
+for _, n in ipairs(BAR.log) do assert(n <= 6, "yüzde yüzü aşmaz") end
+BAR.boom = true; Eptran.download(inst, VOL, nil, OPT); BAR.boom = nil
+assert(#DONE == 4 and BAR.open == 0, "çubuk hatası indirmeyi bozmaz")
+inst.release_map["knh-12"].url = "https://example.test/yok"
+Eptran.download(inst, VOL, nil, OPT)
+assert(#DONE == 4 and BAR.open == 0, "başarısız indirmede çubuk kapanır")
+inst.release_map["knh-12"] = nil
+local made = BAR.made
+Eptran.download(inst, VOL, nil, OPT)
+assert(#DONE == 5 and BAR.made == made, "boyut bilinmiyorsa düz mesaj")
+http.request = old
+""")
+assert open(_new12, "rb").read() == b"on iki"
 _sh.rmtree(root4, ignore_errors=True)
 print("main.lua güncelleme akışı, sıradaki cilt önerisi ve düzeltme kutusu: uçtan uca testler geçti")
 
