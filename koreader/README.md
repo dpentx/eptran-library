@@ -62,8 +62,9 @@ ciltler** görünümüne geçilir (bütün ciltler tek düzlemde, seri ve cilt s
 ciltler de serilerinin içinde durur: kapaklarının ortasında saat, başlıklarının yanında durumları
 ("sırada: 1.", "çevriliyor") yazar; dokununca ya da uzun basınca durumlarını söyler. İndirilmemiş bir
 cilde bir kez dokununca üst panelde önizlenir, ikinci dokunuşta indirilir ve açılır; uzun
-basınca bölüm sayısı, özet ve indirme penceresi çıkar. Yeni sürümü olan cildin başlığında
-"(güncelleme var)" yazar; kitaba uzun basınca Eylemler'de **eptran: yeni sürümü indir**
+basınca bölüm sayısı, özet ve indirme penceresi çıkar. Yeni sürümü olan cildin kapağında
+aşağı ok simgesi durur (seri klasörünün kapağında da), başlığında "(güncelleme var)" yazar ve her
+sürüm için bir kez haber verilir; kitaba uzun basınca Eylemler'de **eptran: yeni sürümü indir**
 çıkar (aynı düğme KOReader'ın kendi dosya menüsünde de var). Rafı aşağı çekmek kataloğu
 yeniler. Raf ağ yokken son bilinen hali gösterir; kapaklar cihazda önbelleğe alınır
 (`cache/eptran-covers/`). Klasörde `.nomedia` olduğu için Android galerisinde görünmezler;

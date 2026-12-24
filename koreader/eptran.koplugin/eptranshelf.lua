@@ -11,7 +11,8 @@ seriler gelince karışacaktı). Raf düzenleyicide "Görünüm: bütün ciltler
   - İndirilmiş cilt gerçek dosyasıyla gelir; ilerlemeyi Bookshelf kendisi okur.
   - İndirilmemiş cilt "eptran://<slug>" olarak gelir; dokununca (ikinci dokunuş) indirilir
     ve açılır, uzun basınca ayrıntı ve indirme penceresi çıkar.
-  - Yeni sürümü olan indirilmiş cildin başlığında "(güncelleme var)" yazar; kitaba uzun
+  - Yeni sürümü olan indirilmiş cildin kapağında aşağı ok simgesi durur (Shelf.updateCover),
+    başlığında "(güncelleme var)" yazar ve her sürüm için bir kez haber verilir; kitaba uzun
     basınca (dosya menüsü / Bookshelf'in Eylemler sekmesi) "eptran: yeni sürümü indir" çıkar.
   - Çevirisi bekleyen ciltler (sıradakiler ve çevirisi sürenler) kapaklarının üstünde saatle,
     başlığın yanında durumuyla görünür; dokununca ya da uzun basınca durumu söyler.
@@ -48,6 +49,8 @@ local Shelf = {
     last_refresh = 0,
     refreshing = false,
     -- Cihazdaki ciltlerin taranması (bkz. Shelf.localFiles).
+    UPDATE_COVER_PREFIX = "guncelleme-",
+    _badge_failed = {},
     LOCAL_TTL = 60,          -- saniye; indirme klasörü değişirse (mtime) beklemeden yeniden taranır
     SCAN_DEPTH = 2,          -- indirme klasörünün altında kaç düzey alt klasöre bakılır
     HISTORY_MAX = 100,       -- okuma geçmişinin en yeni kaç kaydına bakılır
@@ -118,7 +121,10 @@ function Shelf.pruneCovers(series_list)
     if not series_list or lfs.attributes(dir, "mode") ~= "directory" then return end
     local keep = {}
     for _, s in ipairs(series_list) do
-        for _, v in ipairs(s.ciltler or {}) do keep[v.slug .. ".jpg"] = true end
+        for _, v in ipairs(s.ciltler or {}) do
+            keep[v.slug .. ".jpg"] = true
+            keep[Shelf.UPDATE_COVER_PREFIX .. v.slug .. ".jpg"] = true
+        end
     end
     local stale = listNames(dir, function(n)
         return n:match("%.jpg$") and not keep[n] and not isPendingCover(n)
@@ -139,6 +145,52 @@ end
 function Shelf.coverPath(slug)
     local path = Shelf.coverDir() .. "/" .. slug .. ".jpg"
     return fileExists(path) and path or nil
+end
+
+--[[
+Kapağın ortasına "yeni sürümü var" simgesi çizer: siyah halkalı beyaz daire içinde, bir çizginin
+üstüne inen ok. Siyah-beyaz olduğu için e-mürekkepte de okunur. bb: Blitbuffer.
+]]
+function Shelf.drawUpdateBadge(bb, Blitbuffer)
+    local black, white = Blitbuffer.COLOR_BLACK, Blitbuffer.COLOR_WHITE
+    local w, h = bb:getWidth(), bb:getHeight()
+    local cx, cy = math.floor(w / 2), math.floor(h / 2)
+    local r = math.max(12, math.floor(math.min(w, h) * 0.19))
+    local function px(f) return math.floor(r * f + 0.5) end
+    bb:paintCircle(cx, cy, r, black)
+    bb:paintCircle(cx, cy, r - math.max(2, px(0.13)), white)
+    local half = math.max(1, px(0.11))
+    local head_top, tip = cy - px(0.08), cy + px(0.36)
+    bb:paintRect(cx - half, cy - px(0.56), 2 * half + 1, head_top - (cy - px(0.56)) + 1, black)
+    for y = head_top, tip do -- ok başı: aşağı doğru daralan satırlar
+        local half_row = math.floor(px(0.42) * (tip - y) / math.max(1, tip - head_top) + 0.5)
+        bb:paintRect(cx - half_row, y, 2 * half_row + 1, 1, black)
+    end
+    bb:paintRect(cx - px(0.42), cy + px(0.48), 2 * px(0.42) + 1, math.max(2, px(0.13)), black)
+end
+
+--- Cildin simgeli kapağı (bir kez çizilip saklanır). Çizilemezse nil: düz kapak kalır.
+function Shelf.updateCover(slug)
+    local source = Shelf.coverPath(slug)
+    if not source or Shelf._badge_failed[slug] then return nil end
+    local target = Shelf.coverDir() .. "/" .. Shelf.UPDATE_COVER_PREFIX .. slug .. ".jpg"
+    if fileExists(target) then return target end
+    local part = target .. ".part"
+    local ok, err = pcall(function()
+        local Blitbuffer = require("ffi/blitbuffer")
+        local bb = require("ui/renderimage"):renderImageFile(source)
+        assert(bb, "kapak okunamadı")
+        Shelf.drawUpdateBadge(bb, Blitbuffer)
+        bb:writeToFile(part, "jpg", 90)
+        bb:free()
+        assert((lfs.attributes(part, "size") or 0) > 0, "kapak yazılamadı")
+        assert(os.rename(part, target))
+    end)
+    if ok then return target end
+    os.remove(part)
+    Shelf._badge_failed[slug] = true -- her çizimde yeniden denenmesin
+    logger.warn("eptran: güncelleme simgesi çizilemedi:", slug, err)
+    return nil
 end
 
 function Shelf.pendingCoverPath(slug)
@@ -467,6 +519,7 @@ function Shelf.records()
         books = p:books(),
         exists = fileExists,
         cover = Shelf.coverPath,
+        update_cover = Shelf.updateCover,
         releases = p.release_map,
         pending = Shelf.pending,
         pending_cover = Shelf.pendingCoverPath,
@@ -538,8 +591,28 @@ function Shelf.refreshNow()
             end
         end
     end
+    if catalog then Shelf.announceUpdates(p) end
     p:checkPluginVersion()
     return catalog ~= nil
+end
+
+--- Cihazdaki ciltlerin yeni sürümünü, her sürüm için BİR KEZ, haber verir.
+function Shelf.announceUpdates(p)
+    if not p.notifyUpdates then return end
+    Shelf.adopt(Shelf.series, false, p)
+    local told = p.settings:readSetting("bildirilen_guncelleme") or {}
+    local fresh = {}
+    for _, v in ipairs(lib.updates(Shelf.series, p:books(), p.release_map, fileExists)) do
+        local at = p.release_map[v.slug].updated_at
+        if told[v.slug] ~= at then
+            told[v.slug] = at
+            fresh[#fresh + 1] = v
+        end
+    end
+    if #fresh == 0 then return end
+    p.settings:saveSetting("bildirilen_guncelleme", told)
+    p.settings:flush()
+    p:notifyUpdates(fresh)
 end
 
 local function slugOf(book)
