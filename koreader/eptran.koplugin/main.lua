@@ -72,9 +72,27 @@ function Eptran:onEptranUpdates()
     return true
 end
 
+--- 1.6.2 ve öncesinin bozduğu ayar dosyasını (ve yedeğini) açmadan önce onarır.
+local function repairSettingsFile(path)
+    local fh = io.open(path, "rb")
+    if not fh then return end
+    local text = fh:read("*a")
+    fh:close()
+    local fixed = lib.repairSettings(text)
+    if not fixed then return end
+    fh = io.open(path, "wb")
+    if not fh then return end
+    fh:write(fixed)
+    fh:close()
+    logger.warn("eptran: bozuk ayar dosyası onarıldı:", path)
+end
+
 function Eptran:init()
     self:onDispatcherRegisterActions()
-    self.settings = LuaSettings:open(DataStorage:getSettingsDir() .. "/eptran.lua")
+    local settings_file = DataStorage:getSettingsDir() .. "/eptran.lua"
+    pcall(repairSettingsFile, settings_file)
+    pcall(repairSettingsFile, settings_file .. ".old")
+    self.settings = LuaSettings:open(settings_file)
     self.ui.menu:registerToMainMenu(self)
     if self.ui.highlight and self.ui.highlight.addToHighlightDialog then
         self.ui.highlight:addToHighlightDialog(HIGHLIGHT_KEY, function(this)
@@ -250,7 +268,7 @@ local function getJson(url, etag)
     if not ok then return nil, body end
     local okd, data = pcall(json.decode, body)
     if not okd or type(data) ~= "table" then return nil, "geçersiz JSON" end
-    return data, nil, new_etag
+    return lib.cleanJson(data), nil, new_etag
 end
 
 --- Uzun süren işi bilgi kutusu göstererek çalıştırır.

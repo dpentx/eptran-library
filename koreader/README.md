@@ -117,6 +117,8 @@ Release'e yüklemeden önce iş akışı da bu testleri çalıştırır.
 - Güncelleme: GitHub Releases API'deki asset `updated_at` değeri, indirme sırasında
   kaydedilenle karşılaştırılır. API kotası (saatte 60 istek, oturumsuz) dolarsa liste yine
   çalışır, yalnızca "güncelleme var" işareti görünmez.
+- JSON'daki `null`'lar ayarlara yazılmadan atılır (1.6.3): KOReader onları fonksiyona çevirir, ayar
+  dosyası okunamaz olur ve her açılışta sıfırlanırdı. Bozulmuş dosya açılışta onarılır.
 - Yenileme kaydı (1.6.2): son yenilemenin zamanı ve dosyaların sürüm etiketleri (ETag) ayarlarda
   tutulur. Son 30 dakikada yenilendiyse raf ve kütüphane menüsü ağa çıkmadan açılır, KOReader
   kapanıp açılmış olsa da; süre dolunca sunucuya "değişti mi" diye sorulur, değişmeyen dosya inmez

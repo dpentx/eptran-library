@@ -1075,7 +1075,7 @@ local lib0 = require("eptranlib")
 BODY = {
   [lib0.CATALOG_URL] = '{seriler={{klasor="k",ad="S",ciltler={{slug="knh-1",epub="e"},{slug="knh-2",epub="e"}}}}}',
   [lib0.RELEASES_API] = '{{tag_name="knh-1",assets={{name="knh-1_tr.epub",updated_at="A",size=5}}}}',
-  [lib0.PENDING_URL] = '{kitaplar={{slug="knh-3",durum="sirada",sira=1,baslik="V3"}}}',
+  [lib0.PENDING_URL] = '{kitaplar={{slug="knh-3",durum="sirada",sira=1,baslik="V3",seri=function() end}}}',
   [lib0.VERSION_URL] = '{surum="1.0.0"}' }
 ETAG = { [lib0.CATALOG_URL] = "c1", [lib0.RELEASES_API] = "r1", [lib0.PENDING_URL] = "p1" }
 P["socket.http"] = { request = function(q)
@@ -1133,5 +1133,17 @@ saved.yenileme_kaydi.zaman = NOW + 99999; boot(); draw(); assert(reqs() == "304,
 -- bozuk yanıt: eski kopya ve etiketi kalır
 NOW = NOW + 3600; ETAG[lib.CATALOG_URL] = "c3"; BODY[lib.CATALOG_URL] = "{}"; boot(); draw()
 assert(#Shelf.series == 1 and saved.yenileme_kaydi.etag[lib.CATALOG_URL] == "c2")
+""")
+# JSON null (KOReader'da fonksiyon) ayarlara ulaşmaz: ulaşırsa ayar dosyası okunamaz hale gelir
+assert L9.eval("""(function() local function has(v) if type(v) == "function" then return true end
+  if type(v) == "table" then for _, x in pairs(v) do if has(x) then return true end end end return false end
+  return saved.pending_cache ~= nil and not has(saved) end)()""") is True
+_bozuk = 'return {\n    ["books"] = {\n        ["a"] = "x = function: 0x1,",\n    },\n    ["seri"] = function: 0x7f12ab,\n}'
+L9.globals().BOZUK = _bozuk
+L9.execute("""
+local fixed = lib.repairSettings(BOZUK)
+local t = loadstring(fixed)()
+assert(t.books.a == "x = function: 0x1," and t.seri == nil)
+assert(lib.repairSettings(fixed) == nil and lib.repairSettings("return {") == nil and lib.repairSettings(nil) == nil)
 """)
 print("yenileme kaydı: testler geçti")
