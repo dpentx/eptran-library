@@ -1,4 +1,4 @@
 {
-  "surum": "1.4.1",
-  "not": "Kapaklar artık telefonun galerisinde görünmüyor (önbellek klasörü medya taramasından gizlendi; eski kapaklar bir kez silinip yeniden iner). Düzeltme kutusunda sil tuşuna basılı tutmak artık metnin tamamını değil yalnızca bir kelimeyi siliyor; \"Sıfırla\" düğmesi kutuyu seçilen metne döndürür."
+  "surum": "1.5.0",
+  "not": "Çevirisi bekleyen ciltler (sıradakiler ve çevirisi sürenler) artık görünüyor: Bookshelf rafında kapaklarının üstünde saatle, kütüphane listesinde \"Çevirisi bekleyenler\" altında ve serilerinin sonunda durumlarıyla. Bir cildi bitirdiğinde sıradaki cilt henüz yayımlanmadıysa durumunu söyler."
 }

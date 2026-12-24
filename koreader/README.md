@@ -17,6 +17,11 @@ KOReader içinden eptran kütüphanesini kullanmak için.
   bir fazlası) kütüphanede varsa, cihazdaysa açmayı, değilse indirmeyi önerir. Her cilt için
   bir kez sorar; menüdeki "Sıradaki cilt" ile istendiğinde de açılır. KOReader'ın kendi kitap
   sonu davranışı (durum penceresi vb.) değişmez.
+- **Çevirisi bekleyenler:** yüklenmiş ama henüz yayımlanmamış ciltler (sıradakiler ve çevirisi
+  sürenler) kütüphane listesinde "Çevirisi bekleyenler" altında ve kendi serilerinin sonunda,
+  durumlarıyla ("sırada: 2.", "çevriliyor") görünür. Bookshelf rafında kapaklarının üstünde saat
+  vardır. Dokununca durumunu söyler; yayımlanınca normal cilt olarak gelir. Bir cildi bitirdiğinde
+  sıradaki cilt henüz yayımlanmadıysa ama çevirisi bekliyorsa bunu da söyler.
 - **Bookshelf rafı:** [Bookshelf](https://github.com/AndyHazz/bookshelf.koplugin) kuruluysa
   eptran kütüphanesi orada kapaklı, serili bir raf olarak eklenebilir (aşağıya bak).
 - **Eklenti sürümü:** yeni sürüm çıkınca bir kez haber verir; menüde "Eklenti sürümü"
@@ -43,7 +48,9 @@ eklentidir. İkisi birlikte kuruluysa:
 1. Bookshelf'te yeni bir raf ekle (raf düzenleyicide **Source / grouping**).
 2. Kaynak olarak **eptran kütüphanesi**'ni seç ve kaydet.
 
-Rafta bütün ciltler kapaklarıyla, seri adı ve cilt numarasıyla görünür. İndirilmemiş bir
+Rafta bütün ciltler kapaklarıyla, seri adı ve cilt numarasıyla görünür. Çevirisi bekleyen ciltler
+de rafta durur: kapaklarının ortasında saat, başlıklarının yanında durumları ("sırada: 1.",
+"çevriliyor") yazar; dokununca ya da uzun basınca durumlarını söyler. İndirilmemiş bir
 cilde bir kez dokununca üst panelde önizlenir, ikinci dokunuşta indirilir ve açılır; uzun
 basınca bölüm sayısı, özet ve indirme penceresi çıkar. Yeni sürümü olan cildin başlığında
 "(güncelleme var)" yazar; kitaba uzun basınca Eylemler'de **eptran: yeni sürümü indir**

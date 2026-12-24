@@ -13,8 +13,13 @@ M.VERSION_URL = M.RAW_BASE .. "koreader/version.json"
 M.DEFAULT_WEB_BASE = "https://eptran-web-virid.vercel.app"
 -- Eklentinin sürümü. koreader/version.json'daki "surum" bundan büyükse kullanıcıya bir kez
 -- "yeni sürüm var" denir. Eklentiyi değiştiren her değişiklikte İKİSİ DE artırılır.
-M.PLUGIN_VERSION = "1.4.1"
+M.PLUGIN_VERSION = "1.5.0"
 M.REMOTE_PREFIX = "eptran://"
+-- Çevirisi bekleyen kitaplar (sıradakiler ve çevirisi sürenler): library'nin "bekleyenler" dalı.
+-- eptran'daki scripts/pending_books.py yazar; kapakların üstünde saat simgesi orada çizilir.
+M.PENDING_BASE = "https://raw.githubusercontent.com/" .. M.LIBRARY_REPO .. "/bekleyenler/"
+M.PENDING_URL = M.PENDING_BASE .. "bekleyenler.json"
+M.PENDING_PREFIX = M.REMOTE_PREFIX .. "bekleyen/"
 M.MAX_SELECTED = 2000
 M.MAX_SUGGESTED = 4000
 M.CONTEXT_CHARS = 40
@@ -269,7 +274,182 @@ function M.shelfRecords(series_list, opts)
             out[#out + 1] = rec
         end
     end
+    -- Çevirisi bekleyenler: kapağın üstündeki saati sunucu çizer (kapak-saat.jpg). Başlığın yanında
+    -- durum yazar (kapaksız görünümler için). Seri bulunursa yayımlanmış ciltlerle aynı seride durur.
+    local pending_cover = opts.pending_cover or function() return nil end
+    for _, p in ipairs(M.visiblePending(opts.pending, series_list)) do
+        local s = M.pendingSeries(p, series_list)
+        local num = M.pendingVolume(p)
+        out[#out + 1] = {
+            filepath = M.PENDING_PREFIX .. p.slug,
+            pose_key = "eptran-bekleyen:" .. p.slug,
+            title = p.baslik,
+            display_title = p.baslik .. " (" .. M.pendingShort(p) .. ")",
+            author = p.yazar,
+            authors = p.yazar and { p.yazar } or nil,
+            series_name = s and (s.kisa_ad or s.ad) or nil,
+            series_num = num and tostring(num) or nil,
+            cover_image_path = pending_cover(p.slug),
+            format = "EPUB",
+            eptran_pending = p.slug,
+            status = "unread", read_status = "unread",
+            book_pct = 0, percent_finished = 0,
+        }
+    end
     return out
+end
+
+--[[
+Çevirisi bekleyen kitaplar.
+
+Liste (bekleyenler.json) dalların o anki hâlinden kurulur: "sirada" (yüklendi, sırasını bekliyor),
+"cevriliyor", "hazirlaniyor" (çeviri bitti, epub hazırlanıyor) ve "onay-bekliyor" (yayına onay
+bekliyor). Kitap yayımlanınca katalogda görünür, buradan düşer.
+]]
+M.PENDING_SHORT = {
+    sirada = "sırada",
+    cevriliyor = "çevriliyor",
+    hazirlaniyor = "hazırlanıyor",
+    ["onay-bekliyor"] = "onay bekliyor",
+}
+
+local PENDING_SLUG = "^[%l%d][%l%d%-_%.]*$"
+
+--- "knh-04" -> "knh-4": sondaki sayının baştaki sıfırları atılır. Yüklenen dosyanın adı ile
+--- kütüphanedeki kısa ad farklı olabiliyor; aynı cilt hem bekleyen hem yayımlanmış görünmesin.
+function M.normSlug(slug)
+    local s = tostring(slug or ""):lower()
+    local head, num = s:match("^(.-)(%d+)$")
+    if not num then return s end
+    return head .. tostring(tonumber(num))
+end
+
+local function safeAsset(p)
+    if type(p) ~= "string" or p:find("%.%.") then return nil end
+    return p:match("^[%l%d][%l%d%-_%.]*/[%l%d][%l%d%-_%.]*%.jpe?g$") and p or nil
+end
+
+--- bekleyenler.json doğrulama: beklenen biçimde değilse nil + hata.
+function M.parsePending(data)
+    if type(data) ~= "table" or type(data.kitaplar) ~= "table" then
+        return nil, "bekleyenler listesi beklenen biçimde değil"
+    end
+    local out = {}
+    for _, k in ipairs(data.kitaplar) do
+        if type(k) == "table" and type(k.slug) == "string" and k.slug:match(PENDING_SLUG) then
+            out[#out + 1] = {
+                slug = k.slug,
+                baslik = type(k.baslik) == "string" and k.baslik ~= "" and k.baslik or k.slug,
+                yazar = type(k.yazar) == "string" and k.yazar ~= "" and k.yazar or nil,
+                durum = M.PENDING_SHORT[k.durum] and k.durum or "sirada",
+                sira = math.floor(tonumber(k.sira) or 0),
+                seri = type(k.seri) == "string" and k.seri or nil,
+                cilt = tonumber(k.cilt),
+                kapak_saat = safeAsset(k.kapak_saat),
+            }
+        end
+    end
+    return out
+end
+
+--- Kütüphanede (katalogda) zaten olan ciltler çıkarılır.
+function M.visiblePending(pending, series_list)
+    local have = {}
+    for _, s in ipairs(series_list or {}) do
+        for _, v in ipairs(s.ciltler or {}) do have[M.normSlug(v.slug)] = true end
+    end
+    local out = {}
+    for _, p in ipairs(pending or {}) do
+        if not have[M.normSlug(p.slug)] then out[#out + 1] = p end
+    end
+    return out
+end
+
+--- Kısa durum: "sırada: 2." / "çevriliyor" / "hazırlanıyor" / "onay bekliyor".
+function M.pendingShort(p)
+    if p.durum == "sirada" and (p.sira or 0) > 0 then return "sırada: " .. p.sira .. "." end
+    return M.PENDING_SHORT[p.durum] or "sırada"
+end
+
+--- Uzun durum cümlesi (ayrıntı penceresi).
+function M.pendingText(p)
+    if p.durum == "sirada" then
+        if (p.sira or 0) > 0 then return "Çeviri sırasında: " .. p.sira .. ". kitap." end
+        return "Çeviri sırasında."
+    elseif p.durum == "cevriliyor" then
+        return "Şu an çevriliyor."
+    elseif p.durum == "hazirlaniyor" then
+        return "Çevirisi bitti, epub hazırlanıyor."
+    end
+    return "Çevirisi bitti, yayımlanmak için onay bekliyor."
+end
+
+function M.pendingCoverUrl(path)
+    return safeAsset(path) and (M.PENDING_BASE .. path) or nil
+end
+
+--- "eptran://bekleyen/knh-04" -> "knh-04"
+function M.slugFromPending(path)
+    if type(path) ~= "string" then return nil end
+    local slug = path:match("^eptran://bekleyen/(.+)$")
+    return slug and slug:match(PENDING_SLUG) and slug or nil
+end
+
+local function trailingNumber(slug)
+    return tonumber(tostring(slug or ""):match("(%d+)$"))
+end
+
+function M.pendingVolume(p)
+    return p.cilt or trailingNumber(p.slug)
+end
+
+--- Bekleyen kitabın serisi: listede seri yazıyorsa o; yoksa kısa adın öneki ("knh-04" -> "knh")
+--- katalogdaki bir serinin ciltleriyle aynıysa o seri. Bulunamazsa nil.
+function M.pendingSeries(p, series_list)
+    if p.seri then
+        for _, s in ipairs(series_list or {}) do
+            if s.klasor == p.seri then return s end
+        end
+    end
+    local prefix = tostring(p.slug):match("^(.-)%-?%d+$")
+    if not prefix or prefix == "" then return nil end
+    for _, s in ipairs(series_list or {}) do
+        for _, v in ipairs(s.ciltler or {}) do
+            if tostring(v.slug):match("^(.-)%-?%d+$") == prefix then return s end
+        end
+    end
+    return nil
+end
+
+-- Aynı seri mi: katalog her okunuşta yeni tablolar üretir, kimlik yerine klasör adıyla karşılaştırılır.
+local function sameSeries(a, b)
+    if a == nil or b == nil then return false end
+    return a == b or (a.klasor or a.ad) == (b.klasor or b.ad)
+end
+
+--- Bir serinin bekleyen ciltleri, cilt numarasına göre.
+function M.pendingOfSeries(pending, series, series_list)
+    local out = {}
+    for _, p in ipairs(M.visiblePending(pending, series_list)) do
+        if sameSeries(M.pendingSeries(p, series_list), series) then out[#out + 1] = p end
+    end
+    table.sort(out, function(a, b)
+        local x, y = M.pendingVolume(a) or math.huge, M.pendingVolume(b) or math.huge
+        if x ~= y then return x < y end
+        return M.naturalLess(a.slug, b.slug)
+    end)
+    return out
+end
+
+--- Kitabı bitirince: sıradaki cilt (numarası bir fazlası) katalogda yoksa ama bekliyorsa o.
+function M.nextPending(series_list, pending, slug)
+    local vol, s = M.findVolume(series_list, slug)
+    local n = trailingNumber(slug)
+    if not (vol and n) then return nil end
+    for _, p in ipairs(M.pendingOfSeries(pending, s, series_list)) do
+        if M.pendingVolume(p) == n + 1 then return p end
+    end
+    return nil
 end
 
 --- Katalogdaki cilt (slug ile); yoksa nil, seri.

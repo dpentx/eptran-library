@@ -294,9 +294,38 @@ function Eptran:fetchCatalog()
     else
         self.release_map = self.release_map or self.settings:readSetting("release_cache") or {}
     end
+    self:fetchPending()
     self.settings:flush()
     self:checkPluginVersion()
     return series
+end
+
+--- Çevirisi bekleyen kitaplar (library'nin "bekleyenler" dalı). Alınamazsa son bilinen liste.
+function Eptran:fetchPending()
+    local raw = getJson(lib.PENDING_URL)
+    local parsed = raw and lib.parsePending(raw)
+    if parsed then
+        Shelf.pending = parsed
+        self.settings:saveSetting("pending_cache", raw)
+        return parsed
+    end
+    return self:cachedPending()
+end
+
+function Eptran:cachedPending()
+    if Shelf.pending then return Shelf.pending end
+    local cache = self.settings:readSetting("pending_cache")
+    Shelf.pending = cache and lib.parsePending(cache) or nil
+    return Shelf.pending
+end
+
+--- Bekleyen bir kitaba dokununca: başlık, yazar ve durum.
+function Eptran:pendingDialog(p)
+    local text = p.baslik
+    if p.yazar then text = text .. "\n" .. p.yazar end
+    text = text .. "\n\n" .. lib.pendingText(p)
+        .. "\nÇevrilip yayımlanınca kütüphanede görünür ve indirilebilir."
+    UIManager:show(InfoMessage:new{ text = text })
 end
 
 --- Eklentinin yeni sürümü çıktıysa (koreader/version.json) her sürüm için BİR KEZ söyler.
@@ -483,7 +512,8 @@ end
 function Eptran:cachedSeries()
     if Shelf.series then return Shelf.series end
     local cache = self.settings:readSetting("catalog_cache")
-    return cache and lib.parseCatalog(cache) or nil
+    Shelf.series = cache and lib.parseCatalog(cache) or nil
+    return Shelf.series
 end
 
 --[[
@@ -497,11 +527,23 @@ function Eptran:onEndOfBook()
     if not slug then return end
     local asked = self.settings:readSetting("next_asked") or {}
     if asked[slug] then return end
-    local vol = lib.nextVolume(self:cachedSeries(), slug)
-    if not vol then return end
+    local series = self:cachedSeries()
+    local vol = lib.nextVolume(series, slug)
+    -- Sıradaki cilt henüz yayımlanmadıysa ama çevirisi bekliyorsa durumunu söyle (bir kez).
+    local waiting = not vol and lib.nextPending(series, self:cachedPending(), slug)
+    if not vol and not waiting then return end
     asked[slug] = true
     self.settings:saveSetting("next_asked", asked)
     self.settings:flush()
+    if waiting then
+        UIManager:scheduleIn(0.5, function()
+            UIManager:show(InfoMessage:new{
+                text = T("Bu cildi bitirdin. Sıradaki cilt (%1) henüz yayımlanmadı.\n\n%2",
+                         lib.volumeLabel(waiting.slug), lib.pendingText(waiting)),
+            })
+        end)
+        return
+    end
     UIManager:scheduleIn(0.5, function() self:offerVolume(vol, true) end)
 end
 
@@ -570,7 +612,18 @@ function Eptran:volumeItems(series)
             callback = function() self:onVolume(vol, state, series) end,
         }
     end
+    for _, p in ipairs(lib.pendingOfSeries(self:cachedPending(), series, self:cachedSeries())) do
+        items[#items + 1] = self:pendingItem(p)
+    end
     return items
+end
+
+function Eptran:pendingItem(p)
+    return {
+        text = lib.volumeLabel(p.slug) .. " — " .. p.baslik,
+        mandatory = lib.pendingShort(p),
+        callback = function() self:pendingDialog(p) end,
+    }
 end
 
 function Eptran:onVolume(vol, state, series)
@@ -689,6 +742,25 @@ function Eptran:showLibrary()
                 mandatory = updates > 0 and (lib.seriesSummary(s) .. " · " .. updates .. " güncelleme")
                     or lib.seriesSummary(s),
                 callback = function() showSeries(s) end,
+            }
+        end
+        -- Çevirisi bekleyenler (sıradakiler ve çevirisi sürenler), sıra numarasıyla.
+        local pending = lib.visiblePending(self:cachedPending(), series)
+        if #pending > 0 then
+            items[#items + 1] = {
+                text = "Çevirisi bekleyenler",
+                mandatory = #pending .. " kitap",
+                callback = function()
+                    local rows = {}
+                    for _, p in ipairs(pending) do
+                        rows[#rows + 1] = {
+                            text = p.baslik,
+                            mandatory = lib.pendingShort(p),
+                            callback = function() self:pendingDialog(p) end,
+                        }
+                    end
+                    self:showList("Çevirisi bekleyenler", rows)
+                end,
             }
         end
         self:showList("eptran kütüphanesi", items)

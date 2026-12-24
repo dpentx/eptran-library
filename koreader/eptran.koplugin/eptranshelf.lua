@@ -11,6 +11,8 @@ ve cilt numarasıyla görünür:
     ve açılır, uzun basınca ayrıntı ve indirme penceresi çıkar.
   - Yeni sürümü olan indirilmiş cildin başlığında "(güncelleme var)" yazar; kitaba uzun
     basınca (dosya menüsü / Bookshelf'in Eylemler sekmesi) "eptran: yeni sürümü indir" çıkar.
+  - Çevirisi bekleyen ciltler (sıradakiler ve çevirisi sürenler) kapaklarının üstünde saatle,
+    başlığın yanında durumuyla görünür; dokununca ya da uzun basınca durumu söyler.
 
 Bookshelf kurulu değilse bu dosya hiçbir şey yapmaz; eklentinin kendi menüsü her zaman çalışır.
 
@@ -34,6 +36,7 @@ local Shelf = {
     -- Oturum boyunca yaşayan durum (FileManager ve okuyucu ayrı eklenti örnekleri açar).
     plugin = nil,
     series = nil,
+    pending = nil,
     last_refresh = 0,
     refreshing = false,
 }
@@ -84,6 +87,13 @@ function Shelf.ensureCoverDir(create)
     return dir
 end
 
+-- Bekleyen kitapların (saatli) kapakları bu önekle durur; katalog kapaklarıyla karışmasın.
+Shelf.PENDING_COVER_PREFIX = "bekleyen-"
+
+local function isPendingCover(name)
+    return name:sub(1, #Shelf.PENDING_COVER_PREFIX) == Shelf.PENDING_COVER_PREFIX
+end
+
 --- Katalogda artık olmayan ciltlerin kapaklarını siler (önbellek büyümesin).
 function Shelf.pruneCovers(series_list)
     local dir = Shelf.coverDir()
@@ -92,7 +102,19 @@ function Shelf.pruneCovers(series_list)
     for _, s in ipairs(series_list) do
         for _, v in ipairs(s.ciltler or {}) do keep[v.slug .. ".jpg"] = true end
     end
-    local stale = listNames(dir, function(n) return n:match("%.jpg$") and not keep[n] end)
+    local stale = listNames(dir, function(n)
+        return n:match("%.jpg$") and not keep[n] and not isPendingCover(n)
+    end)
+    for _, name in ipairs(stale) do os.remove(dir .. "/" .. name) end
+end
+
+--- Artık beklemeyen (yayımlanmış ya da listeden düşmüş) kitapların saatli kapaklarını siler.
+function Shelf.prunePendingCovers(pending)
+    local dir = Shelf.coverDir()
+    if not pending or lfs.attributes(dir, "mode") ~= "directory" then return end
+    local keep = {}
+    for _, p in ipairs(pending) do keep[Shelf.PENDING_COVER_PREFIX .. p.slug .. ".jpg"] = true end
+    local stale = listNames(dir, function(n) return isPendingCover(n) and not keep[n] end)
     for _, name in ipairs(stale) do os.remove(dir .. "/" .. name) end
 end
 
@@ -101,16 +123,35 @@ function Shelf.coverPath(slug)
     return fileExists(path) and path or nil
 end
 
+function Shelf.pendingCoverPath(slug)
+    local path = Shelf.coverDir() .. "/" .. Shelf.PENDING_COVER_PREFIX .. slug .. ".jpg"
+    return fileExists(path) and path or nil
+end
+
+--- Bekleyen kitap (slug ile); listede yoksa nil.
+function Shelf.findPending(slug)
+    for _, p in ipairs(Shelf.pending or {}) do
+        if p.slug == slug then return p end
+    end
+    return nil
+end
+
 --- Son bilinen katalog (ağ olmadan da raf dolu görünsün diye ayarlarda saklanır).
 function Shelf.loadCached()
     local p = Shelf.plugin
-    if Shelf.series or not p then return end
-    local raw = p.settings:readSetting("catalog_cache")
-    if raw then
-        Shelf.series = lib.parseCatalog(raw)
+    if not p then return end
+    if not Shelf.series then
+        local raw = p.settings:readSetting("catalog_cache")
+        if raw then
+            Shelf.series = lib.parseCatalog(raw)
+        end
     end
     if not p.release_map then
         p.release_map = p.settings:readSetting("release_cache")
+    end
+    if not Shelf.pending then
+        local praw = p.settings:readSetting("pending_cache")
+        Shelf.pending = praw and lib.parsePending(praw) or nil
     end
 end
 
@@ -135,6 +176,8 @@ function Shelf.records()
         exists = fileExists,
         cover = Shelf.coverPath,
         releases = p.release_map,
+        pending = Shelf.pending,
+        pending_cover = Shelf.pendingCoverPath,
     })
 end
 
@@ -175,11 +218,23 @@ function Shelf.refreshNow()
         p.release_map = lib.releaseMap(releases)
         p.settings:saveSetting("release_cache", p.release_map)
     end
+    -- Bekleyenler listesi alınamazsa (ağ, dal henüz yok) son bilinen liste kalır.
+    local pending_fresh = nil
+    local praw = p:getJson(lib.PENDING_URL)
+    if praw then
+        local parsed = lib.parsePending(praw)
+        if parsed then
+            Shelf.pending = parsed
+            pending_fresh = parsed
+            p.settings:saveSetting("pending_cache", praw)
+        end
+    end
     p.settings:flush()
     -- Eksik kapaklar (ciltler küçük, ~30-60 KB). Klasör galeriden gizli (.nomedia).
     local dir = Shelf.ensureCoverDir(true)
     -- Yalnızca ağdan yeni gelen katalogla budanır (eski önbellekle değil).
     if fresh then Shelf.pruneCovers(fresh) end
+    if pending_fresh then Shelf.prunePendingCovers(lib.visiblePending(pending_fresh, Shelf.series)) end
     for _, s in ipairs(Shelf.series or {}) do
         for _, v in ipairs(s.ciltler or {}) do
             if v.kapak and not Shelf.coverPath(v.slug) then
@@ -194,12 +249,34 @@ function Shelf.refreshNow()
             end
         end
     end
+    -- Bekleyen kitapların saatli kapakları (yayımlanmış olanlar zaten katalog kapağıyla görünür).
+    for _, pb in ipairs(lib.visiblePending(Shelf.pending, Shelf.series)) do
+        local url = lib.pendingCoverUrl(pb.kapak_saat)
+        if url and not Shelf.pendingCoverPath(pb.slug) then
+            local target = dir .. "/" .. Shelf.PENDING_COVER_PREFIX .. pb.slug .. ".jpg"
+            local part = target .. ".part"
+            local ok = p:fetchFile(url, part)
+            if ok and (lfs.attributes(part, "size") or 0) > 0 then
+                os.rename(part, target)
+            else
+                os.remove(part)
+            end
+        end
+    end
     p:checkPluginVersion()
 end
 
 local function slugOf(book)
     if type(book) ~= "table" then return nil end
     return book.eptran_slug or lib.slugFromRemote(book.filepath) or lib.slugFromPath(book.filepath)
+end
+
+--- Bekleyen kitabın kaydı (raf kaydından ya da yolundan); değilse nil.
+local function pendingOf(book)
+    if type(book) ~= "table" then return nil end
+    local slug = book.eptran_pending or lib.slugFromPending(book.filepath)
+    if not slug then return nil end
+    return Shelf.findPending(slug) or { slug = slug, baslik = book.title or slug, durum = "sirada", sira = 0 }
 end
 
 --- İndirir; bitince ctx.open ile açar (Bookshelf'in istediği yol).
@@ -231,9 +308,15 @@ function Shelf.spec()
             Shelf.refreshSoon(done)
         end,
         owns = function(book)
-            return slugOf(book) ~= nil
+            return slugOf(book) ~= nil or pendingOf(book) ~= nil
         end,
         open = function(book, ctx)
+            local pb = pendingOf(book)
+            if pb then
+                -- Henüz çevrilmedi: açılacak bir şey yok, durumunu söyle.
+                if Shelf.plugin then Shelf.plugin:pendingDialog(pb) end
+                return true
+            end
             local slug = slugOf(book)
             if not slug then return false end
             local info = Shelf.plugin and Shelf.plugin:books()[slug]
@@ -241,6 +324,11 @@ function Shelf.spec()
             return downloadAndOpen(slug, ctx)
         end,
         info = function(book, ctx)
+            local pb = pendingOf(book)
+            if pb then
+                if Shelf.plugin then Shelf.plugin:pendingDialog(pb) end
+                return
+            end
             local slug = slugOf(book)
             local vol = slug and lib.findVolume(Shelf.series, slug)
             if not (vol and Shelf.plugin) then return end

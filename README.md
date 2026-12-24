@@ -66,6 +66,9 @@ catalog.json
 - `oneri/*`: okuyucu düzeltme önerilerinin PR dalları. `yeniden/*`: kısmi yeniden çeviri
   PR dalları (eptran'daki `retranslate.yml`). İkisi de PR sonuçlanınca silinir; birleşince
   site ve Release'teki epub otomatik güncellenir.
+- `bekleyenler`: çevirisi bekleyen kitaplar (sıradakiler ve çevirisi sürenler). `bekleyenler.json`
+  listesi, `<slug>/kapak.jpg` kapakları ve KOReader eklentisinin gösterdiği, üstünde saat olan
+  `<slug>/kapak-saat.jpg`. eptran'daki `scripts/pending_books.py` yazar; kitap yayımlanınca buradan düşer.
 - `images` (planlı): PDF modunda çıkarılan görseller. Henüz kullanılmıyor.
 
 ## Bölüm dosyası biçimi
