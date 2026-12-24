@@ -49,6 +49,7 @@ local Shelf = {
     last_refresh = 0,
     refreshing = false,
     -- Cihazdaki ciltlerin taranması (bkz. Shelf.localFiles).
+    version_checked = false, -- bu açılışta eklentinin yeni sürümüne bakıldı mı
     UPDATE_COVER_PREFIX = "guncelleme-",
     _badge_failed = {},
     LOCAL_TTL = 60,          -- saniye; indirme klasörü değişirse (mtime) beklemeden yeniden taranır
@@ -514,6 +515,7 @@ function Shelf.records()
     if not Shelf.refreshing and now - Shelf.last_refresh > Shelf.REFRESH_EVERY and not Shelf.isFresh(p) then
         Shelf.refreshSoon()
     end
+    if not Shelf.refreshing then Shelf.checkVersionSoon(p) end
     Shelf.adopt(Shelf.series)
     return lib.shelfRecords(Shelf.series, {
         books = p:books(),
@@ -524,6 +526,19 @@ function Shelf.records()
         pending = Shelf.pending,
         pending_cover = Shelf.pendingCoverPath,
     })
+end
+
+--- Eklentinin yeni sürümüne, katalog taze olsa da, KOReader'ın her açılışında bir kez bakar.
+--- (Yenileme kaydı kalıcı olunca sürüm denetimi de yarım saat bekliyordu.) Ağ yoksa sonra bakılır.
+function Shelf.checkVersionSoon(p)
+    if Shelf.version_checked then return end
+    local ok, connected = pcall(NetworkMgr.isConnected, NetworkMgr)
+    if ok and not connected then return end
+    Shelf.version_checked = true
+    UIManager:scheduleIn(1, function()
+        local okc, err = pcall(p.checkPluginVersion, p)
+        if not okc then logger.warn("eptran: sürüm denetlenemedi:", err) end
+    end)
 end
 
 --- Kataloğu, Release bilgisini ve eksik kapakları arka planda yeniler. Ağ bağlı değilse
@@ -592,6 +607,7 @@ function Shelf.refreshNow()
         end
     end
     if catalog then Shelf.announceUpdates(p) end
+    Shelf.version_checked = true
     p:checkPluginVersion()
     return catalog ~= nil
 end

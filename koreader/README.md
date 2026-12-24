@@ -24,7 +24,8 @@ KOReader içinden eptran kütüphanesini kullanmak için.
   sıradaki cilt henüz yayımlanmadıysa ama çevirisi bekliyorsa bunu da söyler.
 - **Bookshelf rafı:** [Bookshelf](https://github.com/AndyHazz/bookshelf.koplugin) kuruluysa
   eptran kütüphanesi orada kapaklı, serili bir raf olarak eklenebilir (aşağıya bak).
-- **Eklenti sürümü:** yeni sürüm çıkınca bir kez haber verir; menüde "Eklenti sürümü"
+- **Eklenti sürümü:** KOReader açılıp raf ilk görününce yeni sürüme bakar ve haber verir
+  ("Sonra" dersen aynı sürümü ertesi gün hatırlatır); menüde "Eklenti sürümü"
   ile elle de denetlenebilir.
 
 ## Kurulum

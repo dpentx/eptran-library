@@ -1143,7 +1143,8 @@ draw(); assert(SIDE == 1 and saved.probe_cache["/k/baska.epub"].slug == false)
 -- 10 dk sonra kapat-aç: ağa hiç çıkılmaz, dosyalar yeniden okunmaz, ayar yazılmaz
 NOW = NOW + 600; boot()
 local n, q = draw()
-assert(n == 3 and q == 0 and #REQS == 0, "taze kayıt: ağ yok, raf dolu")
+assert(n == 3 and q == 1 and reqs() == "200", "taze kayıt: yalnızca eklenti sürümüne bakılır, raf dolu")
+draw(); assert(#REQS == 1, "sürüme açılış başına bir kez bakılır"); REQS = {}
 assert(SIDE == 0 and FLUSH == 0, "dosya sonuçları kayıttan geldi")
 -- kütüphane menüsü de eldeki kopyayla, Wi-Fi istemeden açılır; "Listeyi yenile" sunucuya sorar
 inst:showLibrary()
@@ -1162,7 +1163,7 @@ REQS = {}; SPEC.refresh({}, nil); queue[1](); queue = {}; assert(reqs() == "304,
 local at = saved.yenileme_kaydi.zaman
 NOW = NOW + 3600; ONLINE = false; boot(); draw()
 assert(#REQS == 0 and saved.yenileme_kaydi.zaman == at)
-ONLINE = true; NOW = NOW + 60; draw(); assert(#REQS == 0, "hemen denenmez")
+ONLINE = true; NOW = NOW + 60; draw(); assert(reqs() == "200", "katalog hemen denenmez, yalnızca eklenti sürümü sorulur"); REQS = {}
 NOW = NOW + 90; draw(); assert(reqs() == "304,304,304,200", reqs())
 -- önbelleği silinmiş, başka sürümün ya da gelecekteki (saat geri alınmış) kayıt kullanılmaz
 saved.catalog_cache = nil; boot(); draw(); assert(REQS[1] == "200" and #Shelf.series == 1)
@@ -1241,3 +1242,17 @@ for _ = 1, 3 do r = SPEC.fetch({ kind = "eptran", duz = true }, nil, 0, 9) end
 assert(r[1].cover_image_path == COV .. "knh-1.jpg" and warns == 1)
 """)
 print("güncelleme işareti ve bildirimi: testler geçti")
+
+# --- Eklentinin yeni sürüm bildirimi: katalog taze olsa da her açılışta bakılır ---
+L9.execute(r"""
+local function pops() local n = 0; for _, w in ipairs(SHOWN) do if (w.text or ""):find("eklentisinin yeni sürümü") then n = n + 1 end end return n end
+package.loaded["logger"].warn = function() end
+boot(); draw(); SHOWN = {}
+BODY[lib.VERSION_URL] = '{surum="99.0"}'
+NOW = NOW + 60; ONLINE = false; boot(); draw(); assert(pops() == 0 and #REQS == 0)
+ONLINE = true; draw(); assert(pops() == 1 and reqs() == "200", "ağ gelince, katalog taze olsa da söylenir")
+NOW = NOW + 60; boot(); draw(); assert(pops() == 1, "aynı gün yinelenmez")
+NOW = NOW + 86400; boot(); draw(); assert(pops() == 2, "ertesi gün hatırlatır")
+BODY[lib.VERSION_URL] = '{surum="99.1"}'; NOW = NOW + 60; boot(); draw(); assert(pops() == 3, "daha yeni sürüm hemen söylenir")
+""")
+print("eklenti sürüm bildirimi: testler geçti")
