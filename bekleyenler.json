@@ -96,7 +96,19 @@
       "eklendi": "2026-12-24T13:32:30Z",
       "kapak": "knh-10/kapak.jpg",
       "kapak_saat": "knh-10/kapak-saat.jpg"
+    },
+    {
+      "slug": "knh-13",
+      "durum": "sirada",
+      "sira": 8,
+      "baslik": "The Apothecary Diaries: Volume 13",
+      "yazar": "Natsu Hyuuga",
+      "seri": null,
+      "cilt": 13,
+      "eklendi": "2026-12-24T13:34:02Z",
+      "kapak": "knh-13/kapak.jpg",
+      "kapak_saat": "knh-13/kapak-saat.jpg"
     }
   ],
-  "guncellendi": "2026-12-24T13:33:17Z"
+  "guncellendi": "2026-12-24T13:34:54Z"
 }
