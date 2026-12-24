@@ -120,7 +120,19 @@
       "eklendi": "2026-12-24T13:34:51Z",
       "kapak": "knh-14/kapak.jpg",
       "kapak_saat": "knh-14/kapak-saat.jpg"
+    },
+    {
+      "slug": "knh-16",
+      "durum": "sirada",
+      "sira": 10,
+      "baslik": "The Apothecary Diaries: Volume 16",
+      "yazar": "Hyuganatsu",
+      "seri": null,
+      "cilt": 16,
+      "eklendi": "2026-12-24T13:35:39Z",
+      "kapak": "knh-16/kapak.jpg",
+      "kapak_saat": "knh-16/kapak-saat.jpg"
     }
   ],
-  "guncellendi": "2026-12-24T13:35:25Z"
+  "guncellendi": "2026-12-24T13:36:12Z"
 }
