@@ -106,6 +106,49 @@ assert t(SERIES + '; local v, s = lib.findVolume(series, "knh-1"); return v.basl
 assert t(SERIES + '; return lib.findVolume(series, "yok")') is None
 print("raf mantığı: testler geçti")
 
+# --- Çevirisi bekleyenler (library "bekleyenler" dalı) ---
+assert t('return lib.normSlug("knh-04"), lib.normSlug("knh-4"), lib.normSlug("KNH-010"), lib.normSlug("tek")') == (
+    "knh-4", "knh-4", "knh-10", "tek")
+PEND = SERIES + """; local pend = assert(lib.parsePending({kitaplar={
+  {slug="knh-4", durum="cevriliyor", sira=0, baslik="Vol 4", yazar="NH", seri="kusuriya", cilt=4,
+   kapak_saat="knh-4/kapak-saat.jpg"},
+  {slug="knh-05", durum="sirada", sira=1, baslik="Vol 5", kapak_saat="../x/kapak-saat.jpg"},
+  {slug="yeni-01", durum="tuhaf", sira=2},
+  {slug="knh-011", durum="onay-bekliyor", baslik="Vol 11 (yayımlandı)"},
+  {slug="Kötü Slug"}, {durum="sirada"}, "çöp"}}))"""
+assert t(PEND + "; return #pend, pend[2].kapak_saat == nil, pend[3].baslik, pend[3].durum, pend[1].yazar") == (
+    4, True, "yeni-01", "sirada", "NH")
+assert t('return select(2, lib.parsePending({}))') == "bekleyenler listesi beklenen biçimde değil"
+# katalogda olan (knh-011 = knh-11) gizlenir; seri: listedeki seri ya da kısa ad öneki
+assert t(PEND + """; local v = lib.visiblePending(pend, series)
+  local function ser(p) local s = lib.pendingSeries(p, series); return s and s.klasor or "yok" end
+  return #v, v[1].slug, v[3].slug, ser(v[1]), ser(v[2]), ser(v[3])""") == (
+    3, "knh-4", "yeni-01", "kusuriya", "kusuriya", "yok")
+assert t(PEND + "; return lib.pendingShort(pend[1]), lib.pendingShort(pend[2]), lib.pendingText(pend[2])") == (
+    "çevriliyor", "sırada: 1.", "Çeviri sırasında: 1. kitap.")
+assert t(PEND + "; return lib.pendingText(pend[4]), lib.pendingText({durum='hazirlaniyor'})") == (
+    "Çevirisi bitti, yayımlanmak için onay bekliyor.", "Çevirisi bitti, epub hazırlanıyor.")
+assert t('return lib.slugFromPending("eptran://bekleyen/knh-05"), lib.slugFromPending("eptran://bekleyen/../x"), '
+         'lib.slugFromPending("eptran://knh-05")') == ("knh-05", None, None)
+assert t('return lib.pendingCoverUrl("knh-4/kapak-saat.jpg") == lib.PENDING_BASE .. "knh-4/kapak-saat.jpg", '
+         'lib.pendingCoverUrl("../a/b.jpg"), lib.pendingCoverUrl("a/b.png")') == (True, None, None)
+r = t(PEND + """; local recs = lib.shelfRecords(series, { pending = pend,
+    pending_cover = function(slug) return slug == "knh-4" and "/c/bekleyen-knh-4.jpg" or nil end })
+  local by = {}; for _, x in ipairs(recs) do by[x.filepath] = x end
+  local a, b, c = by["eptran://bekleyen/knh-4"], by["eptran://bekleyen/knh-05"], by["eptran://bekleyen/yeni-01"]
+  return #recs, a.display_title, a.series_name, a.series_num, a.cover_image_path, a.status, a.eptran_pending,
+         b.display_title, b.series_num, b.cover_image_path == nil, c.series_name == nil, c.series_num,
+         by["eptran://bekleyen/knh-011"] == nil""")
+assert r == (5, "Vol 4 (çevriliyor)", "Kusuriya no Hitorigoto", "4", "/c/bekleyen-knh-4.jpg", "unread", "knh-4",
+             "Vol 5 (sırada: 1.)", "5", True, True, "1", True), r
+assert t(PEND + '; local o = lib.pendingOfSeries(pend, series[1], series); return #o, o[1].slug, o[2].slug') == (
+    2, "knh-4", "knh-05")
+assert t(PEND + """; local s3 = lib.parseCatalog({seriler={{klasor="kusuriya", ad="S", ciltler={
+    {slug="knh-3", epub="e"}, {slug="knh-11", epub="e"}}}}})
+  local n = lib.nextPending(s3, pend, "knh-3")
+  return n.slug, lib.nextPending(s3, pend, "knh-11"), lib.nextPending(s3, pend, "yok")""") == ("knh-4", None, None)
+print("bekleyenler mantığı: testler geçti")
+
 # --- eptranshelf.lua: KOReader modülleri taklit edilerek uçtan uca ---
 L2 = LuaRuntime(unpack_returned_tuples=True)
 L2.execute(f'package.path = "{D}/?.lua;" .. package.path')
@@ -217,6 +260,102 @@ assert(FILES[COV .. "knh-11.jpg"] and FILES[COV .. "knh-12.jpg"] and #fetched ==
 assert(Shelf.register({ ui = {} }) == false)
 """)
 print("eptranshelf: uçtan uca testler geçti")
+
+L5 = LuaRuntime(unpack_returned_tuples=True)
+L5.execute(f'package.path = "{D}/?.lua;" .. package.path')
+L5.execute(r"""
+scheduled = {}
+local stubs = {
+  datastorage = { getDataDir = function() return "/veri" end },
+  ["ui/network/manager"] = { isConnected = function() return true end, runWhenOnline = function(_, cb) cb() end },
+  ["ui/uimanager"] = { scheduleIn = function(_, _, fn) scheduled[#scheduled + 1] = fn end },
+  ["libs/libkoreader-lfs"] = { attributes = function(p, what)
+      if FILES[p] then return what == "size" and 10 or "file" end
+      if what == "mode" and p == "/veri/cache/eptran-covers" then return "directory" end
+      return nil end,
+    dir = function(d)
+      local names = { ".", ".." }
+      for path in pairs(FILES) do
+        local base = path:match("^" .. d:gsub("%-", "%%-") .. "/([^/]+)$")
+        if base then names[#names + 1] = base end
+      end
+      local i = 0
+      return function() i = i + 1; return names[i] end
+    end },
+  logger = { warn = function(...) WARN = table.concat({...}, " ") end },
+  util = { makePath = function() end },
+}
+for name, mod in pairs(stubs) do package.loaded[name] = mod end
+FILES = { ["/veri/cache/eptran-covers/.nomedia"] = true,
+          ["/veri/cache/eptran-covers/bekleyen-eski.jpg"] = true }   -- listeden düşmüş bir kitap
+os.rename = function(a, b) FILES[b] = true; FILES[a] = nil; return true end
+os.remove = function(a) FILES[a] = nil end
+local lib = require("eptranlib")
+local Shelf = require("eptranshelf")
+local saved = {}
+local settings = { readSetting = function(_, k) return saved[k] end,
+                   saveSetting = function(_, k, v) saved[k] = v end, flush = function() end }
+CATALOG = {seriler={{klasor="kusuriya", ad="Uzun", kisa_ad="KnH", ciltler={
+   {slug="knh-3", epub="e3", baslik="Vol 3", kapak="kusuriya/knh-3/cover.jpg"}}}}}
+PENDING = {kitaplar={
+   {slug="knh-4", durum="cevriliyor", sira=0, baslik="Vol 4", seri="kusuriya", cilt=4, kapak_saat="knh-4/kapak-saat.jpg"},
+   {slug="knh-05", durum="sirada", sira=1, baslik="Vol 5", kapak_saat="knh-05/kapak-saat.jpg"},
+   {slug="knh-03", durum="onay-bekliyor", baslik="Vol 3 (aynı cilt)", kapak_saat="knh-03/kapak-saat.jpg"}}}
+local fetched, dialogs = {}, {}
+local registered
+local plugin = {
+  settings = settings,
+  ui = { bookshelf = { SOURCE_API = 1,
+           registerSource = function(_, id, spec) registered = spec; return true end,
+           sourceChanged = function() end } },
+  books = function() return {} end,
+  getJson = function(_, url)
+     if url == lib.CATALOG_URL then return CATALOG end
+     if url == lib.PENDING_URL then return PENDING end
+  end,
+  fetchFile = function(_, url, path) fetched[#fetched + 1] = url; FILES[path] = true; return true end,
+  checkPluginVersion = function() end,
+  pendingDialog = function(_, p) dialogs[#dialogs + 1] = p.slug end,
+}
+assert(Shelf.register(plugin))
+local spec = registered
+spec.list({})
+scheduled[#scheduled]()
+local COV = "/veri/cache/eptran-covers/"
+assert(FILES[COV .. "bekleyen-knh-4.jpg"] and FILES[COV .. "bekleyen-knh-05.jpg"], "saatli kapaklar indi")
+assert(not FILES[COV .. "bekleyen-knh-03.jpg"], "katalogdaki cildin bekleyen kapağı inmez")
+assert(not FILES[COV .. "bekleyen-eski.jpg"], "listeden düşen kitabın kapağı silindi")
+local seen = {}
+for _, u in ipairs(fetched) do seen[u] = true end
+assert(seen[lib.PENDING_BASE .. "knh-4/kapak-saat.jpg"] and seen[lib.PENDING_BASE .. "knh-05/kapak-saat.jpg"])
+assert(saved.pending_cache == PENDING, "liste önbelleğe yazıldı")
+local recs = spec.list({})
+local by = {}
+for _, r in ipairs(recs) do by[r.filepath] = r end
+local r4 = by["eptran://bekleyen/knh-4"]
+assert(#recs == 3 and r4 and by["eptran://bekleyen/knh-05"] and not by["eptran://bekleyen/knh-03"], "#" .. #recs)
+assert(r4.cover_image_path == COV .. "bekleyen-knh-4.jpg" and r4.series_name == "KnH" and r4.series_num == "4")
+assert(spec.owns(r4) and spec.owns({ filepath = "eptran://bekleyen/knh-05" }))
+assert(spec.open(r4, {}) == true and dialogs[1] == "knh-4", "dokununca durum")
+spec.info(by["eptran://bekleyen/knh-05"], {})
+assert(dialogs[2] == "knh-05", "uzun basınca durum")
+-- katalog kapakları budanırken saatli kapaklar korunur; kitap yayımlanınca saatli kapağı silinir
+FILES[COV .. "knh-3.jpg"] = true
+CATALOG.seriler[1].ciltler[2] = {slug="knh-4", epub="e4", baslik="Vol 4", kapak="kusuriya/knh-4/cover.jpg"}
+PENDING.kitaplar[1] = nil; PENDING.kitaplar[1] = PENDING.kitaplar[2]; PENDING.kitaplar[2] = PENDING.kitaplar[3]; PENDING.kitaplar[3] = nil
+spec.refresh({}, nil, function() end)
+scheduled[#scheduled]()
+assert(not FILES[COV .. "bekleyen-knh-4.jpg"], "yayımlanan kitabın saatli kapağı silindi")
+assert(FILES[COV .. "bekleyen-knh-05.jpg"] and FILES[COV .. "knh-3.jpg"] and FILES[COV .. "knh-4.jpg"])
+recs = spec.list({})
+by = {}
+for _, r in ipairs(recs) do by[r.filepath] = r end
+assert(by["eptran://knh-4"] and not by["eptran://bekleyen/knh-4"], "yayımlanınca katalog kaydı")
+-- ağ yokken: son bilinen liste (ayarlardan)
+Shelf.pending = nil
+assert(#spec.list({}) == 3, "önbellekten")
+""")
+print("eptranshelf: bekleyenler uçtan uca testleri geçti")
 
 # --- eptranupdate.lua: kendini güncelleme (gerçek geçici klasörde; lfs Python'dan taklit) ---
 import os as _os, tempfile as _tf, shutil as _sh
@@ -571,5 +710,29 @@ assert(reset, "Sıfırla düğmesi")
 reset.callback()
 assert(d.reset_args[1] == "Kadın usulca gülümsedi" and d.reset_args[3] == false, "seçilen metne döndü, imleç sonda")
 """)
+L4.execute(r"""
+shown = {}
+package.loaded["eptranshelf"].pending = nil
+inst.settings:saveSetting("pending_cache", { kitaplar = {
+  { slug = "knh-03", durum = "cevriliyor", sira = 0, baslik = "Volume 3", yazar = "Yazar" },
+  { slug = "knh-04", durum = "sirada", sira = 1, baslik = "Volume 4" } } })
+inst.ui = { document = { file = "/kitaplar/knh-2_tr.epub" } }
+inst:onEndOfBook()
+""")
+_box = _last()
+assert _box and "Sıradaki cilt (Cilt 3) henüz yayımlanmadı" in _box["text"] and "Şu an çevriliyor." in _box["text"], _box
+L4.execute('shown = {}; inst:onEndOfBook()')
+assert L4.eval("#shown") == 0, "bekleyen cilt için de bir kez söylenir"
+L4.execute(r"""
+local lib = require("eptranlib")
+local s = inst:cachedSeries()[1]
+ITEMS = inst:volumeItems(s)
+""")
+_items = L4.eval("ITEMS")
+_texts = [(_items[i]["text"], _items[i]["mandatory"]) for i in range(1, len(_items) + 1)]
+assert _texts[-2:] == [("Cilt 3 — Volume 3", "çevriliyor"), ("Cilt 4 — Volume 4", "sırada: 1.")], _texts
+L4.execute("shown = {}; ITEMS[#ITEMS - 1].callback()")
+_t = _last()["text"]
+assert _t.startswith("Volume 3\nYazar\n\nŞu an çevriliyor.") and "yayımlanınca" in _t, _t
 _sh.rmtree(root4, ignore_errors=True)
 print("main.lua güncelleme akışı, sıradaki cilt önerisi ve düzeltme kutusu: uçtan uca testler geçti")
