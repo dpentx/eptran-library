@@ -1,4 +1,4 @@
 {
-  "surum": "1.5.0",
-  "not": "Çevirisi bekleyen ciltler (sıradakiler ve çevirisi sürenler) artık görünüyor: Bookshelf rafında kapaklarının üstünde saatle, kütüphane listesinde \"Çevirisi bekleyenler\" altında ve serilerinin sonunda durumlarıyla. Bir cildi bitirdiğinde sıradaki cilt henüz yayımlanmadıysa durumunu söyler."
+  "surum": "1.6.0",
+  "not": "Bookshelf rafında her seri artık tek bir klasör: dokununca ciltleri cilt sırasıyla açılır, uzun basınca kaç cildin yayımlandığı ve kaçının beklediği görünür. Eski düz liste için raf düzenleyicide \"Görünüm: bütün ciltler\"."
 }

@@ -48,9 +48,13 @@ eklentidir. İkisi birlikte kuruluysa:
 1. Bookshelf'te yeni bir raf ekle (raf düzenleyicide **Source / grouping**).
 2. Kaynak olarak **eptran kütüphanesi**'ni seç ve kaydet.
 
-Rafta bütün ciltler kapaklarıyla, seri adı ve cilt numarasıyla görünür. Çevirisi bekleyen ciltler
-de rafta durur: kapaklarının ortasında saat, başlıklarının yanında durumları ("sırada: 1.",
-"çevriliyor") yazar; dokununca ya da uzun basınca durumlarını söyler. İndirilmemiş bir
+Rafta her seri tek bir klasör (seri kutuları açıksa kutu) olarak durur; dokununca o serinin
+ciltleri kapaklarıyla, cilt sırasıyla açılır. Seri klasörüne uzun basınca kaç cildin yayımlandığı,
+kaçının cihazda olduğu ve kaçının çevirisini beklediği çıkar. Tek cildi olan seri klasör değil, o
+cildin kendisi olarak durur. Raf düzenleyicide **Görünüm: seriler** düğmesine dokununca **bütün
+ciltler** görünümüne geçilir (bütün ciltler tek düzlemde, seri ve cilt sırasıyla). Çevirisi bekleyen
+ciltler de serilerinin içinde durur: kapaklarının ortasında saat, başlıklarının yanında durumları
+("sırada: 1.", "çevriliyor") yazar; dokununca ya da uzun basınca durumlarını söyler. İndirilmemiş bir
 cilde bir kez dokununca üst panelde önizlenir, ikinci dokunuşta indirilir ve açılır; uzun
 basınca bölüm sayısı, özet ve indirme penceresi çıkar. Yeni sürümü olan cildin başlığında
 "(güncelleme var)" yazar; kitaba uzun basınca Eylemler'de **eptran: yeni sürümü indir**
