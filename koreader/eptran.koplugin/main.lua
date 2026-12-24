@@ -421,7 +421,8 @@ function Eptran:notifyUpdates(vols)
     })
 end
 
---- Eklentinin yeni sürümü çıktıysa (koreader/version.json) her sürüm için BİR KEZ söyler.
+--- Eklentinin yeni sürümü çıktıysa (koreader/version.json) söyler; güncellenmezse aynı sürümü
+--- en çok günde bir kez hatırlatır.
 function Eptran:checkPluginVersion(manual)
     local data = getJson(lib.VERSION_URL)
     local latest = type(data) == "table" and data.surum or nil
@@ -430,8 +431,11 @@ function Eptran:checkPluginVersion(manual)
         return
     end
     if lib.versionNewer(latest, lib.PLUGIN_VERSION) then
-        if manual or self.settings:readSetting("notified_version") ~= latest then
+        local since = os.time() - (tonumber(self.settings:readSetting("notified_at")) or 0)
+        if manual or self.settings:readSetting("notified_version") ~= latest
+                or since < 0 or since >= 24 * 60 * 60 then
             self.settings:saveSetting("notified_version", latest)
+            self.settings:saveSetting("notified_at", os.time())
             self.settings:flush()
             local note = type(data["not"]) == "string" and ("\n\n" .. data["not"]) or ""
             UIManager:show(ConfirmBox:new{
