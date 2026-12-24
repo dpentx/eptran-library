@@ -1,4 +1,4 @@
 {
-  "surum": "1.6.3",
-  "not": "Eklentinin ayar dosyası her açılışta bozulup sıfırlanıyordu; indirme kaydı ve katalog bu yüzden kayboluyordu. Düzeltildi, bozuk dosya da açılışta onarılır."
+  "surum": "1.6.4",
+  "not": "Kitap inerken ilerleme çubuğu görünür."
 }

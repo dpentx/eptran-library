@@ -213,6 +213,17 @@ local function request(opts)
             fh = io.open(opts.file, "wb")
             if not fh then return false, "dosya yazılamadı: " .. opts.file end
             sink = ltn12.sink.file(fh)
+            if opts.progress then
+                -- Sayaç her yönlendirmede sıfırdan başlar. Çubuktaki bir hata indirmeyi bozmaz.
+                local inner, got = sink, 0
+                sink = function(chunk, err)
+                    if chunk and #chunk > 0 then
+                        got = got + #chunk
+                        pcall(opts.progress, got)
+                    end
+                    return inner(chunk, err)
+                end
+            end
         else
             sink = ltn12.sink.table(chunks)
         end
@@ -278,6 +289,44 @@ local function withMessage(text, fn)
     UIManager:forceRePaint()
     local ok, a, b = pcall(fn)
     UIManager:close(msg)
+    if not ok then
+        logger.warn("eptran:", a)
+        return nil, tostring(a)
+    end
+    return a, b
+end
+
+--[[
+withMessage gibi, ama ilerleme çubuğuyla: fn(report) çağrılır, report(inen_bayt) çubuğu ilerletir.
+Boyut bilinmiyorsa ya da KOReader'da çubuk penceresi yoksa (eski sürüm) düz bilgi kutusu gösterilir.
+]]
+local function withProgress(title, size, fn)
+    size = tonumber(size)
+    local has_bar, ProgressbarDialog = pcall(require, "ui/widget/progressbardialog")
+    if not (has_bar and type(ProgressbarDialog) == "table" and size and size > 0) then
+        return withMessage(title, fn)
+    end
+    -- E-mürekkepte her çizim ekranı yorar ve indirmeyi bekletir; LCD'de daha sık çizilir.
+    local okd, Device = pcall(require, "device")
+    local eink = not okd or type(Device) ~= "table" or not Device.hasEinkScreen or Device:hasEinkScreen()
+    local okb, dlg = pcall(function()
+        local d = ProgressbarDialog:new{
+            title = title,
+            subtitle = string.format("%.1f MB", size / 1024 / 1024),
+            progress_max = size,
+            refresh_time_seconds = eink and 2 or 0.3,
+            dismissable = false,
+        }
+        d:show()
+        UIManager:forceRePaint()
+        return d
+    end)
+    if not okb then
+        logger.warn("eptran: ilerleme çubuğu açılamadı:", dlg)
+        return withMessage(title, fn)
+    end
+    local ok, a, b = pcall(fn, function(done) dlg:reportProgress(math.min(done, size)) end)
+    pcall(dlg.close, dlg)
     if not ok then
         logger.warn("eptran:", a)
         return nil, tostring(a)
@@ -484,9 +533,9 @@ function Eptran:download(vol, after, opts)
         or (dir .. "/" .. vol.slug .. "_tr.epub")
     local part = path .. ".part"
     local release = self.release_map and self.release_map[vol.slug]
-    local ok, err = withMessage(T("İndiriliyor: %1…", vol.baslik), function()
+    local ok, err = withProgress(T("İndiriliyor: %1", vol.baslik), release and release.size, function(report)
         local okr, e = request{ url = (release and release.url) or vol.epub, file = part,
-                                block = 30, total = 900 }
+                                block = 30, total = 900, progress = report }
         if not okr then return false, e end
         local size = lfs.attributes(part, "size")
         if not size or size == 0 then return false, "boş dosya" end
