@@ -1273,12 +1273,13 @@ for _f in _glob.glob(_os.path.join(_os.path.dirname(_os.path.abspath(D)), "..", 
     _real[_os.path.basename(_os.path.dirname(_f))] = _json.load(open(_f, encoding="utf-8"))
 L.globals().OZET = L.table_from({k: L.table_from({"karakterler": L.table_from(v["karakterler"])}) for k, v in _real.items()})
 L.globals().SER = L.table_from([L.table_from({"klasor": "k", "ciltler": L.table_from([L.table_from({"slug": k}) for k in _real])})])
-_pr = lambda slug, name: t(f"""local out = {{}} for _, c in ipairs(lib.priorCharacters(SER, "{slug}", "{name}", function(s)
-  return lib.parseCharacters(OZET[s]) end)) do for _, k in ipairs(c.kisiler) do out[#out + 1] = c.cilt .. ":" .. k.ad end end
+_pr = lambda slug, name, cur="false": t(f"""local out = {{}} for _, c in ipairs(lib.priorCharacters(SER, "{slug}", "{name}", function(s)
+  return lib.parseCharacters(OZET[s]) end, {cur})) do for _, k in ipairs(c.kisiler) do out[#out + 1] = c.cilt .. ":" .. k.ad end end
   return table.concat(out, "|")""")
 assert _pr("knh-1", "Jinshi") == "", "ilk ciltte önceki tanım yok"
 assert _pr("knh-02", "Jinshi") == "1:Jinshi" and _pr("knh-11", "Jinshi") == "2:Jinshi|1:Jinshi"
 assert _pr("knh-11", "Gyokuyou Hanım").startswith("2:Gyokuyou")
+assert _pr("knh-11", "Jinshi", "true") == "11:Jinshi|2:Jinshi" and _pr("knh-1", "Jinshi", "true") == "1:Jinshi"
 assert "11:" not in _pr("knh-11", "Lakan") and _pr("knh-15", "Yokboyle") == ""
 
 L9.execute(r"""
@@ -1383,10 +1384,13 @@ inst.ui.document = { file = "/k/knh-2_tr.epub", getCurrentPage = function() retu
     { start = 20, matched_text = "Jinshi", matched_word_suffix = "’nin" },
     { start = 21, matched_text = "Jinshi", next_text = "ÖLDÜ" } } end }
 inst.ui.toc = { getTocTitleByPage = function(_, x) return "Bölüm " .. x end }
+SHOWN = {}; inst:whoIs("Jinshi")
+assert(SHOWN[#SHOWN].text:find("^Bu ciltte:\nJinshi: Spoiler%.\n\nCilt 1:\nJinshi: Güzel hadım%."), SHOWN[#SHOWN].text)
+saved.kim_bu_cilt = false -- ayardan kapatılınca yalnızca önceki cilt
 SHOWN = {}; inst:whoIs("“Jinshi’nin")
 local w = SHOWN[#SHOWN]
 assert(w.title == "Jinshi" and QUERY == "Jinshi")
-assert(w.text:find("Cilt 1'e göre:\nJinshi: Güzel hadım.", 1, true) and w.text:find("2 kez geçiyor", 1, true), w.text)
+assert(w.text:find("Cilt 1:\nJinshi: Güzel hadım.", 1, true) and w.text:find("2 kez geçiyor", 1, true), w.text)
 assert(w.text:find("Bölüm 3, s. 3\n  …hadım Jinshi, gülümsedi…", 1, true) and w.text:find("Jinshi’nin…", 1, true))
 assert(not w.text:find("Spoiler") and not w.text:find("ÖLDÜ"), "spoiler yok")
 -- düğmeler: sözlük penceresi ve seçim menüsü, yalnızca eptran kitabında

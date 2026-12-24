@@ -1,4 +1,4 @@
 {
-  "surum": "1.7.0",
-  "not": "\"Bu kimdi?\": bir ada basılı tut, kim olduğunu spoiler'sız söylesin. Öneriler çevrimdışıyken de yazılabilir, durumları \"Önerilerim\"de. Yeni cilt çıkınca haber verir, sıradaki cildi Wi-Fi'de önceden indirir."
+  "surum": "1.7.1",
+  "not": "\"Bu kimdi?\" artık okuduğun cildin kendi tanımını da gösteriyor (Ayarlar'dan kapatılabilir)."
 }

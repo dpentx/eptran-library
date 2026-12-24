@@ -1003,6 +1003,14 @@ function Eptran:addToMainMenu(menu_items)
                 text = "Ayarlar",
                 sub_item_table = {
                     {
+                        text = "\"Bu kimdi?\" okuduğum cildin tanımını da göstersin",
+                        checked_func = function() return self:whoUsesCurrent() end,
+                        callback = function()
+                            self.settings:saveSetting("kim_bu_cilt", not self:whoUsesCurrent())
+                            self.settings:flush()
+                        end,
+                    },
+                    {
                         text = "Sıradaki cildi önceden indir (Wi-Fi'de)",
                         checked_func = function() return self:prefetchEnabled() end,
                         callback = function()

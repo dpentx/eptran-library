@@ -5,8 +5,8 @@ eptran KOReader eklentisinin okurken yaptıkları (eklenti 1.7.0). main.lua'daki
                       bekler, bağlantı gelince gönderilir; sonra durumu siteden sorulur.
   Önceden indirme     Cildin sonuna yaklaşınca sıradaki yayımlanmış cilt Wi-Fi'de, ayrı bir süreçte
                       (okumayı kesmeden) iner.
-  Bu kimdi?           Seçilen ad için: önceki ciltlerin özetlerindeki tanım (ozet.json, karakterler)
-                      ve bu ciltte OKUNAN YERE KADAR geçtiği yerler. İleriden hiçbir şey göstermez.
+  Bu kimdi?           Seçilen ad için: bu cildin ve öncekinin özetindeki tanım (ozet.json, karakterler)
+                      ve bu ciltte OKUNAN YERE KADAR geçtiği yerler. Sonraki ciltlere hiç bakılmaz.
 ]]
 
 local UIManager = require("ui/uimanager")
@@ -388,6 +388,10 @@ function M.attach(Eptran, h)
         return out
     end
 
+    function Eptran:whoUsesCurrent()
+        return self.settings:readSetting("kim_bu_cilt") ~= false
+    end
+
     function Eptran:whoIs(raw)
         local name = lib.cleanName(raw)
         local slug = self:currentSlug()
@@ -396,7 +400,7 @@ function M.attach(Eptran, h)
             local series = self:cachedSeries()
             local prior = lib.priorCharacters(series, slug, name, function(s)
                 return self.settings:readSetting("karakter_" .. s)
-            end)
+            end, self:whoUsesCurrent())
             local seen = self:mentionsSoFar(name)
             local first = name:match("^%S+")
             if #seen == 0 and first ~= name and not lib.isTitle(first) then seen = self:mentionsSoFar(first) end
