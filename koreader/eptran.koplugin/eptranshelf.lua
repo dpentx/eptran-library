@@ -42,8 +42,58 @@ local function fileExists(path)
     return type(path) == "string" and lfs.attributes(path, "mode") == "file"
 end
 
+--- dir içindeki, pred(ad) doğru olan dosya adları (listelenemezse boş; yenilemeyi bozmasın).
+local function listNames(dir, pred)
+    local names = {}
+    pcall(function()
+        for name in lfs.dir(dir) do
+            if pred(name) then names[#names + 1] = name end
+        end
+    end)
+    return names
+end
+
 function Shelf.coverDir()
     return DataStorage:getDataDir() .. "/cache/eptran-covers"
+end
+
+--[[
+Kapak önbelleğini galeriden gizler. Android'de KOReader'ın veri klasörü paylaşılan depolamada
+(/sdcard/koreader) olduğu için içindeki jpg'ler telefonun galerisinde görünüyordu; klasördeki
+".nomedia" dosyası Android'in medya taramasını o klasör için kapatır (öbür cihazlarda etkisiz).
+Klasör ".nomedia"sız eski bir sürümden kalmışsa içindeki kapaklar bir kez silinir: galeri zaten
+taranmış bir resmi ancak dosya silinince bırakır. Kapaklar bir sonraki yenilemede yeniden iner.
+create: klasör yoksa oluştur (yoksa yalnızca var olanı düzelt). Döner: klasör yolu ya da nil.
+]]
+function Shelf.ensureCoverDir(create)
+    local dir = Shelf.coverDir()
+    local existed = lfs.attributes(dir, "mode") == "directory"
+    if not existed then
+        if not create then return nil end
+        util.makePath(dir)
+    end
+    local marker = dir .. "/.nomedia"
+    if lfs.attributes(marker, "mode") == "file" then return dir end
+    local fh = io.open(marker, "w")
+    if not fh then return dir end -- yazılamıyorsa kapaklar yine çalışır, yalnızca galeride görünür
+    fh:close()
+    if existed then
+        local stale = listNames(dir, function(n) return n:match("%.jpg$") or n:match("%.part$") end)
+        for _, name in ipairs(stale) do os.remove(dir .. "/" .. name) end
+    end
+    return dir
+end
+
+--- Katalogda artık olmayan ciltlerin kapaklarını siler (önbellek büyümesin).
+function Shelf.pruneCovers(series_list)
+    local dir = Shelf.coverDir()
+    if not series_list or lfs.attributes(dir, "mode") ~= "directory" then return end
+    local keep = {}
+    for _, s in ipairs(series_list) do
+        for _, v in ipairs(s.ciltler or {}) do keep[v.slug .. ".jpg"] = true end
+    end
+    local stale = listNames(dir, function(n) return n:match("%.jpg$") and not keep[n] end)
+    for _, name in ipairs(stale) do os.remove(dir .. "/" .. name) end
 end
 
 function Shelf.coverPath(slug)
@@ -111,10 +161,12 @@ function Shelf.refreshNow()
     if okc then connected = c and true or false end
     if not connected then return end
     local raw = p:getJson(lib.CATALOG_URL)
+    local fresh = nil
     if raw then
         local parsed = lib.parseCatalog(raw)
         if parsed then
             Shelf.series = parsed
+            fresh = parsed
             p.settings:saveSetting("catalog_cache", raw)
         end
     end
@@ -124,9 +176,10 @@ function Shelf.refreshNow()
         p.settings:saveSetting("release_cache", p.release_map)
     end
     p.settings:flush()
-    -- Eksik kapaklar (ciltler küçük, ~30-60 KB).
-    local dir = Shelf.coverDir()
-    if lfs.attributes(dir, "mode") ~= "directory" then util.makePath(dir) end
+    -- Eksik kapaklar (ciltler küçük, ~30-60 KB). Klasör galeriden gizli (.nomedia).
+    local dir = Shelf.ensureCoverDir(true)
+    -- Yalnızca ağdan yeni gelen katalogla budanır (eski önbellekle değil).
+    if fresh then Shelf.pruneCovers(fresh) end
     for _, s in ipairs(Shelf.series or {}) do
         for _, v in ipairs(s.ciltler or {}) do
             if v.kapak and not Shelf.coverPath(v.slug) then

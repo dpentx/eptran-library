@@ -17,6 +17,7 @@ local DataStorage = require("datastorage")
 local InfoMessage = require("ui/widget/infomessage")
 local ConfirmBox = require("ui/widget/confirmbox")
 local InputDialog = require("ui/widget/inputdialog")
+local InputText = require("ui/widget/inputtext")
 local LuaSettings = require("luasettings")
 local Menu = require("ui/widget/menu")
 local NetworkMgr = require("ui/network/manager")
@@ -88,6 +89,8 @@ function Eptran:init()
             }
         end)
     end
+    -- Eski sürümden kalan kapak önbelleği galeride görünmesin (bkz. Shelf.ensureCoverDir).
+    pcall(Shelf.ensureCoverDir, false)
     -- Bookshelf rafı (Bookshelf yoksa hiçbir şey olmaz). Eklentiler ad sırasıyla yüklendiği
     -- için Bookshelf henüz hazır olmayabilir: olmazsa bir sonraki turda tekrar denenir.
     if not Shelf.register(self) then
@@ -844,6 +847,21 @@ end
 -- Düzeltme önerisi
 -- ---------------------------------------------------------------------------
 
+--[[
+Öneri kutusu. KOReader'da sil tuşuna basılı tutmak imleçten satır başına kadar siler
+(virtualkeyboard.lua: basılı tutma -> delToStartOfLine). Öneri kutusu tek satır olduğu için bu,
+seçilen metnin tamamı demekti; burada basılı tutmak yalnızca imlecin solundaki kelimeyi siler.
+Dokunmak bir harf, sola kaydırmak bir kelime siler; ikisi KOReader'daki gibi kalır.
+]]
+local SuggestInputText = InputText:extend{}
+
+function SuggestInputText:delToStartOfLine()
+    if self.delWord then
+        return self:delWord(true)
+    end
+    return self:delChar() -- delWord'ü olmayan eski KOReader
+end
+
 function Eptran:chapterOf(pos)
     local toc = self.ui.toc
     if not toc or pos == nil then return nil end
@@ -913,9 +931,12 @@ function Eptran:startSuggestion(hl)
         description = T("%1\n\nSeçilen: %2", chapter_title or "", text),
         input = text,
         allow_newline = false,
+        inputtext_class = SuggestInputText,
         buttons = {
             {
                 { text = "Vazgeç", id = "close", callback = function() UIManager:close(dlg) end },
+                -- Kutuyu seçilen metne geri döndürür (yanlışlıkla silinirse).
+                { text = "Sıfırla", callback = function() dlg:setInputText(text, nil, false) end },
             },
             {
                 { text = "Gönder: yazım", callback = function() send("typo") end },
