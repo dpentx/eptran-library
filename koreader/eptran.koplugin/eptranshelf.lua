@@ -15,6 +15,9 @@ seriler gelince karışacaktı). Raf düzenleyicide "Görünüm: bütün ciltler
     basınca (dosya menüsü / Bookshelf'in Eylemler sekmesi) "eptran: yeni sürümü indir" çıkar.
   - Çevirisi bekleyen ciltler (sıradakiler ve çevirisi sürenler) kapaklarının üstünde saatle,
     başlığın yanında durumuyla görünür; dokununca ya da uzun basınca durumu söyler.
+  - Eklentinin indirme kaydında olmayan ama cihazda bulunan ciltler (eklentiden önce, tarayıcıyla
+    ya da OPDS ile indirilmiş; yeri ya da adı değişmiş) de indirilmiş görünür: indirme klasörü
+    ve okuma geçmişi taranır, bulunan cilt kayda katılır (bkz. Shelf.adopt).
 
 Bookshelf kurulu değilse bu dosya hiçbir şey yapmaz; eklentinin kendi menüsü her zaman çalışır.
 
@@ -41,6 +44,14 @@ local Shelf = {
     pending = nil,
     last_refresh = 0,
     refreshing = false,
+    -- Cihazdaki ciltlerin taranması (bkz. Shelf.localFiles).
+    LOCAL_TTL = 60,          -- saniye; indirme klasörü değişirse (mtime) beklemeden yeniden taranır
+    SCAN_DEPTH = 2,          -- indirme klasörünün altında kaç düzey alt klasöre bakılır
+    HISTORY_MAX = 100,       -- okuma geçmişinin en yeni kaç kaydına bakılır
+    OPF_ENTRIES = 12,        -- OPF epub'ın başında olur; resimlerin arasında aranmaz
+    OPF_MAX = 512 * 1024,
+    _probe = {},             -- yol -> { mtime, slug|false }
+    _local = nil,
 }
 
 local function fileExists(path)
@@ -165,6 +176,154 @@ function Shelf.changed()
     end
 end
 
+--[[
+Cihazdaki eptran ciltleri. Bakılan yerler: eklentinin indirme klasörü (SCAN_DEPTH düzey alt
+klasörüyle) ve okuma geçmişi (başka klasörlerde okunmuş ciltler). Bir epub şu sırayla tanınır:
+dosya adı (<slug>_tr.epub), KOReader'ın kitap bilgisi (açılmış kitaplarda kimlik ya da seri+sıra),
+epub'ın içindeki kimlik (yalnızca indirme klasöründe, KOReader'ın arşiv okuyucusu varsa).
+Sonuç LOCAL_TTL saniye saklanır; her dosyanın sonucu ayrıca (yol, değişme zamanı) ile saklanır,
+yani her taramada yalnızca yeni ya da değişmiş dosyalar okunur.
+]]
+
+--- Açılmış kitabın KOReader bilgisi (doc_props) ve yan dosyasının (sidecar) olup olmadığı.
+local function sidecarProps(path)
+    local ok, DocSettings = pcall(require, "docsettings")
+    if not ok or type(DocSettings) ~= "table" then return nil, false end
+    local props, had = nil, false
+    pcall(function()
+        if DocSettings.findSidecarFile and DocSettings.openSettingsFile then
+            local f = DocSettings:findSidecarFile(path)
+            if f then
+                had = true
+                props = DocSettings.openSettingsFile(f):readSetting("doc_props")
+            end
+        elseif DocSettings.hasSidecarFile and DocSettings:hasSidecarFile(path) then
+            had = true
+            props = DocSettings:open(path):readSetting("doc_props")
+        end
+    end)
+    return type(props) == "table" and props or nil, had
+end
+
+--- Epub'ın OPF'indeki kimlikten cilt adı. İkinci dönüş: bakılabildi mi (arşiv okuyucu var mı).
+local function opfSlug(path)
+    local ok, Archiver = pcall(require, "ffi/archiver")
+    if not (ok and type(Archiver) == "table" and Archiver.Reader) then return nil, false end
+    local slug
+    local okr = pcall(function()
+        local r = Archiver.Reader:new()
+        if not r:open(path) then return end
+        local n = 0
+        for entry in r:iterate() do
+            n = n + 1
+            if entry.mode == "file" and tostring(entry.path):lower():match("%.opf$") then
+                local size = tonumber(entry.size) or 0
+                if size > 0 and size <= Shelf.OPF_MAX then
+                    slug = lib.slugFromOpf(r:extractToMemory(entry.path))
+                end
+                break
+            end
+            if n >= Shelf.OPF_ENTRIES then break end
+        end
+        r:close()
+    end)
+    return slug, okr
+end
+
+--- Bir epub hangi eptran cildi (slug ya da nil). opts.opf: epub'ın içine de bak.
+function Shelf.probe(path, series, opts)
+    local mtime = lfs.attributes(path, "modification")
+    local c = Shelf._probe[path]
+    if c and c.mtime == mtime then return c.slug or nil end
+    local slug = lib.slugFromPath(path)
+    local settled = slug ~= nil
+    local ids_known = false
+    if not slug then
+        local props, had = sidecarProps(path)
+        slug = lib.slugFromProps(props, series)
+        -- Bilgisi okunmuş ama eşleşmemiş kitap: aynı dosya için bir daha okunmaz.
+        settled = slug ~= nil or (had and props ~= nil)
+        -- Kitap bilgisinde kimlikler varsa epub'ın içinde başka kimlik yoktur (oradan okunur).
+        ids_known = props ~= nil and type(props.identifiers) == "string" and props.identifiers ~= ""
+    end
+    if not slug and not ids_known and opts and opts.opf then
+        local s, looked = opfSlug(path)
+        slug = s
+        settled = settled or looked
+    end
+    -- Bulunamayan ve hiçbir yoldan bakılamayan dosya saklanmaz: sonra açılınca bilgisi oluşur.
+    if slug or settled then Shelf._probe[path] = { mtime = mtime, slug = slug or false } end
+    return slug
+end
+
+--- normSlug -> { path, size }: cihazda bulunan ciltler. force: saklananı yok say.
+function Shelf.localFiles(series, force, plugin)
+    local p = plugin or Shelf.plugin
+    local dir
+    if p and p.downloadDir then
+        local okd, d = pcall(p.downloadDir, p)
+        if okd and type(d) == "string" and d ~= "" then dir = d end
+    end
+    local dir_mtime = dir and lfs.attributes(dir, "modification") or nil
+    local now = os.time()
+    local cached = Shelf._local
+    if not force and cached and now - cached.at < Shelf.LOCAL_TTL
+            and cached.dir == dir and cached.dir_mtime == dir_mtime then
+        return cached.found
+    end
+    local found = {}
+    local function add(slug, path)
+        local key = lib.normSlug(slug)
+        if not found[key] then found[key] = { path = path, size = lfs.attributes(path, "size") } end
+    end
+    local function walk(d, depth)
+        for _, name in ipairs(listNames(d, function(n) return n:sub(1, 1) ~= "." end)) do
+            local path = d .. "/" .. name
+            local mode = lfs.attributes(path, "mode")
+            if mode == "file" and name:lower():match("%.epub$") then
+                local slug = Shelf.probe(path, series, { opf = true })
+                if slug then add(slug, path) end
+            elseif mode == "directory" and depth > 0 and not name:lower():match("%.sdr$") then
+                walk(path, depth - 1)
+            end
+        end
+    end
+    if dir and lfs.attributes(dir, "mode") == "directory" then walk(dir, Shelf.SCAN_DEPTH) end
+    local okh, ReadHistory = pcall(require, "readhistory")
+    if okh and type(ReadHistory) == "table" and type(ReadHistory.hist) == "table" then
+        for i, item in ipairs(ReadHistory.hist) do
+            if i > Shelf.HISTORY_MAX then break end
+            local path = type(item) == "table" and item.file or nil
+            if type(path) == "string" and path:lower():match("%.epub$") and fileExists(path) then
+                local slug = Shelf.probe(path, series)
+                if slug then add(slug, path) end
+            end
+        end
+    end
+    Shelf._local = { found = found, at = now, dir = dir, dir_mtime = dir_mtime }
+    return found
+end
+
+--- Cihazda bulunup indirme kaydında olmayan ciltleri kayda katar (plugin: kaydı tutan eklenti
+--- örneği; yoksa rafınki). Döner: kayıt değişti mi.
+function Shelf.adopt(series, force, plugin)
+    local p = plugin or Shelf.plugin
+    series = series or Shelf.series
+    if not (p and p.settings and series) then return false end
+    local okl, found = pcall(Shelf.localFiles, series, force, p)
+    if not okl then
+        logger.warn("eptran: cihazdaki ciltler taranamadı:", found)
+        return false
+    end
+    local books = p:books()
+    local updates = lib.adoptLocal(series, books, found, p.release_map, fileExists)
+    if next(updates) == nil then return false end
+    for slug, info in pairs(updates) do books[slug] = info end
+    p.settings:saveSetting("books", books)
+    pcall(p.settings.flush, p.settings)
+    return true
+end
+
 --- Rafın bir düzeyi: üst düzeyde seri klasörleri, bir serinin içinde ciltleri; düz görünümde
 --- (source.duz) bütün ciltler seri ve cilt sırasıyla.
 function Shelf.level(source, drill)
@@ -186,6 +345,7 @@ function Shelf.records()
     if not Shelf.refreshing and now - Shelf.last_refresh > Shelf.REFRESH_EVERY then
         Shelf.refreshSoon()
     end
+    Shelf.adopt(Shelf.series)
     return lib.shelfRecords(Shelf.series, {
         books = p:books(),
         exists = fileExists,
@@ -345,6 +505,7 @@ function Shelf.spec()
         end,
         refresh = function(_, _, done)
             Shelf.last_refresh = 0
+            Shelf._local = nil -- aşağı çekip yenileyince cihaz da yeniden taranır
             Shelf.refreshSoon(done)
         end,
         owns = function(book)

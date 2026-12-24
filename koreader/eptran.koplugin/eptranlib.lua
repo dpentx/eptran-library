@@ -13,7 +13,7 @@ M.VERSION_URL = M.RAW_BASE .. "koreader/version.json"
 M.DEFAULT_WEB_BASE = "https://eptran-web-virid.vercel.app"
 -- Eklentinin sürümü. koreader/version.json'daki "surum" bundan büyükse kullanıcıya bir kez
 -- "yeni sürüm var" denir. Eklentiyi değiştiren her değişiklikte İKİSİ DE artırılır.
-M.PLUGIN_VERSION = "1.6.0"
+M.PLUGIN_VERSION = "1.6.1"
 M.REMOTE_PREFIX = "eptran://"
 -- Çevirisi bekleyen kitaplar (sıradakiler ve çevirisi sürenler): library'nin "bekleyenler" dalı.
 -- eptran'daki scripts/pending_books.py yazar; kapakların üstünde saat simgesi orada çizilir.
@@ -610,6 +610,105 @@ function M.page(items, offset, limit)
     local out = {}
     for i = offset + 1, last do out[#out + 1] = items[i] end
     return out, #items
+end
+
+--[[
+Cihazdaki ciltleri tanıma (eklenti 1.6.1). İndirme kaydı yalnızca eklentinin indirdiklerini
+bilir; eklentiden önce, tarayıcıyla ya da OPDS ile indirilmiş, yeri ya da adı değişmiş bir cilt
+rafta indirilmemiş (bulut simgeli) görünüyordu. Bir epub'ın hangi cilt olduğu şunlardan anlaşılır:
+  - dosya adı: <slug>_tr.epub (eklentinin ve Release'in verdiği ad; slugFromPath)
+  - kimlik: eptran-<slug>-tr (epub'ın dc:identifier'ı; KOReader açılmış kitabın bilgisinde tutar)
+  - seri + sıra: Türkçe bir kitabın seri adı katalogdaki bir seriyle, sıra numarası o serinin tek
+    bir cildiyle uyuyorsa (kimliği okunamayan eski KOReader sürümleri için). Dil şartı İngilizce
+    aslın Türkçe cilt sanılmasını önler.
+]]
+
+--- "eptran-knh-1-tr" -> "knh-1". Alanda birden çok kimlik olabilir (satır satır).
+function M.slugFromIdentifier(ids)
+    if type(ids) ~= "string" then return nil end
+    return ids:lower():match("eptran%-([%l%d][%l%d%-]-)%-tr%f[^%w%-]")
+end
+
+--- OPF metnindeki dc:identifier'lardan cilt adı; yoksa nil.
+function M.slugFromOpf(text)
+    if type(text) ~= "string" then return nil end
+    for id in text:gmatch("<%w*:?identifier[^>]*>([^<]*)<") do
+        local slug = M.slugFromIdentifier(id)
+        if slug then return slug end
+    end
+    return nil
+end
+
+local function normName(s)
+    if type(s) ~= "string" then return nil end
+    s = s:lower():gsub("%s+", " "):gsub("^ ", ""):gsub(" $", "")
+    return s ~= "" and s or nil
+end
+
+--- KOReader'ın kitap bilgisinden (doc_props: identifiers, language, series, series_index) cilt adı.
+function M.slugFromProps(props, series_list)
+    if type(props) ~= "table" then return nil end
+    local slug = M.slugFromIdentifier(props.identifiers)
+    if slug then return slug end
+    local lang = type(props.language) == "string" and props.language:lower() or ""
+    if not lang:match("^tr") then return nil end
+    local name, idx = normName(props.series), tonumber(props.series_index)
+    if not (name and idx) then return nil end
+    local hit
+    for _, s in ipairs(series_list or {}) do
+        if normName(s.kisa_ad) == name or normName(s.ad) == name then
+            for _, v in ipairs(s.ciltler or {}) do
+                if trailingNumber(v.slug) == idx then
+                    if hit and hit ~= v.slug then return nil end -- iki cilde uyuyor: tahmin etme
+                    hit = v.slug
+                end
+            end
+        end
+    end
+    return hit
+end
+
+local function copyTable(t)
+    local out = {}
+    for k, v in pairs(t) do out[k] = v end
+    return out
+end
+
+--[[
+Cihazda bulunup indirme kaydında olmayan (ya da kayıttaki yolu artık bulunmayan) ciltleri kayda
+katar. Saf: found normSlug -> { path, size }, exists function(path) -> bool.
+Dönüş: slug -> yeni kayıt, yalnızca değişenler (boşsa kayda yazılacak bir şey yok).
+  - Yeri değişmiş dosyanın boyutu kayıttakiyle aynıysa sürüm bilgisi (updated_at) korunur.
+  - Sürümü bilinmeyen dosya, boyutu Release'tekiyle aynıysa güncel sayılır; değilse rafta
+    "güncelleme var" görünür (eklentiden önce indirilmiş eski bir baskı olabilir).
+]]
+function M.adoptLocal(series_list, books, found, releases, exists)
+    books, found = books or {}, found or {}
+    exists = exists or function() return false end
+    local out = {}
+    for _, s in ipairs(series_list or {}) do
+        for _, v in ipairs(s.ciltler or {}) do
+            local info = books[v.slug]
+            local here = type(info) == "table" and info.path ~= nil and exists(info.path) or false
+            local f = found[M.normSlug(v.slug)]
+            local new
+            if not here and type(f) == "table" and f.path then
+                new = { path = f.path, size = f.size, bulundu = true }
+                if type(info) == "table" and info.size and f.size and info.size == f.size then
+                    new.updated_at = info.updated_at
+                end
+                info, here = new, true
+            end
+            local rel = releases and releases[v.slug]
+            if here and info.updated_at == nil and type(rel) == "table" and rel.updated_at
+                    and rel.size and info.size and tonumber(info.size) == tonumber(rel.size) then
+                new = new or copyTable(info)
+                new.updated_at = rel.updated_at
+            end
+            if new then out[v.slug] = new end
+        end
+    end
+    return out
 end
 
 return M

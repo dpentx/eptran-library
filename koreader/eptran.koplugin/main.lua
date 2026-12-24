@@ -473,7 +473,11 @@ function Eptran:download(vol, after, opts)
     if lfs.attributes(dir, "mode") ~= "directory" then
         util.makePath(dir)
     end
-    local path = dir .. "/" .. vol.slug .. "_tr.epub"
+    -- Cihazdaki cilt (başka adla ya da başka klasörde olsa da) yerinde güncellenir: KOReader'ın
+    -- yan dosyası (ilerleme, notlar) dosya yoluna bağlı, yeni bir kopya onları kaybettirirdi.
+    local known = self:books()[vol.slug]
+    local path = (known and fileExists(known.path)) and known.path
+        or (dir .. "/" .. vol.slug .. "_tr.epub")
     local part = path .. ".part"
     local release = self.release_map and self.release_map[vol.slug]
     local ok, err = withMessage(T("İndiriliyor: %1…", vol.baslik), function()
@@ -737,6 +741,8 @@ function Eptran:showLibrary()
             notify("Kütüphanede henüz kitap yok.")
             return
         end
+        -- Eklentiden önce ya da başka yoldan indirilmiş ciltler de "cihazda" görünsün.
+        Shelf.adopt(series, false, self)
         -- Seriler tek çatı altında: önce seri listesi (cilt sayısı ve en son cilt), dokununca
         -- o serinin ciltleri doğal sırayla açılır (sitedeki akordiyonla aynı düzen).
         local function showSeries(s)
@@ -784,6 +790,7 @@ function Eptran:showLibrary()
 end
 
 function Eptran:checkUpdates()
+    Shelf.adopt(self:cachedSeries(), false, self)
     local books = self:books()
     if next(books) == nil then
         notify("Henüz eptran'dan indirilmiş kitap yok.")
@@ -801,6 +808,8 @@ function Eptran:checkUpdates()
             notify("Release bilgisi alınamadı (GitHub kotası dolmuş olabilir), biraz sonra tekrar dene.")
             return
         end
+        -- Taze katalog ve Release bilgisiyle bir kez daha: sürümü bilinmeyen dosya boyutundan tanınır.
+        if Shelf.adopt(series, false, self) then books = self:books() end
         local items = {}
         for _, s in ipairs(series) do
             for _, vol in ipairs(s.ciltler) do
