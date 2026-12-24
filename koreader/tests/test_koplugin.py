@@ -1030,3 +1030,108 @@ L8.execute('Shelf.series = nil')
 assert L8.eval('Shelf.adopt(nil, true, plugin)') is False
 _sh.rmtree(root8, ignore_errors=True)
 print("eptranshelf: cihazdaki ciltler (kayıt dışı, taşınmış, başka adlı): testler geçti")
+
+# --- Yenileme kaydı: KOReader kapanıp açılınca süre sıfırlanmaz, değişmeyen dosya yeniden inmez ---
+assert t('return lib.agoText(5), lib.agoText(720), lib.agoText(3*3600), lib.agoText(3*86400)') == \
+    ("az önce", "12 dk önce", "3 saat önce", "3 gün önce")
+L9 = LuaRuntime(unpack_returned_tuples=True)
+L9.execute(f'package.path = "{D}/?.lua;" .. package.path; PLUGDIR = "{D}"')
+L9.execute(r"""
+NOW, ONLINE, REQS, SIDE = 1000000, true, {}, 0
+os.time = function() return NOW end
+local P = package.loaded
+P["datastorage"] = { getDataDir = function() return "/veri" end, getSettingsDir = function() return "/veri" end }
+P["ui/network/manager"] = { isConnected = function() return ONLINE end,
+  runWhenOnline = function(_, cb) WIFI = (WIFI or 0) + 1; cb() end }
+queue = {}
+P["ui/uimanager"] = { scheduleIn = function(_, _, f) queue[#queue + 1] = f end, show = function() end,
+  close = function() end, forceRePaint = function() end, nextTick = function() end }
+FILES = { ["/k/baska.epub"] = 7 }
+P["libs/libkoreader-lfs"] = {
+  attributes = function(p, w) if FILES[p] then return w == "mode" and "file" or FILES[p] end
+    if w == "mode" and p:find("covers$") then return "directory" end end,
+  dir = function() return function() end end }
+P["logger"] = { warn = function(...) error(table.concat({ ... }, " ")) end }
+P["util"] = { makePath = function() end }
+P["readhistory"] = { hist = { { file = "/k/baska.epub" } } }
+P["docsettings"] = { findSidecarFile = function(_, p) return p end, openSettingsFile = function()
+  SIDE = SIDE + 1; return { readSetting = function() return { identifiers = "isbn:1", language = "tr" } end } end }
+io.open = function() return { write = function() end, close = function() end } end
+os.rename = function() return true end
+os.remove = function() end
+-- main.lua gerçek: istekler HTTP katmanında sayılır.
+local function W() return { new = function(_, o) return o or {} end,
+  extend = function(self, o) return setmetatable(o or {}, { __index = self }) end } end
+for _, n in ipairs{ "infomessage", "confirmbox", "inputdialog", "inputtext", "menu", "container/widgetcontainer" } do
+  P["ui/widget/" .. n] = W() end
+P["luasettings"] = { open = function() return {} end }
+P["json"] = { decode = function(s) return assert(loadstring("return " .. s))() end, encode = function() end }
+P["ltn12"] = { sink = { table = function(t) return function(c) if c then t[#t + 1] = c end return 1 end end,
+  file = function() return function() return 1 end end }, source = {} }
+P["socket"] = { skip = function(d, ...) return select(d + 1, ...) end }
+P["socketutil"] = { set_timeout = function() end, reset_timeout = function() end }
+P["ffi/util"] = { template = function(s) return s end }
+local lib0 = require("eptranlib")
+BODY = {
+  [lib0.CATALOG_URL] = '{seriler={{klasor="k",ad="S",ciltler={{slug="knh-1",epub="e"},{slug="knh-2",epub="e"}}}}}',
+  [lib0.RELEASES_API] = '{{tag_name="knh-1",assets={{name="knh-1_tr.epub",updated_at="A",size=5}}}}',
+  [lib0.PENDING_URL] = '{kitaplar={{slug="knh-3",durum="sirada",sira=1,baslik="V3"}}}',
+  [lib0.VERSION_URL] = '{surum="1.0.0"}' }
+ETAG = { [lib0.CATALOG_URL] = "c1", [lib0.RELEASES_API] = "r1", [lib0.PENDING_URL] = "p1" }
+P["socket.http"] = { request = function(q)
+  local inm = q.headers["If-None-Match"]
+  local tag = ETAG[q.url]
+  if not BODY[q.url] then return 1, 500, {} end
+  if inm and inm == tag then REQS[#REQS + 1] = "304"; return 1, 304, {} end
+  REQS[#REQS + 1] = "200"; q.sink(BODY[q.url]); return 1, 200, { etag = tag } end }
+saved, FLUSH = { download_dir = "/yok" }, 0
+function boot()   -- KOReader'ı kapatıp açmak: modül durumu gider, ayarlar kalır
+  P["eptranshelf"], P["eptranlib"], queue, REQS, SIDE, FLUSH, WIFI = nil, nil, {}, {}, 0, 0, 0
+  lib, Shelf = require("eptranlib"), require("eptranshelf")
+  local E = dofile(PLUGDIR .. "/main.lua")
+  inst = setmetatable({ settings = { readSetting = function(_, k) return saved[k] end,
+      saveSetting = function(_, k, v) saved[k] = v end, flush = function() FLUSH = FLUSH + 1 end },
+    ui = { bookshelf = { SOURCE_API = 1, registerSource = function(_, _, s) SPEC = s; return true end } } },
+    { __index = E })
+  inst.showList = function(_, _, items) LIST = items end
+  assert(Shelf.register(inst))
+end
+function draw() local r = SPEC.fetch({ kind = "eptran", duz = true }, nil, 0, 50)
+  local q = queue; queue = {}; for _, f in ipairs(q) do f() end; return #r, #q end
+function reqs() return table.concat(REQS, ",") end
+
+boot(); draw(); assert(reqs() == "200,200,200,200", "ilk açılış: " .. reqs())
+draw(); assert(SIDE == 1 and saved.probe_cache["/k/baska.epub"].slug == false)
+-- 10 dk sonra kapat-aç: ağa hiç çıkılmaz, dosyalar yeniden okunmaz, ayar yazılmaz
+NOW = NOW + 600; boot()
+local n, q = draw()
+assert(n == 3 and q == 0 and #REQS == 0, "taze kayıt: ağ yok, raf dolu")
+assert(SIDE == 0 and FLUSH == 0, "dosya sonuçları kayıttan geldi")
+-- kütüphane menüsü de eldeki kopyayla, Wi-Fi istemeden açılır; "Listeyi yenile" sunucuya sorar
+inst:showLibrary()
+assert(#REQS == 0 and WIFI == 0 and LIST[#LIST].text == "Listeyi yenile" and LIST[#LIST].mandatory == "10 dk önce")
+LIST[#LIST].callback()
+assert(reqs() == "304,304,304,200" and LIST[1].text == "S" and LIST[#LIST].mandatory == "az önce", reqs())
+-- süresi dolunca sorulur, değişmeyen inmez; değişen iner ve eşleşmemiş dosyaya yeniden bakılır
+NOW = NOW + 3600; boot(); draw(); assert(reqs() == "304,304,304,200" and #Shelf.series[1].ciltler == 2, reqs())
+NOW = NOW + 3600; ETAG[lib.CATALOG_URL] = "c2"
+BODY[lib.CATALOG_URL] = '{seriler={{klasor="k",ad="S",ciltler={{slug="knh-1",epub="e"},{slug="knh-2",epub="e"},{slug="knh-3",epub="e"}}}}}'
+boot(); draw(); assert(reqs() == "200,304,304,200" and #Shelf.series[1].ciltler == 3, reqs())
+draw(); assert(SIDE == 1, "yeni katalogla eşleşmemiş dosyaya yeniden bakıldı")
+-- rafı aşağı çekmek süreye bakmaz
+REQS = {}; SPEC.refresh({}, nil); queue[1](); queue = {}; assert(reqs() == "304,304,304,200", reqs())
+-- ağ yokken: kayıt ilerlemez, 2 dk sonra yeniden denenir (hemen değil)
+local at = saved.yenileme_kaydi.zaman
+NOW = NOW + 3600; ONLINE = false; boot(); draw()
+assert(#REQS == 0 and saved.yenileme_kaydi.zaman == at)
+ONLINE = true; NOW = NOW + 60; draw(); assert(#REQS == 0, "hemen denenmez")
+NOW = NOW + 90; draw(); assert(reqs() == "304,304,304,200", reqs())
+-- önbelleği silinmiş, başka sürümün ya da gelecekteki (saat geri alınmış) kayıt kullanılmaz
+saved.catalog_cache = nil; boot(); draw(); assert(REQS[1] == "200" and #Shelf.series == 1)
+saved.yenileme_kaydi.surum = "0.1"; boot(); draw(); assert(reqs() == "200,200,200,200")
+saved.yenileme_kaydi.zaman = NOW + 99999; boot(); draw(); assert(reqs() == "304,304,304,200")
+-- bozuk yanıt: eski kopya ve etiketi kalır
+NOW = NOW + 3600; ETAG[lib.CATALOG_URL] = "c3"; BODY[lib.CATALOG_URL] = "{}"; boot(); draw()
+assert(#Shelf.series == 1 and saved.yenileme_kaydi.etag[lib.CATALOG_URL] == "c2")
+""")
+print("yenileme kaydı: testler geçti")

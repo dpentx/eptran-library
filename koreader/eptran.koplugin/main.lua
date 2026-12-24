@@ -228,6 +228,7 @@ local function request(opts)
             if code == 303 then opts.method, opts.body = "GET", nil end
         else
             local body = table.concat(chunks)
+            if code == 304 then return false, lib.NOT_MODIFIED end
             if code < 200 or code >= 300 then
                 local msg = body
                 local ok, data = pcall(json.decode, body)
@@ -235,18 +236,21 @@ local function request(opts)
                 if type(msg) ~= "string" or #msg > 200 then msg = "" end
                 return false, T("HTTP %1 %2", code, msg)
             end
-            return true, body
+            return true, body, resp_headers and (resp_headers.etag or resp_headers.ETag)
         end
     end
     return false, "çok fazla yönlendirme"
 end
 
-local function getJson(url)
-    local ok, body = request{ url = url, headers = { Accept = "application/json" } }
+--- etag verilirse yalnızca değişmişse indirir (değişmemişse nil, lib.NOT_MODIFIED).
+--- Döner: veri, hata, yeni etag.
+local function getJson(url, etag)
+    local ok, body, new_etag = request{ url = url,
+        headers = { Accept = "application/json", ["If-None-Match"] = etag } }
     if not ok then return nil, body end
     local okd, data = pcall(json.decode, body)
     if not okd or type(data) ~= "table" then return nil, "geçersiz JSON" end
-    return data
+    return data, nil, new_etag
 end
 
 --- Uzun süren işi bilgi kutusu göstererek çalıştırır.
@@ -267,8 +271,8 @@ local function notify(text, timeout)
     UIManager:show(InfoMessage:new{ text = text, timeout = timeout })
 end
 
-function Eptran:getJson(url)
-    return getJson(url)
+function Eptran:getJson(url, etag)
+    return getJson(url, etag)
 end
 
 --- Dosya indirir (kısa zaman aşımı; kapak gibi küçük dosyalar için). Döner: başarılı mı.
@@ -278,38 +282,20 @@ function Eptran:fetchFile(url, path)
     return ok
 end
 
+--- Kataloğu, Release bilgisini ve bekleyenleri yeniler; değişmemiş olanlar yeniden inmez.
 function Eptran:fetchCatalog()
-    local data, err = getJson(lib.CATALOG_URL)
-    if not data then return nil, err end
-    local series, perr = lib.parseCatalog(data)
-    if not series then return nil, perr end
-    self.settings:saveSetting("catalog_cache", data)
-    Shelf.series = series
+    self:cachedSeries()
+    local ok, err = Shelf.fetchCatalog(self)
+    if not ok then return nil, err end
     -- Release bilgisi (güncelleme kontrolü). Başarısızsa (ör. GitHub API kotası) katalog
     -- yine gösterilir, yalnızca "güncelleme var" işareti olmaz.
-    local releases = getJson(lib.RELEASES_API)
-    if type(releases) == "table" and #releases > 0 then
-        self.release_map = lib.releaseMap(releases)
-        self.settings:saveSetting("release_cache", self.release_map)
-    else
-        self.release_map = self.release_map or self.settings:readSetting("release_cache") or {}
-    end
-    self:fetchPending()
+    Shelf.fetchReleases(self)
+    self.release_map = self.release_map or self.settings:readSetting("release_cache") or {}
+    Shelf.fetchPending(self)
+    Shelf.markRefreshed(self)
     self.settings:flush()
     self:checkPluginVersion()
-    return series
-end
-
---- Çevirisi bekleyen kitaplar (library'nin "bekleyenler" dalı). Alınamazsa son bilinen liste.
-function Eptran:fetchPending()
-    local raw = getJson(lib.PENDING_URL)
-    local parsed = raw and lib.parsePending(raw)
-    if parsed then
-        Shelf.pending = parsed
-        self.settings:saveSetting("pending_cache", raw)
-        return parsed
-    end
-    return self:cachedPending()
+    return Shelf.series
 end
 
 function Eptran:cachedPending()
@@ -728,65 +714,84 @@ function Eptran:volumeDialog(vol, opts)
     })
 end
 
-function Eptran:showLibrary()
+--- Son yarım saatte yenilenmişse liste ağa çıkmadan, eldeki kopyayla açılır (force: yine de yenile).
+function Eptran:showLibrary(force)
+    local series = self:cachedSeries()
+    if not force and Shelf.isFresh(self) then
+        self.release_map = self.release_map or self.settings:readSetting("release_cache") or {}
+        self:showSeriesList(series)
+        return
+    end
     NetworkMgr:runWhenOnline(function()
-        local series, err = withMessage("eptran kütüphanesi yükleniyor…", function()
+        local fresh, err = withMessage("eptran kütüphanesi yükleniyor…", function()
             return self:fetchCatalog()
         end)
-        if not series then
+        if not fresh then
             notify(T("Kütüphane alınamadı: %1", err or "?"))
             return
         end
-        if #series == 0 then
-            notify("Kütüphanede henüz kitap yok.")
-            return
-        end
-        -- Eklentiden önce ya da başka yoldan indirilmiş ciltler de "cihazda" görünsün.
-        Shelf.adopt(series, false, self)
-        -- Seriler tek çatı altında: önce seri listesi (cilt sayısı ve en son cilt), dokununca
-        -- o serinin ciltleri doğal sırayla açılır (sitedeki akordiyonla aynı düzen).
-        local function showSeries(s)
-            self.volume_menu = self:showList(s.ad, self:volumeItems(s))
-        end
-        local books = self:books()
-        local items = {}
-        for _, s in ipairs(series) do
-            local updates = 0
-            for _, vol in ipairs(s.ciltler) do
-                local info = books[vol.slug]
-                if info and fileExists(info.path) and lib.volumeState(info,
-                        self.release_map and self.release_map[vol.slug], true) == "guncelleme" then
-                    updates = updates + 1
-                end
-            end
-            items[#items + 1] = {
-                text = s.ad,
-                mandatory = updates > 0 and (lib.seriesSummary(s) .. " · " .. updates .. " güncelleme")
-                    or lib.seriesSummary(s),
-                callback = function() showSeries(s) end,
-            }
-        end
-        -- Çevirisi bekleyenler (sıradakiler ve çevirisi sürenler), sıra numarasıyla.
-        local pending = lib.visiblePending(self:cachedPending(), series)
-        if #pending > 0 then
-            items[#items + 1] = {
-                text = "Çevirisi bekleyenler",
-                mandatory = #pending .. " kitap",
-                callback = function()
-                    local rows = {}
-                    for _, p in ipairs(pending) do
-                        rows[#rows + 1] = {
-                            text = p.baslik,
-                            mandatory = lib.pendingShort(p),
-                            callback = function() self:pendingDialog(p) end,
-                        }
-                    end
-                    self:showList("Çevirisi bekleyenler", rows)
-                end,
-            }
-        end
-        self:showList("eptran kütüphanesi", items)
+        self:showSeriesList(fresh)
     end)
+end
+
+function Eptran:showSeriesList(series)
+    if #series == 0 then
+        notify("Kütüphanede henüz kitap yok.")
+        return
+    end
+    -- Eklentiden önce ya da başka yoldan indirilmiş ciltler de "cihazda" görünsün.
+    Shelf.adopt(series, false, self)
+    -- Seriler tek çatı altında: önce seri listesi (cilt sayısı ve en son cilt), dokununca
+    -- o serinin ciltleri doğal sırayla açılır (sitedeki akordiyonla aynı düzen).
+    local function showSeries(s)
+        self.volume_menu = self:showList(s.ad, self:volumeItems(s))
+    end
+    local books = self:books()
+    local items = {}
+    for _, s in ipairs(series) do
+        local updates = 0
+        for _, vol in ipairs(s.ciltler) do
+            local info = books[vol.slug]
+            if info and fileExists(info.path) and lib.volumeState(info,
+                    self.release_map and self.release_map[vol.slug], true) == "guncelleme" then
+                updates = updates + 1
+            end
+        end
+        items[#items + 1] = {
+            text = s.ad,
+            mandatory = updates > 0 and (lib.seriesSummary(s) .. " · " .. updates .. " güncelleme")
+                or lib.seriesSummary(s),
+            callback = function() showSeries(s) end,
+        }
+    end
+    -- Çevirisi bekleyenler (sıradakiler ve çevirisi sürenler), sıra numarasıyla.
+    local pending = lib.visiblePending(self:cachedPending(), series)
+    if #pending > 0 then
+        items[#items + 1] = {
+            text = "Çevirisi bekleyenler",
+            mandatory = #pending .. " kitap",
+            callback = function()
+                local rows = {}
+                for _, p in ipairs(pending) do
+                    rows[#rows + 1] = {
+                        text = p.baslik,
+                        mandatory = lib.pendingShort(p),
+                        callback = function() self:pendingDialog(p) end,
+                    }
+                end
+                self:showList("Çevirisi bekleyenler", rows)
+            end,
+        }
+    end
+    items[#items + 1] = {
+        text = "Listeyi yenile",
+        mandatory = lib.agoText(os.time() - Shelf.lastRefresh(self)),
+        callback = function()
+            self:closeMenus()
+            self:showLibrary(true)
+        end,
+    }
+    self:showList("eptran kütüphanesi", items)
 end
 
 function Eptran:checkUpdates()

@@ -117,6 +117,11 @@ Release'e yüklemeden önce iş akışı da bu testleri çalıştırır.
 - Güncelleme: GitHub Releases API'deki asset `updated_at` değeri, indirme sırasında
   kaydedilenle karşılaştırılır. API kotası (saatte 60 istek, oturumsuz) dolarsa liste yine
   çalışır, yalnızca "güncelleme var" işareti görünmez.
+- Yenileme kaydı (1.6.2): son yenilemenin zamanı ve dosyaların sürüm etiketleri (ETag) ayarlarda
+  tutulur. Son 30 dakikada yenilendiyse raf ve kütüphane menüsü ağa çıkmadan açılır, KOReader
+  kapanıp açılmış olsa da; süre dolunca sunucuya "değişti mi" diye sorulur, değişmeyen dosya inmez
+  (HTTP 304). Hemen yenilemek için rafı aşağı çek ya da menüde **Listeyi yenile**. Cihazdaki
+  dosyaların tanıma sonuçları da saklanır.
 - Öneri: `POST <site>/api/suggestions` gövdesi `{sourceKey, chapterIndex, selectedText,
   contextBefore, contextAfter, suggestedText, note}`. `chapterIndex`, epub içindekiler
   listesindeki üst düzey sıradır (0 tabanlı) ve kütüphanedeki `NNN.txt` = `chapterIndex + 1`.
