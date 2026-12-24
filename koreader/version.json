@@ -1,4 +1,4 @@
 {
-  "surum": "1.4.0",
-  "not": "Sıradaki cilt: bir cildin sonuna gelince serinin bir sonraki cildi kütüphanede varsa açmayı ya da indirmeyi önerir (her cilt için bir kez). Menüde de \"Sıradaki cilt\" var."
+  "surum": "1.4.1",
+  "not": "Kapaklar artık telefonun galerisinde görünmüyor (önbellek klasörü medya taramasından gizlendi; eski kapaklar bir kez silinip yeniden iner). Düzeltme kutusunda sil tuşuna basılı tutmak artık metnin tamamını değil yalnızca bir kelimeyi siliyor; \"Sıfırla\" düğmesi kutuyu seçilen metne döndürür."
 }

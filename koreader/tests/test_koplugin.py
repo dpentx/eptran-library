@@ -119,14 +119,34 @@ local stubs = {
   ["libs/libkoreader-lfs"] = { attributes = function(p, what)
       if FILES[p] then return what == "size" and 10 or "file" end
       if what == "mode" and p == "/veri/cache/eptran-covers" then return "directory" end
-      return nil end },
+      return nil end,
+    dir = function(d)
+      local names = { ".", ".." }
+      for path in pairs(FILES) do
+        local base = path:match("^" .. d:gsub("%-", "%%-") .. "/([^/]+)$")
+        if base then names[#names + 1] = base end
+      end
+      local i = 0
+      return function() i = i + 1; return names[i] end
+    end },
   logger = { warn = function(...) WARN = table.concat({...}, " ") end },
   util = { makePath = function() end },
 }
 for name, mod in pairs(stubs) do package.loaded[name] = mod end
-FILES = { ["/b/knh-11_tr.epub"] = true }
+-- Eski sürümden kalan, galeride görünen kapaklar (.nomedia yok) ve katalogda olmayan bir kapak.
+FILES = { ["/b/knh-11_tr.epub"] = true,
+          ["/veri/cache/eptran-covers/knh-11.jpg"] = true,
+          ["/veri/cache/eptran-covers/knh-99.jpg"] = true }
 os.rename = function(a, b) FILES[b] = true; FILES[a] = nil; return true end
 os.remove = function(a) FILES[a] = nil end
+local real_open = io.open
+io.open = function(path, mode)
+  if path:sub(1, 6) == "/veri/" then
+    FILES[path] = true
+    return { write = function() end, close = function() end }
+  end
+  return real_open(path, mode)
+end
 """)
 L2.execute(r"""
 local lib = require("eptranlib")
@@ -164,9 +184,15 @@ assert(registered.id == "eptran" and registered.spec.api == 1 and registered.spe
 local spec = registered.spec
 local first = spec.list({ kind = "eptran" })
 assert(#first == 0 and #scheduled == 1, "ilk liste boş ve yenileme planlandı")
+local COV = "/veri/cache/eptran-covers/"
+assert(Shelf.ensureCoverDir(false) == "/veri/cache/eptran-covers", "var olan klasör düzeltilir")
+assert(FILES[COV .. ".nomedia"], ".nomedia yazıldı")
+assert(not FILES[COV .. "knh-11.jpg"] and not FILES[COV .. "knh-99.jpg"], "galeride taranmış eski kapaklar silindi")
+assert(FILES["/b/knh-11_tr.epub"], "kitaba dokunulmadı")
 scheduled[1]()
 assert(changed == 1 and versions == 1, "yenileme sonrası raf yeniden çizildi")
 assert(#fetched == 2, "iki kapak indirildi")
+assert(FILES[COV .. "knh-11.jpg"] and FILES[COV .. "knh-12.jpg"], "kapaklar .nomedia'lı klasöre yeniden indi")
 assert(saved.catalog_cache and saved.release_cache, "katalog ve release önbelleğe yazıldı")
 local recs = spec.list({ kind = "eptran" })
 assert(#recs == 2 and #scheduled == 1, "ikinci çizim ağsız, önbellekten")
@@ -182,9 +208,12 @@ assert(DIALOG == "knh-12" and ctx_opened == "info:/b/knh-12_tr.epub")
 assert(spec.owns({ filepath = "eptran://knh-1" }) and spec.owns({ filepath = "/x/knh-3_tr.epub" }))
 assert(not spec.owns({ filepath = "/x/Hobbit.epub" }))
 local done_called = false
+FILES[COV .. "knh-98.jpg"] = true -- katalogdan çıkmış bir cildin kapağı
 spec.refresh({}, nil, function() done_called = true end)
 scheduled[#scheduled]()
 assert(done_called, "yenileme done")
+assert(not FILES[COV .. "knh-98.jpg"], "katalogda olmayan kapak budandı")
+assert(FILES[COV .. "knh-11.jpg"] and FILES[COV .. "knh-12.jpg"] and #fetched == 2, "var olanlar yeniden inmedi")
 assert(Shelf.register({ ui = {} }) == false)
 """)
 print("eptranshelf: uçtan uca testler geçti")
@@ -367,6 +396,7 @@ shown, restart_text = {}, nil
 local P = package.loaded
 P["ui/widget/infomessage"], P["ui/widget/confirmbox"] = InfoMessage, ConfirmBox
 P["ui/widget/inputdialog"], P["ui/widget/menu"], P["ui/widget/container/widgetcontainer"] = W(), W(), W()
+P["ui/widget/inputtext"] = W()
 P["datastorage"] = { getDataDir = function() return ROOT end, getSettingsDir = function() return ROOT end }
 P["luasettings"] = { open = function() return {} end }
 P["ui/network/manager"] = { runWhenOnline = function(_, f) f() end, isOnline = function() return true end }
@@ -507,5 +537,39 @@ assert L4.eval("#shown") == 0
 # eptran kitabı değilse hiçbir şey olmaz
 L4.execute('inst.ui = { document = { file = "/kitaplar/Baska Kitap.epub" } }; inst:onEndOfBook()')
 assert L4.eval("#shown") == 0
+# 7) Düzeltme kutusu: sil tuşuna basılı tutmak yalnızca bir kelime siler; "Sıfırla" seçilen metne döner
+L4.execute(r"""
+local ID = package.loaded["ui/widget/inputdialog"]
+ID.new = function(self, o) o._class = self; LAST_DIALOG = o
+  o.onShowKeyboard = function() end
+  o.getInputText = function(d) return d.input end
+  o.setInputText = function(d, t, e, c) d.reset_args = { t, e, c } end
+  return o end
+package.loaded["util"].cleanupSelectedText = function(s) return s end
+shown = {}
+inst.ui = { document = { file = "/kitaplar/knh-1_tr.epub",
+                         getSelectedWordContext = function() return "önce", "sonra" end },
+            toc = { fillToc = function() end, getTocIndexByPage = function() return 2 end,
+                    toc = { { depth = 1, title = "Bölüm 1" }, { depth = 1, title = "Bölüm 2" } } } }
+inst:startSuggestion({ selected_text = { text = "Kadın usulca gülümsedi", pos0 = "a", pos1 = "b" },
+                       onClose = function() end, clear = function() end })
+local d = LAST_DIALOG
+assert(d and d.input == "Kadın usulca gülümsedi" and d.allow_newline == false, "öneri kutusu açıldı")
+local IT = d.inputtext_class
+assert(IT and IT ~= package.loaded["ui/widget/inputtext"], "kendi kutu sınıfı")
+local calls = {}
+local box = setmetatable({ delWord = function(_, left) calls[#calls + 1] = "kelime:" .. tostring(left) end,
+                           delChar = function() calls[#calls + 1] = "harf" end }, { __index = IT })
+box:delToStartOfLine()
+assert(calls[1] == "kelime:true", "basılı tutma imlecin solundaki kelimeyi siler: " .. tostring(calls[1]))
+local old_box = setmetatable({ delChar = function() calls[#calls + 1] = "harf" end }, { __index = IT })
+old_box:delToStartOfLine()
+assert(calls[2] == "harf", "delWord yoksa bir harf")
+local reset
+for _, row in ipairs(d.buttons) do for _, b in ipairs(row) do if b.text == "Sıfırla" then reset = b end end end
+assert(reset, "Sıfırla düğmesi")
+reset.callback()
+assert(d.reset_args[1] == "Kadın usulca gülümsedi" and d.reset_args[3] == false, "seçilen metne döndü, imleç sonda")
+""")
 _sh.rmtree(root4, ignore_errors=True)
-print("main.lua güncelleme akışı ve sıradaki cilt önerisi: uçtan uca testler geçti")
+print("main.lua güncelleme akışı, sıradaki cilt önerisi ve düzeltme kutusu: uçtan uca testler geçti")
