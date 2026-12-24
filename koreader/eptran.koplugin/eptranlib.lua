@@ -13,7 +13,7 @@ M.VERSION_URL = M.RAW_BASE .. "koreader/version.json"
 M.DEFAULT_WEB_BASE = "https://eptran-web-virid.vercel.app"
 -- Eklentinin sürümü. koreader/version.json'daki "surum" bundan büyükse kullanıcıya bir kez
 -- "yeni sürüm var" denir. Eklentiyi değiştiren her değişiklikte İKİSİ DE artırılır.
-M.PLUGIN_VERSION = "1.6.4"
+M.PLUGIN_VERSION = "1.6.5"
 M.REMOTE_PREFIX = "eptran://"
 -- Çevirisi bekleyen kitaplar (sıradakiler ve çevirisi sürenler): library'nin "bekleyenler" dalı.
 -- eptran'daki scripts/pending_books.py yazar; kapakların üstünde saat simgesi orada çizilir.
@@ -144,6 +144,20 @@ function M.volumeState(local_info, release, file_exists)
     return "guncel"
 end
 
+--- Cihazda olup Release'te daha yeni sürümü bulunan ciltler (katalog sırasıyla).
+function M.updates(series_list, books, releases, exists)
+    local out = {}
+    for _, s in ipairs(series_list or {}) do
+        for _, v in ipairs(s.ciltler or {}) do
+            local info = (books or {})[v.slug]
+            if M.volumeState(info, releases and releases[v.slug], info and exists(info.path)) == "guncelleme" then
+                out[#out + 1] = v
+            end
+        end
+    end
+    return out
+end
+
 M.STATE_LABEL = {
     yok = "",
     guncel = "✓",
@@ -268,7 +282,9 @@ function M.shelfRecords(series_list, opts)
                 eptran_state = state,
             }
             if state == "guncelleme" then
+                -- Kapaklı görünümde başlık çizilmez: işaret kapağın üstünde de durur.
                 rec.display_title = v.baslik .. " (güncelleme var)"
+                rec.cover_image_path = opts.update_cover and opts.update_cover(v.slug) or rec.cover_image_path
             end
             if not here then
                 rec.status, rec.read_status = "unread", "unread"
@@ -559,7 +575,9 @@ function M.seriesFolders(records, series_list)
                 local name = s.kisa_ad or s.ad or key
                 local cover
                 for _, b in ipairs(books) do
-                    if b.cover_image_path then cover = b.cover_image_path; break end
+                    -- Güncellemesi olan cilt varsa klasörün kapağında da işaret görünsün.
+                    if b.cover_image_path and b.eptran_state == "guncelleme" then cover = b.cover_image_path; break end
+                    cover = cover or b.cover_image_path
                 end
                 folders[#folders + 1] = {
                     is_folder = true, series = true,

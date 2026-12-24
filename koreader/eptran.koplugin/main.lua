@@ -135,6 +135,7 @@ function Eptran:fileDialogRow(file, is_file)
     if not slug then return nil end
     Shelf.plugin = Shelf.plugin or self
     Shelf.loadCached()
+    self.release_map = self.release_map or self.settings:readSetting("release_cache")
     local vol = lib.findVolume(Shelf.series, slug)
     local info = self:books()[slug]
     if not (vol and info) then return nil end
@@ -374,16 +375,18 @@ end
 
 --- Bookshelf rafında seri klasörüne uzun basınca: kaç cilt yayımlandı, kaçı cihazda, kaçı bekliyor.
 function Eptran:seriesDialog(rec)
-    local published, here, waiting = 0, 0, 0
+    local published, here, waiting, updates = 0, 0, 0, 0
     for _, b in ipairs(rec.books or {}) do
         if b.eptran_pending then
             waiting = waiting + 1
         else
             published = published + 1
+            if b.eptran_state == "guncelleme" then updates = updates + 1 end
             if type(b.filepath) == "string" and not b.filepath:find("^eptran://") then here = here + 1 end
         end
     end
     local text = (rec.title or "") .. "\n\n" .. T("%1 cilt yayımlandı, %2 tanesi cihazda.", published, here)
+    if updates > 0 then text = text .. "\n" .. T("%1 cildin yeni sürümü var.", updates) end
     if waiting > 0 then text = text .. "\n" .. T("%1 cildin çevirisi bekliyor.", waiting) end
     UIManager:show(InfoMessage:new{ text = text .. "\n\nDokununca ciltler açılır." })
 end
@@ -395,6 +398,27 @@ function Eptran:pendingDialog(p)
     text = text .. "\n\n" .. lib.pendingText(p)
         .. "\nÇevrilip yayımlanınca kütüphanede görünür ve indirilebilir."
     UIManager:show(InfoMessage:new{ text = text })
+end
+
+--- İndirilmiş kitapların yeni sürümü çıktı (bkz. Shelf.announceUpdates).
+function Eptran:notifyUpdates(vols)
+    local lines = {}
+    for i, v in ipairs(vols) do
+        if i > 8 then lines[#lines + 1] = "…" break end
+        lines[#lines + 1] = "• " .. v.baslik
+    end
+    UIManager:show(ConfirmBox:new{
+        text = (#vols == 1 and "Bir kitabının yeni sürümü var:" or #vols .. " kitabının yeni sürümü var:")
+            .. "\n\n" .. table.concat(lines, "\n")
+            .. "\n\nİlerlemen ve notların korunur. Sonra yapmak istersen: kapağında ok simgesi olan "
+            .. "kitaba uzun bas, \"eptran: yeni sürümü indir\".",
+        ok_text = #vols == 1 and "Güncelle" or "Göster",
+        cancel_text = "Sonra",
+        ok_callback = function()
+            if #vols > 1 then return self:checkUpdates() end
+            NetworkMgr:runWhenOnline(function() self:download(vols[1], Shelf.changed) end)
+        end,
+    })
 end
 
 --- Eklentinin yeni sürümü çıktıysa (koreader/version.json) her sürüm için BİR KEZ söyler.
@@ -532,6 +556,9 @@ function Eptran:download(vol, after, opts)
     local path = (known and fileExists(known.path)) and known.path
         or (dir .. "/" .. vol.slug .. "_tr.epub")
     local part = path .. ".part"
+    -- Eldeki Release bilgisi yarım saatlik olabilir; o arada epub yenilendiyse boyutu tutmaz ve
+    -- indirme "eksik" sanılırdı. Değişmediyse sunucu 304 der, bir şey inmez.
+    if Shelf.fetchReleases then pcall(Shelf.fetchReleases, self) end
     local release = self.release_map and self.release_map[vol.slug]
     local ok, err = withProgress(T("İndiriliyor: %1", vol.baslik), release and release.size, function(report)
         local okr, e = request{ url = (release and release.url) or vol.epub, file = part,

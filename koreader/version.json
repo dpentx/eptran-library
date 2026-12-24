@@ -1,4 +1,4 @@
 {
-  "surum": "1.6.4",
-  "not": "Kitap inerken ilerleme çubuğu görünür."
+  "surum": "1.6.5",
+  "not": "Yeni sürümü olan kitabın kapağında artık ok simgesi var ve yeni sürüm çıkınca bir kez haber verilir."
 }

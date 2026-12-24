@@ -1185,3 +1185,59 @@ assert(t.books.a == "x = function: 0x1," and t.seri == nil)
 assert(lib.repairSettings(fixed) == nil and lib.repairSettings("return {") == nil and lib.repairSettings(nil) == nil)
 """)
 print("yenileme kaydı: testler geçti")
+
+# --- Güncelleme işareti ve bildirimi ---
+L9.execute(r"""
+local P = package.loaded
+NOW = NOW + 3600; ONLINE = true
+local lib0 = lib
+BODY[lib0.CATALOG_URL] = '{seriler={{klasor="k",ad="S",ciltler={{slug="knh-1",epub="e",baslik="Vol 1"},{slug="knh-2",epub="e",baslik="Vol 2"}}}}}'
+local function releases(at, size) BODY[lib0.RELEASES_API] = '{{tag_name="knh-1",assets={{name="knh-1_tr.epub",updated_at="' .. at
+  .. '",size=' .. size .. ',browser_download_url="u"}}}}'; ETAG[lib0.RELEASES_API] = at end
+local COV = "/veri/cache/eptran-covers/"
+FILES["/k/knh-1_tr.epub"], FILES[COV .. "knh-1.jpg"], FILES[COV .. "knh-2.jpg"] = 5, 9, 9
+os.rename = function(a, b) FILES[b], FILES[a] = FILES[a], nil; return true end
+os.remove = function(a) FILES[a] = nil end
+DRAWS = 0
+P["ffi/blitbuffer"] = { COLOR_BLACK = 0, COLOR_WHITE = 1 }
+P["ui/renderimage"] = { renderImageFile = function(_, f) if BROKEN then return nil end
+  assert(FILES[f]); DRAWS = DRAWS + 1
+  return { getWidth = function() return 400 end, getHeight = function() return 579 end, paintCircle = function() end,
+    paintRect = function(_, x, y, w, h) assert(w > 0 and h > 0) end, writeToFile = function(_, p) FILES[p] = 8 end,
+    free = function() end } end }
+saved.books = { ["knh-1"] = { path = "/k/knh-1_tr.epub", size = 5, updated_at = "A" } }
+SHOWN = {}
+P["ui/uimanager"].show = function(_, w) SHOWN[#SHOWN + 1] = w end
+local function said() local n = 0; for _, w in ipairs(SHOWN) do if (w.text or ""):find("yeni sürümü var") then n = n + 1 end end return n end
+-- güncel: işaret ve bildirim yok
+releases("A", 5); boot(); draw()
+local r = SPEC.fetch({ kind = "eptran", duz = true }, nil, 0, 9)
+assert(r[1].cover_image_path == COV .. "knh-1.jpg" and said() == 0 and DRAWS == 0)
+-- Release yenilendi: bir kez haber verilir, kapak bir kez çizilir, seri klasöründe de görünür
+NOW = NOW + 3600; releases("B", 6); boot(); draw(); draw()
+r = SPEC.fetch({ kind = "eptran", duz = true }, nil, 0, 9)
+assert(r[1].cover_image_path == COV .. "guncelleme-knh-1.jpg" and r[2].cover_image_path == COV .. "knh-2.jpg")
+assert(DRAWS == 1 and said() == 1 and SHOWN[#SHOWN].ok_text == "Güncelle" and SHOWN[#SHOWN].text:find("Vol 1"))
+assert(SPEC.fetch({ kind = "eptran" }, nil, 0, 9)[1].cover_image_path == COV .. "guncelleme-knh-1.jpg")
+NOW = NOW + 3600; boot(); draw(); assert(said() == 1 and DRAWS == 1, "aynı sürüm ikinci kez söylenmez")
+assert(FILES[COV .. "guncelleme-knh-1.jpg"], "budamada kalır")
+-- dosya menüsündeki düğme, Release bilgisi yalnızca kayıttayken de çıkar
+inst.release_map = nil
+assert(inst:fileDialogRow("/k/knh-1_tr.epub", true)[1].text:find("yeni sürümü indir"))
+-- indirmeden hemen önce Release bilgisi tazelenir: o arada yenilenen epub "eksik" sayılmaz
+releases("C", 7)
+inst.saveBook = function(_, _, i) SAVED = i; saved.books["knh-1"] = i end
+BODY.u = "return"; local real_open = io.open
+io.open = function(p) FILES[p] = 7; return { write = function() end, close = function() end } end
+inst:download({ slug = "knh-1", baslik = "Vol 1" }, nil, { on_done = function() end })
+io.open = real_open
+assert(SAVED and SAVED.updated_at == "C" and FILES["/k/knh-1_tr.epub"] == 7)
+r = SPEC.fetch({ kind = "eptran", duz = true }, nil, 0, 9)
+assert(r[1].cover_image_path == COV .. "knh-1.jpg", "güncellenince işaret kalkar")
+-- çizilemezse düz kapak kalır, her çizimde yeniden denenmez
+FILES[COV .. "guncelleme-knh-1.jpg"] = nil; BROKEN = true; saved.books["knh-1"].updated_at = "A"
+local warns = 0; P["logger"].warn = function() warns = warns + 1 end
+for _ = 1, 3 do r = SPEC.fetch({ kind = "eptran", duz = true }, nil, 0, 9) end
+assert(r[1].cover_image_path == COV .. "knh-1.jpg" and warns == 1)
+""")
+print("güncelleme işareti ve bildirimi: testler geçti")
