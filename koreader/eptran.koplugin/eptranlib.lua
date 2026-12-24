@@ -13,7 +13,7 @@ M.VERSION_URL = M.RAW_BASE .. "koreader/version.json"
 M.DEFAULT_WEB_BASE = "https://eptran-web-virid.vercel.app"
 -- Eklentinin sürümü. koreader/version.json'daki "surum" bundan büyükse kullanıcıya bir kez
 -- "yeni sürüm var" denir. Eklentiyi değiştiren her değişiklikte İKİSİ DE artırılır.
-M.PLUGIN_VERSION = "1.7.0"
+M.PLUGIN_VERSION = "1.7.1"
 M.REMOTE_PREFIX = "eptran://"
 -- Çevirisi bekleyen kitaplar (sıradakiler ve çevirisi sürenler): library'nin "bekleyenler" dalı.
 -- eptran'daki scripts/pending_books.py yazar; kapakların üstünde saat simgesi orada çizilir.
@@ -850,22 +850,23 @@ function M.findCharacter(map, name)
     return out
 end
 
---- Aynı serinin ÖNCEKİ ciltlerindeki tanımlar, yeniden eskiye en çok 2 cilt. Okunan cildin kendi
---- tanımı kullanılmaz: cildin sonunu ele verir. get(slug) -> { ad = tanım } ya da nil.
-function M.priorCharacters(series_list, slug, name, get)
+--- Aynı serinin ciltlerindeki tanımlar, yeniden eskiye en çok 2 cilt; sonraki ciltlere bakılmaz.
+--- with_current: okunan cildin kendi tanımı da (en başta). O tanım cildin tamamını özetlediği için
+--- sonunu ele verebilir; ayarlardan kapatılır. get(slug) -> { ad = tanım } ya da nil.
+function M.priorCharacters(series_list, slug, name, get, with_current)
     local _, s = M.findVolume(series_list, slug)
     local n = trailingNumber(slug)
     if not (s and n) then return {} end
     local vols = {}
     for _, v in ipairs(s.ciltler) do
         local k = trailingNumber(v.slug)
-        if k and k < n then vols[#vols + 1] = { slug = v.slug, n = k } end
+        if k and (k < n or (with_current and k == n)) then vols[#vols + 1] = { slug = v.slug, n = k } end
     end
     table.sort(vols, function(a, b) return a.n > b.n end)
     local out = {}
     for _, v in ipairs(vols) do
         local hits = M.findCharacter(get(v.slug), name)
-        if #hits > 0 then out[#out + 1] = { cilt = v.n, kisiler = hits } end
+        if #hits > 0 then out[#out + 1] = { cilt = v.n, bu = v.n == n, kisiler = hits } end
         if #out == 2 then break end
     end
     return out
@@ -884,7 +885,7 @@ end
 function M.whoText(prior, seen)
     local t = {}
     for _, c in ipairs(prior) do
-        t[#t + 1] = "Cilt " .. c.cilt .. "'e göre:"
+        t[#t + 1] = c.bu and "Bu ciltte:" or ("Cilt " .. c.cilt .. ":")
         for _, k in ipairs(c.kisiler) do t[#t + 1] = k.ad .. ": " .. k.tanim end
         t[#t + 1] = ""
     end
@@ -903,7 +904,7 @@ function M.whoText(prior, seen)
         end
     end
     t[#t + 1] = ""
-    t[#t + 1] = "Okuduğun yerden sonrası gösterilmez."
+    t[#t + 1] = "Geçtiği yerlerde okuduğun sayfadan sonrası gösterilmez."
     return table.concat(t, "\n")
 end
 

@@ -24,9 +24,9 @@ KOReader içinden eptran kütüphanesini kullanmak için.
   sıradaki cilt henüz yayımlanmadıysa ama çevirisi bekliyorsa bunu da söyler.
 - **Önerilerim:** bu cihazdan gönderdiğin düzeltmeler ve durumları (gönderildi, onay bekliyor,
   kütüphanede, kabul edilmedi). Ağ yokken yazılan öneri saklanır, bağlantı gelince kendiliğinden gider.
-- **Bu kimdi?:** bir ada basılı tutunca (sözlük penceresinde ya da seçim menüsünde) o kişinin önceki
-  ciltlerdeki tanımını ve bu ciltte **okuduğun yere kadar** geçtiği yerleri gösterir. İleriden bir şey
-  göstermez; okuduğun cildin özetindeki tanım da kullanılmaz.
+- **Bu kimdi?:** bir ada basılı tutunca (sözlük penceresinde ya da seçim menüsünde) o kişinin bu
+  ciltteki ve önceki bir ciltteki tanımını, bir de bu ciltte **okuduğun yere kadar** geçtiği yerleri
+  gösterir. Bu cildin tanımı cildin tamamına göredir, sonunu ele verebilir; Ayarlar'dan kapatılır.
 - **Yeni cilt:** kütüphaneye yeni cilt girince bir kez haber verir.
 - **Önceden indirme:** cildin %90'ına gelince sıradaki cilt Wi-Fi'de arka planda iner (Ayarlar'dan
   kapatılır; mobil veride inmez).
