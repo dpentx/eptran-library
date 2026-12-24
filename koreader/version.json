@@ -1,4 +1,4 @@
 {
-  "surum": "1.6.0",
-  "not": "Bookshelf rafında her seri artık tek bir klasör: dokununca ciltleri cilt sırasıyla açılır, uzun basınca kaç cildin yayımlandığı ve kaçının beklediği görünür. Eski düz liste için raf düzenleyicide \"Görünüm: bütün ciltler\"."
+  "surum": "1.6.1",
+  "not": "Cihazda zaten olan ciltler (eklentiden önce, tarayıcıyla ya da OPDS ile indirilmiş, yeri ya da adı değişmiş) rafta artık indirilmiş görünür, ilerlemeleriyle. Kitapları taşımaya gerek yok."
 }

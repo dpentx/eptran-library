@@ -37,8 +37,14 @@ KOReader içinden eptran kütüphanesini kullanmak için.
 3. KOReader'ı yeniden başlat. Menü: **Araçlar → eptran**.
 
 Kitaplar varsayılan olarak ana klasördeki `eptran/` altına `<slug>_tr.epub` adıyla iner;
-klasör Ayarlar'dan değiştirilebilir. Dosya adını değiştirmemek iyi olur: eklenti eptran
-kitabını adından tanır (eklenti üzerinden indirilenleri yeniden adlandırılsa da bulur).
+klasör Ayarlar'dan değiştirilebilir. Eklentiden önce, tarayıcıyla ya da OPDS ile indirilmiş,
+yeri ya da adı değiştirilmiş ciltler de tanınır (1.6.1): indirme klasörü (iki düzey alt
+klasörüyle) ve okuma geçmişi taranır; cilt dosya adından (`<slug>_tr.epub`), KOReader'ın kitap
+bilgisinden (epub kimliği `eptran-<slug>-tr` ya da Türkçe seri adı + sıra numarası) ya da
+epub'ın içindeki kimlikten tanınır ve indirme kaydına katılır. Sürümü bilinmeyen dosyanın boyutu
+Release'tekiyle aynıysa güncel sayılır, değilse "güncelleme var" görünür. Güncelleme dosyayı
+olduğu yerde değiştirir; ilerleme ve notlar (KOReader'ın yan dosyası) korunur, ikinci bir kopya
+inmez.
 
 ## Bookshelf ile
 

@@ -171,6 +171,35 @@ assert t('local p, n = lib.page({1,2,3,4,5}, 1, 2); return #p, p[1], p[2], n') =
 assert t('local p, n = lib.page({1,2,3}, 0, nil); return #p, n') == (3, 3)
 assert t('local p, n = lib.page({1,2,3}, 5, 10); return #p, n') == (0, 3)
 print("seri klasörleri: testler geçti")
+# cihazdaki ciltleri tanıma
+assert t('return lib.slugFromIdentifier("eptran-knh-1-tr")') == "knh-1"
+assert t('return lib.slugFromIdentifier("uuid:12\\nEPTRAN-knh-11-tr\\n")') == "knh-11"
+assert t('return lib.slugFromIdentifier("eptran-tr-1-tr")') == "tr-1"
+assert t('return lib.slugFromIdentifier("eptran-knh-1-trx")') is None
+assert t('return lib.slugFromIdentifier("isbn:978")') is None
+assert t('return lib.slugFromIdentifier(nil)') is None
+assert t('return lib.slugFromOpf([[<metadata><dc:identifier id="id">eptran-knh-2-tr</dc:identifier></metadata>]])') == "knh-2"
+assert t('return lib.slugFromOpf([[<identifier>urn:x</identifier><dc:identifier>eptran-knh-3-tr</dc:identifier>]])') == "knh-3"
+assert t('return lib.slugFromOpf("<dc:title>eptran-knh-4-tr</dc:title>")') is None
+_ser = 'local S = {{ad="Uzun Ad", kisa_ad="Kusuriya no Hitorigoto", ciltler={{slug="knh-1"},{slug="knh-02"}}}}; '
+assert t(_ser + 'return lib.slugFromProps({language="tr", series="kusuriya NO hitorigoto", series_index=2}, S)') == "knh-02"
+assert t(_ser + 'return lib.slugFromProps({language="tr-TR", series="Uzun Ad", series_index="1"}, S)') == "knh-1"
+assert t(_ser + 'return lib.slugFromProps({language="en", series="Kusuriya no Hitorigoto", series_index=1}, S)') is None
+assert t(_ser + 'return lib.slugFromProps({language="tr", series="Kusuriya no Hitorigoto", series_index=7}, S)') is None
+assert t(_ser + 'return lib.slugFromProps({identifiers="eptran-knh-9-tr", language="en"}, S)') == "knh-9"
+assert t('local S = {{ad="A", ciltler={{slug="x-1"}}}, {ad="A", ciltler={{slug="y-1"}}}}; '
+         'return lib.slugFromProps({language="tr", series="A", series_index=1}, S)') is None  # iki cilde uyuyor
+_ad = ('local S = {{ad="S", ciltler={{slug="knh-1"},{slug="knh-2"},{slug="knh-3"}}}}; '
+       'local ex = function(p) return p == "/var" end; ')
+assert t(_ad + 'local u = lib.adoptLocal(S, {["knh-1"]={path="/var", updated_at="A"}}, {["knh-1"]={path="/b", size=1}}, nil, ex); '
+         'return next(u) == nil') is True  # kayıttaki dosya duruyor
+assert t(_ad + 'local u = lib.adoptLocal(S, {}, {["knh-2"]={path="/b", size=5}}, {["knh-2"]={size=5, updated_at="R"}}, ex); '
+         'return u["knh-2"].path, u["knh-2"].updated_at, u["knh-2"].bulundu') == ("/b", "R", True)
+assert t(_ad + 'local u = lib.adoptLocal(S, {}, {["knh-2"]={path="/b", size=4}}, {["knh-2"]={size=5, updated_at="R"}}, ex); '
+         'return u["knh-2"].updated_at == nil, lib.volumeState(u["knh-2"], {size=5, updated_at="R"}, true)') == (True, "guncelleme")
+assert t(_ad + 'local u = lib.adoptLocal(S, {["knh-3"]={path="/var", size=9}}, {}, {["knh-3"]={size=9, updated_at="R"}}, ex); '
+         'return u["knh-3"].path, u["knh-3"].updated_at') == ("/var", "R")  # sürümü bilinmeyen kayıt boyutundan
+print("cihazdaki ciltleri tanıma: testler geçti")
 
 # --- eptranshelf.lua: KOReader modülleri taklit edilerek uçtan uca ---
 L2 = LuaRuntime(unpack_returned_tuples=True)
@@ -805,5 +834,199 @@ inst:seriesDialog({ title = "Seri", books = { { filepath = "/b/x_tr.epub" }, { f
 """)
 _t = _last()["text"]
 assert _t.startswith("Seri\n\n2 cilt yayımlandı, 1 tanesi cihazda.\n1 cildin çevirisi bekliyor.") and "Dokununca" in _t, _t
+# 8) Cihazdaki cilt (başka adla, başka klasörde) yerinde güncellenir: yan dosyası (ilerleme) korunur,
+#    indirme klasörüne ikinci bir kopya inmez. Kayıtta olmayan cilt indirme klasörüne iner.
+_old11 = _os.path.join(root4, "kitaplar", "Natsu Hyuuga - Cilt 11.epub")
+_os.makedirs(_os.path.dirname(_old11), exist_ok=True)
+open(_old11, "wb").write(b"eski baski")
+HTTP["https://example.test/knh-11_tr.epub"] = b"yeni baski!!"
+HTTP["https://example.test/knh-12_tr.epub"] = b"on iki"
+L4.globals().OLD11 = _old11
+L4.globals().DLDIR = _os.path.join(root4, "eptran")
+L4.execute(r"""
+shown = {}
+inst.settings:saveSetting("download_dir", DLDIR)
+inst.settings:saveSetting("books", { ["knh-11"] = { path = OLD11, size = 10, bulundu = true } })
+inst.release_map = {
+  ["knh-11"] = { url = "https://example.test/knh-11_tr.epub", size = 12, updated_at = "T2" },
+  ["knh-12"] = { url = "https://example.test/knh-12_tr.epub", size = 6, updated_at = "T3" } }
+DONE = {}
+Eptran.download(inst, { slug = "knh-11", baslik = "Cilt On Bir", epub = "e11" }, nil,
+                { on_done = function(p) DONE[#DONE + 1] = p end })
+Eptran.download(inst, { slug = "knh-12", baslik = "Cilt On İki", epub = "e12" }, nil,
+                { on_done = function(p) DONE[#DONE + 1] = p end })
+""")
+assert L4.eval("DONE[1]") == _old11, L4.eval("DONE[1]")
+assert open(_old11, "rb").read() == b"yeni baski!!", "eski dosyanın yerine yazıldı"
+assert not _os.path.exists(_os.path.join(root4, "eptran", "knh-11_tr.epub")), "ikinci kopya inmedi"
+assert not _os.path.exists(_old11 + ".part")
+_r11 = L4.eval('inst:books()["knh-11"]')
+assert _r11["path"] == _old11 and _r11["updated_at"] == "T2" and _r11["size"] == 12 and _r11["bulundu"] is None
+_new12 = _os.path.join(root4, "eptran", "knh-12_tr.epub")
+assert L4.eval("DONE[2]") == _new12 and open(_new12, "rb").read() == b"on iki"
 _sh.rmtree(root4, ignore_errors=True)
 print("main.lua güncelleme akışı, sıradaki cilt önerisi ve düzeltme kutusu: uçtan uca testler geçti")
+
+# --- eptranshelf.lua: indirme kaydında olmayan, cihazdaki ciltler (gerçek geçici klasörde) ---
+L8 = LuaRuntime(unpack_returned_tuples=True)
+L8.execute(f'package.path = "{D}/?.lua;" .. package.path')
+g8 = L8.globals()
+root8 = _tf.mkdtemp(prefix="eptran-cihaz-")
+dl8 = _os.path.join(root8, "eptran")
+def _w8(rel, data=b"x"):
+    p = _os.path.join(root8, rel)
+    _os.makedirs(_os.path.dirname(p), exist_ok=True)
+    open(p, "wb").write(data)
+    return p
+def _epub8(rel, ident):
+    buf = _io.BytesIO()
+    with _zf.ZipFile(buf, "w") as z:
+        z.writestr("mimetype", "application/epub+zip")
+        z.writestr("META-INF/container.xml", "<container/>")
+        z.writestr("EPUB/content.opf", f'<package><metadata><dc:identifier id="id">{ident}</dc:identifier>'
+                                       '<dc:language>tr</dc:language></metadata></package>')
+        z.writestr("EPUB/Images/a.jpg", b"\0" * 64)
+    return _w8(rel, buf.getvalue())
+P8 = {
+    "k1": _w8("eptran/knh-1_tr.epub", b"1234567"),                     # dosya adından
+    "k2": _epub8("eptran/Natsu Hyuuga - Cilt 2.epub", "eptran-knh-2-tr"), # epub'ın kimliğinden (okunmamış)
+    "k3": _w8("eptran/alt/kusuriya 3.epub", b"uc"),                     # alt klasör, kitap bilgisinden (seri+sıra)
+    "en4": _w8("eptran/English Vol 4.epub"),                            # İngilizce asıl: tanınmamalı
+    "sdr9": _w8("eptran/knh-9.sdr/knh-9_tr.epub"),                      # yan dosya klasörü: bakılmaz
+    "gizli8": _w8("eptran/.gizli/knh-8_tr.epub"),                       # gizli klasör: bakılmaz
+    "k5": _w8("Downloads/Apothecary 5.epub"),                          # okuma geçmişinden, kimlikle
+    "other": _w8("Downloads/Baska Kitap.epub"),
+    "k6": _w8("eptran/knh-6_tr.epub", b"alti!!"),                      # kayıttaki yolu artık yok (taşınmış)
+    "k7old": _w8("kitap/knh-7_tr.epub"),                                # kayıttaki yol duruyor: dokunulmaz
+    "k7dup": _w8("eptran/knh-7_tr.epub"),
+    "deep": _w8("eptran/a/b/c/knh-10_tr.epub"),                         # SCAN_DEPTH (2) aşılıyor
+}
+SIDE8 = {
+    P8["k3"]: {"language": "tr", "series": "  Kusuriya no  Hitorigoto ", "series_index": 3},
+    P8["en4"]: {"language": "en", "series": "Kusuriya no Hitorigoto", "series_index": 4,
+             "identifiers": "isbn:9781718364"},
+    P8["k5"]: {"identifiers": "uuid:1234\neptran-knh-5-tr", "language": "tr"},
+    P8["other"]: {"identifiers": "isbn:978", "language": "tr", "series": "Başka", "series_index": 1},
+}
+def _attr8(p, what=None):
+    if _os.path.isdir(p): return "directory" if what in (None, "mode") else int(_os.path.getmtime(p))
+    if _os.path.isfile(p):
+        if what in (None, "mode"): return "file"
+        if what == "size": return _os.path.getsize(p)
+        if what == "modification": return int(_os.path.getmtime(p))
+    return None
+g8.py_attr = _attr8
+g8.py_list = lambda p: L8.table_from(sorted(_os.listdir(p)))
+def _zip8(path):
+    z = _zf.ZipFile(path)
+    return L8.table_from([L8.table_from({"path": i.filename, "mode": "file", "size": i.file_size})
+                          for i in z.infolist()])
+g8.py_zip_entries = _zip8
+g8.py_zip_read = lambda path, name: _zf.ZipFile(path).read(name).decode()
+g8.py_side = lambda p: L8.table_from(SIDE8[p]) if p in SIDE8 else None
+g8.HIST = L8.table_from([L8.table_from({"file": P8["k5"]}), L8.table_from({"file": P8["other"]}),
+                         L8.table_from({"file": _os.path.join(root8, "silinmis.epub")})])
+g8.DL8, g8.K6, g8.K7OLD = dl8, P8["k6"], P8["k7old"]
+L8.execute(r"""
+local P = package.loaded
+P["datastorage"] = { getDataDir = function() return "/veri-yok" end }
+P["ui/network/manager"] = { isConnected = function() return false end, runWhenOnline = function(_, cb) cb() end }
+P["ui/uimanager"] = { scheduleIn = function() end }
+P["libs/libkoreader-lfs"] = {
+  attributes = function(p, what) return py_attr(p, what) end,
+  dir = function(p) local names, i = py_list(p), 0; return function() i = i + 1; return names[i] end end,
+}
+P["logger"] = { warn = function(...) WARN = table.concat({ ... }, " ") end }
+P["util"] = { makePath = function() end }
+SIDE_OPENS, ARC_OPENS = 0, 0
+P["docsettings"] = {
+  findSidecarFile = function(_, path) if py_side(path) then return path .. ".sdr/metadata.epub.lua" end end,
+  openSettingsFile = function(f)
+    SIDE_OPENS = SIDE_OPENS + 1
+    local doc = f:gsub("%.sdr/metadata%.epub%.lua$", "")
+    return { readSetting = function(_, k) if k == "doc_props" then return py_side(doc) end end }
+  end,
+}
+P["readhistory"] = { hist = HIST }
+local R = {}; R.__index = R
+function R:new() return setmetatable({}, R) end
+function R:open(p) ARC_OPENS = ARC_OPENS + 1; self.list, self.file = py_zip_entries(p), p; return true end
+function R:iterate() local i, list = 0, self.list; return function() i = i + 1; return list[i] end end
+function R:extractToMemory(name) return py_zip_read(self.file, name) end
+function R:close() end
+P["ffi/archiver"] = { Reader = R }
+
+local lib = require("eptranlib")
+Shelf = require("eptranshelf")
+saved = { download_dir = DL8,
+  catalog_cache = { seriler = { { klasor = "kusuriya", ad = "Eczacı Kızın Günlüğü", kisa_ad = "Kusuriya no Hitorigoto",
+    ciltler = { { slug = "knh-1", epub = "e", baslik = "Vol 01" }, { slug = "knh-02", epub = "e", baslik = "Vol 02" },
+                { slug = "knh-3", epub = "e", baslik = "Vol 03" }, { slug = "knh-4", epub = "e", baslik = "Vol 04" },
+                { slug = "knh-5", epub = "e", baslik = "Vol 05" }, { slug = "knh-6", epub = "e", baslik = "Vol 06" },
+                { slug = "knh-7", epub = "e", baslik = "Vol 07" }, { slug = "knh-8", epub = "e", baslik = "Vol 08" },
+                { slug = "knh-9", epub = "e", baslik = "Vol 09" }, { slug = "knh-10", epub = "e", baslik = "Vol 10" } } } } },
+  release_cache = { ["knh-1"] = { size = 7, updated_at = "R1" }, ["knh-3"] = { size = 999, updated_at = "R3" },
+                    ["knh-6"] = { size = 6, updated_at = "U6" } },
+  books = { ["knh-6"] = { path = "/eski/yer/knh-6_tr.epub", size = 6, updated_at = "U6" },
+            ["knh-7"] = { path = K7OLD, updated_at = "U7" } },
+}
+FLUSHES = 0
+plugin = {
+  settings = { readSetting = function(_, k) return saved[k] end, saveSetting = function(_, k, v) saved[k] = v end,
+               flush = function() FLUSHES = FLUSHES + 1 end },
+  books = function(self) return self.settings:readSetting("books") or {} end,
+  downloadDir = function(self) return self.settings:readSetting("download_dir") end,
+  ui = { bookshelf = { SOURCE_API = 1, registerSource = function(_, _, spec) SPEC = spec; return true end } },
+}
+assert(Shelf.register(plugin))
+Shelf.last_refresh = os.time()
+TOP = SPEC.fetch({ kind = "eptran" }, nil, 0, 50)
+VOLS = SPEC.fetch({ kind = "eptran" }, SPEC.open_folder(TOP[1]), 0, 50)
+""")
+_vols = L8.eval("VOLS")
+_fp = {_vols[i]["eptran_slug"]: _vols[i]["filepath"] for i in range(1, len(_vols) + 1)}
+_title = {_vols[i]["eptran_slug"]: _vols[i]["display_title"] for i in range(1, len(_vols) + 1)}
+assert L8.eval("#TOP") == 1 and L8.eval("TOP[1].is_folder") is True
+assert _fp["knh-1"] == P8["k1"], _fp
+assert _fp["knh-02"] == P8["k2"], "OPF kimliği (eptran-knh-2-tr) sıfırlı slug'la (knh-02) eşleşti"
+assert _fp["knh-3"] == P8["k3"], "alt klasördeki cilt kitap bilgisinden (Türkçe, seri adı + sıra)"
+assert _fp["knh-4"] == "eptran://knh-4", "İngilizce asıl Türkçe cilt sanılmadı"
+assert _fp["knh-5"] == P8["k5"], "okuma geçmişindeki cilt kimliğinden"
+assert _fp["knh-6"] == P8["k6"], "taşınmış cildin yeni yeri"
+assert _fp["knh-7"] == P8["k7old"], "kayıttaki yol duruyorsa ona dokunulmaz"
+for _s in ("knh-8", "knh-9", "knh-10"):
+    assert _fp[_s] == "eptran://" + _s, (_s, _fp[_s])
+assert _title["knh-1"] is None and _title["knh-6"] is None, _title
+assert _title["knh-3"] == "Vol 03 (güncelleme var)", "boyutu Release'tekinden farklı: eski baskı olabilir"
+_books = L8.eval("saved.books")
+assert _books["knh-1"]["updated_at"] == "R1" and _books["knh-1"]["bulundu"] is True, "boyutu tutuyor: güncel"
+assert _books["knh-6"]["updated_at"] == "U6" and _books["knh-6"]["path"] == P8["k6"], "taşınan dosyanın sürümü korundu"
+assert _books["knh-3"]["updated_at"] is None and _books["knh-02"]["path"] == P8["k2"]
+assert _books["knh-7"]["path"] == P8["k7old"] and _books["knh-7"]["updated_at"] == "U7"
+assert all(k not in _books for k in ("knh-4", "knh-8", "knh-9", "knh-10")), list(_books.keys())
+_fl, _so, _ao = L8.eval("FLUSHES"), L8.eval("SIDE_OPENS"), L8.eval("ARC_OPENS")
+assert _fl == 1 and _ao == 1, (_fl, _ao)  # yalnızca adı tanınmayan, bilgisi olmayan dosyanın içine bakıldı
+# İkinci çizim: tarama saklanır, kayıt yeniden yazılmaz.
+L8.execute('SPEC.fetch({ kind = "eptran" }, nil, 0, 50)')
+assert (L8.eval("FLUSHES"), L8.eval("SIDE_OPENS"), L8.eval("ARC_OPENS")) == (_fl, _so, _ao)
+# Zorla yeniden tarama: her dosyanın sonucu saklı, yan dosyalar ve epub'lar yeniden okunmaz.
+L8.execute('Shelf.localFiles(Shelf.series, true)')
+assert (L8.eval("SIDE_OPENS"), L8.eval("ARC_OPENS")) == (_so, _ao), "dosya sonuçları saklandı"
+# Dosya silinince cilt yeniden indirilmemiş görünür; değişen (yeniden yazılan) dosya yeniden okunur.
+_os.remove(P8["k1"])
+L8.execute('Shelf._local = nil; VOLS = SPEC.fetch({ kind = "eptran" }, { eptran_series = "kusuriya" }, 0, 50)')
+_vols = L8.eval("VOLS")
+assert [_vols[i]["filepath"] for i in range(1, len(_vols) + 1) if _vols[i]["eptran_slug"] == "knh-1"] == ["eptran://knh-1"]
+# Kitap bilgisi olmayan, okunmamış, adı tanınmayan dosya için arşiv okuyucusu yoksa sonuç saklanmaz.
+L8.execute(r"""
+package.loaded["ffi/archiver"] = nil
+package.preload["ffi/archiver"] = function() error("libarchive yok") end
+""")
+_w8("eptran/yeni indirilen.epub")
+L8.execute('Shelf._local = nil; Shelf.localFiles(Shelf.series)')
+assert L8.eval(f'Shelf._probe["{_os.path.join(root8, "eptran", "yeni indirilen.epub")}"]') is None
+# Katalog yokken kayda dokunulmaz.
+L8.execute('Shelf.series = nil')
+assert L8.eval('Shelf.adopt(nil, true, plugin)') is False
+_sh.rmtree(root8, ignore_errors=True)
+print("eptranshelf: cihazdaki ciltler (kayıt dışı, taşınmış, başka adlı): testler geçti")
