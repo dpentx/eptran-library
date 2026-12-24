@@ -8,6 +8,10 @@ KOReader içinden eptran kütüphanesini kullanmak için.
 - **Düzeltme öner:** eptran'dan indirilen bir kitapta metin seçince vurgulama menüsünde
   "Düzeltme öner (eptran)" çıkar. Öneri sitedeki kuyruğa gider, oradan kütüphaneye PR
   olarak açılır ve onaylanınca girer (sitedeki "düzelt" düğmesiyle aynı yol).
+  Kutuda sil tuşu: dokununca bir harf, basılı tutunca ya da sola kaydırınca bir kelime siler
+  (KOReader'da basılı tutmak satırın tamamını siler; bu kutuda bilerek değiştirildi).
+  **Sıfırla** kutuyu seçilen metne döndürür; kutuya uzun basınca açılan "Pano"daki
+  "Son silme işlemini geri al" da çalışır.
 
 - **Sıradaki cilt:** bir cildin sonuna gelince aynı serinin bir sonraki cildi (numarası tam
   bir fazlası) kütüphanede varsa, cihazdaysa açmayı, değilse indirmeyi önerir. Her cilt için
@@ -44,7 +48,10 @@ cilde bir kez dokununca üst panelde önizlenir, ikinci dokunuşta indirilir ve 
 basınca bölüm sayısı, özet ve indirme penceresi çıkar. Yeni sürümü olan cildin başlığında
 "(güncelleme var)" yazar; kitaba uzun basınca Eylemler'de **eptran: yeni sürümü indir**
 çıkar (aynı düğme KOReader'ın kendi dosya menüsünde de var). Rafı aşağı çekmek kataloğu
-yeniler. Raf ağ yokken son bilinen hali gösterir; kapaklar cihazda önbelleğe alınır.
+yeniler. Raf ağ yokken son bilinen hali gösterir; kapaklar cihazda önbelleğe alınır
+(`cache/eptran-covers/`). Klasörde `.nomedia` olduğu için Android galerisinde görünmezler;
+katalogdan çıkan ciltlerin kapakları yenilemede silinir. 1.4.0 ve öncesinden kalan kapaklar
+galeriden düşsün diye 1.4.1 ilk açılışta onları bir kez silip yeniden indirir.
 
 Bookshelf kurulu değilse eklenti eskisi gibi çalışır (Araçlar → eptran).
 
