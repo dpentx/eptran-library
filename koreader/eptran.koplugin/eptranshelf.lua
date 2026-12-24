@@ -23,7 +23,9 @@ Bookshelf kurulu değilse bu dosya hiçbir şey yapmaz; eklentinin kendi menüs�
 
 Ağ: Bookshelf kendisi hiçbir şey indirmez. Katalog, Release bilgisi ve kapaklar raf ilk
 çizildiğinde (en çok 30 dakikada bir) ve rafı aşağı çekip yenileyince arka planda alınır;
-ağ yoksa son bilinen hal (ayarlarda saklı) gösterilir.
+ağ yoksa son bilinen hal (ayarlarda saklı) gösterilir. Son yenilemenin zamanı ve dosyaların
+sürüm etiketleri (ETag) ayarlarda tutulur (bkz. Shelf.record): KOReader kapanıp açılınca süre
+sıfırlanmaz, süresi dolunca da değişmemiş dosya yeniden indirilmez (HTTP 304).
 ]]
 
 local DataStorage = require("datastorage")
@@ -38,6 +40,7 @@ local lib = require("eptranlib")
 local Shelf = {
     ID = "eptran",
     REFRESH_EVERY = 30 * 60,
+    RETRY_AFTER = 2 * 60,    -- ağ yoksa ya da katalog alınamadıysa bu kadar sonra yeniden denenir
     -- Oturum boyunca yaşayan durum (FileManager ve okuyucu ayrı eklenti örnekleri açar).
     plugin = nil,
     series = nil,
@@ -50,7 +53,9 @@ local Shelf = {
     HISTORY_MAX = 100,       -- okuma geçmişinin en yeni kaç kaydına bakılır
     OPF_ENTRIES = 12,        -- OPF epub'ın başında olur; resimlerin arasında aranmaz
     OPF_MAX = 512 * 1024,
-    _probe = {},             -- yol -> { mtime, slug|false }
+    _probe = {},             -- yol -> { mtime, slug|false }; ayarlarda da saklanır (probe_cache)
+    _probe_loaded = false,
+    _probe_dirty = false,
     _local = nil,
 }
 
@@ -168,6 +173,93 @@ function Shelf.loadCached()
     end
 end
 
+--[[
+Yenileme kaydı (ayarlarda "yenileme_kaydi"): { surum, zaman, etag = { adres -> etiket } }.
+Başka bir eklenti sürümünün kaydı kullanılmaz: önbellek biçimi değişmiş olabilir.
+]]
+function Shelf.record(plugin)
+    local p = plugin or Shelf.plugin
+    local rec = p and p.settings:readSetting("yenileme_kaydi")
+    if type(rec) ~= "table" or rec.surum ~= lib.PLUGIN_VERSION or type(rec.etag) ~= "table" then
+        rec = { surum = lib.PLUGIN_VERSION, etag = {} }
+    end
+    return rec
+end
+
+--- Son başarılı yenilemenin zamanı (0: hiç; saati geri alınmış cihazda gelecekteki kayıt sayılmaz).
+function Shelf.lastRefresh(plugin)
+    local at = tonumber(Shelf.record(plugin).zaman) or 0
+    return at <= os.time() and at or 0
+end
+
+--- Katalog başarıyla alındı (ya da değişmediği öğrenildi).
+function Shelf.markRefreshed(plugin)
+    local p = plugin or Shelf.plugin
+    local rec = Shelf.record(p)
+    rec.zaman = os.time()
+    Shelf.last_refresh = rec.zaman
+    p.settings:saveSetting("yenileme_kaydi", rec)
+end
+
+--- Elde güncel sayılan bir katalog var mı (ağa çıkmaya gerek yok).
+function Shelf.isFresh(plugin)
+    return Shelf.series ~= nil and os.time() - Shelf.lastRefresh(plugin) <= Shelf.REFRESH_EVERY
+end
+
+--[[
+JSON alır; cache_key'de saklı kopya duruyorsa son etiketi de yollar. accept(data) veriyi işler ve
+saklanacak değeri döndürür (nil: beklenen biçimde değil; eski kopya ve etiketi kalır).
+Döner: "yeni", "ayni" ya da nil, hata.
+]]
+function Shelf.fetchCached(plugin, url, cache_key, accept)
+    local rec = Shelf.record(plugin)
+    local etag = plugin.settings:readSetting(cache_key) ~= nil and rec.etag[url] or nil
+    local data, err, new_etag = plugin:getJson(url, etag)
+    if not data then
+        if etag and err == lib.NOT_MODIFIED then return "ayni" end
+        return nil, err
+    end
+    local value, verr = accept(data)
+    if value == nil then return nil, verr end
+    plugin.settings:saveSetting(cache_key, value)
+    rec.etag[url] = new_etag
+    plugin.settings:saveSetting("yenileme_kaydi", rec)
+    return "yeni"
+end
+
+function Shelf.fetchCatalog(plugin)
+    return Shelf.fetchCached(plugin, lib.CATALOG_URL, "catalog_cache", function(raw)
+        local parsed, err = lib.parseCatalog(raw)
+        if not parsed then return nil, err end
+        Shelf.series = parsed
+        -- Yeni ciltler gelmiş olabilir: eşleşmemiş dosyalara yeniden bakılsın.
+        Shelf.loadProbes(plugin)
+        for path, c in pairs(Shelf._probe) do
+            if not c.slug then Shelf._probe[path] = nil; Shelf._probe_dirty = true end
+        end
+        Shelf._local = nil
+        return raw
+    end)
+end
+
+function Shelf.fetchReleases(plugin)
+    return Shelf.fetchCached(plugin, lib.RELEASES_API, "release_cache", function(raw)
+        if #raw == 0 then return nil end
+        plugin.release_map = lib.releaseMap(raw)
+        return plugin.release_map
+    end)
+end
+
+--- Alınamazsa (ağ, dal henüz yok) son bilinen liste kalır.
+function Shelf.fetchPending(plugin)
+    return Shelf.fetchCached(plugin, lib.PENDING_URL, "pending_cache", function(raw)
+        local parsed = lib.parsePending(raw)
+        if not parsed then return nil end
+        Shelf.pending = parsed
+        return raw
+    end)
+end
+
 function Shelf.changed()
     local p = Shelf.plugin
     local bs = p and p.ui and p.ui.bookshelf
@@ -230,29 +322,42 @@ local function opfSlug(path)
     return slug, okr
 end
 
+--- Dosya sonuçlarını ayarlardan bir kez yükler (KOReader her açıldığında epub'lar yeniden okunmasın).
+function Shelf.loadProbes(plugin)
+    if Shelf._probe_loaded then return end
+    Shelf._probe_loaded = true
+    local saved = plugin.settings:readSetting("probe_cache")
+    if type(saved) ~= "table" then return end
+    for path, c in pairs(saved) do
+        if type(c) == "table" and Shelf._probe[path] == nil then
+            Shelf._probe[path] = { mtime = c.mtime, slug = c.slug }
+        end
+    end
+end
+
 --- Bir epub hangi eptran cildi (slug ya da nil). opts.opf: epub'ın içine de bak.
 function Shelf.probe(path, series, opts)
+    local by_name = lib.slugFromPath(path)
+    if by_name then return by_name end
     local mtime = lfs.attributes(path, "modification")
     local c = Shelf._probe[path]
     if c and c.mtime == mtime then return c.slug or nil end
-    local slug = lib.slugFromPath(path)
-    local settled = slug ~= nil
-    local ids_known = false
-    if not slug then
-        local props, had = sidecarProps(path)
-        slug = lib.slugFromProps(props, series)
-        -- Bilgisi okunmuş ama eşleşmemiş kitap: aynı dosya için bir daha okunmaz.
-        settled = slug ~= nil or (had and props ~= nil)
-        -- Kitap bilgisinde kimlikler varsa epub'ın içinde başka kimlik yoktur (oradan okunur).
-        ids_known = props ~= nil and type(props.identifiers) == "string" and props.identifiers ~= ""
-    end
+    local props, had = sidecarProps(path)
+    local slug = lib.slugFromProps(props, series)
+    -- Bilgisi okunmuş ama eşleşmemiş kitap: aynı dosya için bir daha okunmaz.
+    local settled = slug ~= nil or (had and props ~= nil)
+    -- Kitap bilgisinde kimlikler varsa epub'ın içinde başka kimlik yoktur (oradan okunur).
+    local ids_known = props ~= nil and type(props.identifiers) == "string" and props.identifiers ~= ""
     if not slug and not ids_known and opts and opts.opf then
         local s, looked = opfSlug(path)
         slug = s
         settled = settled or looked
     end
     -- Bulunamayan ve hiçbir yoldan bakılamayan dosya saklanmaz: sonra açılınca bilgisi oluşur.
-    if slug or settled then Shelf._probe[path] = { mtime = mtime, slug = slug or false } end
+    if slug or settled then
+        Shelf._probe[path] = { mtime = mtime, slug = slug or false }
+        Shelf._probe_dirty = true
+    end
     return slug
 end
 
@@ -271,6 +376,7 @@ function Shelf.localFiles(series, force, plugin)
             and cached.dir == dir and cached.dir_mtime == dir_mtime then
         return cached.found
     end
+    if p then Shelf.loadProbes(p) end
     local found = {}
     local function add(slug, path)
         local key = lib.normSlug(slug)
@@ -300,6 +406,10 @@ function Shelf.localFiles(series, force, plugin)
             end
         end
     end
+    -- Silinmiş dosyaların sonuçları birikmesin.
+    for path in pairs(Shelf._probe) do
+        if not fileExists(path) then Shelf._probe[path] = nil; Shelf._probe_dirty = true end
+    end
     Shelf._local = { found = found, at = now, dir = dir, dir_mtime = dir_mtime }
     return found
 end
@@ -317,11 +427,18 @@ function Shelf.adopt(series, force, plugin)
     end
     local books = p:books()
     local updates = lib.adoptLocal(series, books, found, p.release_map, fileExists)
-    if next(updates) == nil then return false end
-    for slug, info in pairs(updates) do books[slug] = info end
-    p.settings:saveSetting("books", books)
-    pcall(p.settings.flush, p.settings)
-    return true
+    local changed = next(updates) ~= nil
+    if changed then
+        for slug, info in pairs(updates) do books[slug] = info end
+        p.settings:saveSetting("books", books)
+    end
+    local probes = Shelf._probe_dirty
+    if probes then
+        p.settings:saveSetting("probe_cache", Shelf._probe)
+        Shelf._probe_dirty = false
+    end
+    if changed or probes then pcall(p.settings.flush, p.settings) end
+    return changed
 end
 
 --- Rafın bir düzeyi: üst düzeyde seri klasörleri, bir serinin içinde ciltleri; düz görünümde
@@ -342,7 +459,7 @@ function Shelf.records()
     local p = Shelf.plugin
     if not p then return {} end
     local now = os.time()
-    if not Shelf.refreshing and now - Shelf.last_refresh > Shelf.REFRESH_EVERY then
+    if not Shelf.refreshing and now - Shelf.last_refresh > Shelf.REFRESH_EVERY and not Shelf.isFresh(p) then
         Shelf.refreshSoon()
     end
     Shelf.adopt(Shelf.series)
@@ -365,51 +482,34 @@ function Shelf.refreshSoon(done)
     UIManager:scheduleIn(0.3, function()
         local ok, err = pcall(Shelf.refreshNow)
         Shelf.refreshing = false
+        if not (ok and err) then -- ağ yok ya da katalog alınamadı: yarım saat beklemeden yeniden dene
+            Shelf.last_refresh = os.time() - Shelf.REFRESH_EVERY + Shelf.RETRY_AFTER
+        end
         if not ok then logger.warn("eptran rafı yenilenemedi:", err) end
         Shelf.changed()
         if done then pcall(done) end
     end)
 end
 
+--- Döner: katalog alındı mı (değişmemiş olması da sayılır).
 function Shelf.refreshNow()
     local p = Shelf.plugin
-    if not p then return end
+    if not p then return false end
     local connected = true
     local okc, c = pcall(NetworkMgr.isConnected, NetworkMgr)
     if okc then connected = c and true or false end
-    if not connected then return end
-    local raw = p:getJson(lib.CATALOG_URL)
-    local fresh = nil
-    if raw then
-        local parsed = lib.parseCatalog(raw)
-        if parsed then
-            Shelf.series = parsed
-            fresh = parsed
-            p.settings:saveSetting("catalog_cache", raw)
-        end
-    end
-    local releases = p:getJson(lib.RELEASES_API)
-    if type(releases) == "table" and #releases > 0 then
-        p.release_map = lib.releaseMap(releases)
-        p.settings:saveSetting("release_cache", p.release_map)
-    end
-    -- Bekleyenler listesi alınamazsa (ağ, dal henüz yok) son bilinen liste kalır.
-    local pending_fresh = nil
-    local praw = p:getJson(lib.PENDING_URL)
-    if praw then
-        local parsed = lib.parsePending(praw)
-        if parsed then
-            Shelf.pending = parsed
-            pending_fresh = parsed
-            p.settings:saveSetting("pending_cache", praw)
-        end
-    end
+    if not connected then return false end
+    Shelf.loadCached()
+    local catalog = Shelf.fetchCatalog(p)
+    Shelf.fetchReleases(p)
+    local pending = Shelf.fetchPending(p)
+    if catalog then Shelf.markRefreshed(p) end
     p.settings:flush()
     -- Eksik kapaklar (ciltler küçük, ~30-60 KB). Klasör galeriden gizli (.nomedia).
     local dir = Shelf.ensureCoverDir(true)
-    -- Yalnızca ağdan yeni gelen katalogla budanır (eski önbellekle değil).
-    if fresh then Shelf.pruneCovers(fresh) end
-    if pending_fresh then Shelf.prunePendingCovers(lib.visiblePending(pending_fresh, Shelf.series)) end
+    -- Yalnızca sunucunun doğruladığı katalogla budanır (ağ yokken eski önbellekle değil).
+    if catalog then Shelf.pruneCovers(Shelf.series) end
+    if pending then Shelf.prunePendingCovers(lib.visiblePending(Shelf.pending, Shelf.series)) end
     for _, s in ipairs(Shelf.series or {}) do
         for _, v in ipairs(s.ciltler or {}) do
             if v.kapak and not Shelf.coverPath(v.slug) then
@@ -439,6 +539,7 @@ function Shelf.refreshNow()
         end
     end
     p:checkPluginVersion()
+    return catalog ~= nil
 end
 
 local function slugOf(book)

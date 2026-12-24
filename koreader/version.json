@@ -1,4 +1,4 @@
 {
-  "surum": "1.6.1",
-  "not": "Cihazda zaten olan ciltler (eklentiden önce, tarayıcıyla ya da OPDS ile indirilmiş, yeri ya da adı değişmiş) rafta artık indirilmiş görünür, ilerlemeleriyle. Kitapları taşımaya gerek yok."
+  "surum": "1.6.2",
+  "not": "KOReader her açıldığında katalog baştan alınmıyor: son yenileme kaydediliyor, yarım saat içinde ağa çıkılmıyor, sonrasında yalnızca değişen dosyalar iniyor. Kütüphane menüsüne \"Listeyi yenile\" eklendi."
 }

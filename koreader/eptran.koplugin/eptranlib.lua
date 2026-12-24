@@ -13,13 +13,15 @@ M.VERSION_URL = M.RAW_BASE .. "koreader/version.json"
 M.DEFAULT_WEB_BASE = "https://eptran-web-virid.vercel.app"
 -- Eklentinin sürümü. koreader/version.json'daki "surum" bundan büyükse kullanıcıya bir kez
 -- "yeni sürüm var" denir. Eklentiyi değiştiren her değişiklikte İKİSİ DE artırılır.
-M.PLUGIN_VERSION = "1.6.1"
+M.PLUGIN_VERSION = "1.6.2"
 M.REMOTE_PREFIX = "eptran://"
 -- Çevirisi bekleyen kitaplar (sıradakiler ve çevirisi sürenler): library'nin "bekleyenler" dalı.
 -- eptran'daki scripts/pending_books.py yazar; kapakların üstünde saat simgesi orada çizilir.
 M.PENDING_BASE = "https://raw.githubusercontent.com/" .. M.LIBRARY_REPO .. "/bekleyenler/"
 M.PENDING_URL = M.PENDING_BASE .. "bekleyenler.json"
 M.PENDING_PREFIX = M.REMOTE_PREFIX .. "bekleyen/"
+-- getJson'ın ikinci dönüşü: sunucu "değişmedi" dedi (HTTP 304), eldeki kopya geçerli.
+M.NOT_MODIFIED = "degismedi"
 M.MAX_SELECTED = 2000
 M.MAX_SUGGESTED = 4000
 M.CONTEXT_CHARS = 40
@@ -622,6 +624,15 @@ rafta indirilmemiş (bulut simgeli) görünüyordu. Bir epub'ın hangi cilt oldu
     bir cildiyle uyuyorsa (kimliği okunamayan eski KOReader sürümleri için). Dil şartı İngilizce
     aslın Türkçe cilt sanılmasını önler.
 ]]
+
+--- "az önce", "12 dk önce", "3 saat önce", "2 gün önce"
+function M.agoText(seconds)
+    local m = math.floor((tonumber(seconds) or 0) / 60)
+    if m < 1 then return "az önce" end
+    if m < 60 then return m .. " dk önce" end
+    if m < 48 * 60 then return math.floor(m / 60) .. " saat önce" end
+    return math.floor(m / (24 * 60)) .. " gün önce"
+end
 
 --- "eptran-knh-1-tr" -> "knh-1". Alanda birden çok kimlik olabilir (satır satır).
 function M.slugFromIdentifier(ids)
