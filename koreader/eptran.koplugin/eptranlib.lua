@@ -13,7 +13,7 @@ M.VERSION_URL = M.RAW_BASE .. "koreader/version.json"
 M.DEFAULT_WEB_BASE = "https://eptran-web-virid.vercel.app"
 -- Eklentinin sürümü. koreader/version.json'daki "surum" bundan büyükse kullanıcıya bir kez
 -- "yeni sürüm var" denir. Eklentiyi değiştiren her değişiklikte İKİSİ DE artırılır.
-M.PLUGIN_VERSION = "1.6.2"
+M.PLUGIN_VERSION = "1.6.3"
 M.REMOTE_PREFIX = "eptran://"
 -- Çevirisi bekleyen kitaplar (sıradakiler ve çevirisi sürenler): library'nin "bekleyenler" dalı.
 -- eptran'daki scripts/pending_books.py yazar; kapakların üstünde saat simgesi orada çizilir.
@@ -624,6 +624,32 @@ rafta indirilmemiş (bulut simgeli) görünüyordu. Bir epub'ın hangi cilt oldu
     bir cildiyle uyuyorsa (kimliği okunamayan eski KOReader sürümleri için). Dil şartı İngilizce
     aslın Türkçe cilt sanılmasını önler.
 ]]
+
+--[[
+KOReader'ın JSON okuyucusu null'u bir FONKSİYONA çevirir; ayar yazıcısı (dump) da onu dosyaya
+"function: 0x..." diye yazar ve dosya bir daha okunamaz: bütün ayarlar (indirme kaydı dahil)
+sıfırlanır. 1.5.0-1.6.2 arasında bekleyenler listesindeki "seri": null yüzünden her açılışta
+böyle oluyordu. Bu yüzden ağdan gelen her JSON buradan geçer: null alanlar atılır.
+]]
+function M.cleanJson(v)
+    local t = type(v)
+    if t == "table" then
+        for k, x in pairs(v) do v[k] = M.cleanJson(x) end
+        return v
+    end
+    if t == "string" or t == "number" or t == "boolean" then return v end
+    return nil
+end
+
+--- Yukarıdaki hatayla bozulmuş ayar dosyasının onarılmış metni; onarılacak bir şey yoksa nil.
+function M.repairSettings(text)
+    if type(text) ~= "string" then return nil end
+    local compile = loadstring or load
+    if compile(text) then return nil end
+    local fixed, n = text:gsub("(%] = )function: %w+,", "%1nil,")
+    if n > 0 and compile(fixed) then return fixed end
+    return nil
+end
 
 --- "az önce", "12 dk önce", "3 saat önce", "2 gün önce"
 function M.agoText(seconds)

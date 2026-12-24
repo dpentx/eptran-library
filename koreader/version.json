@@ -1,4 +1,4 @@
 {
-  "surum": "1.6.2",
-  "not": "KOReader her açıldığında katalog baştan alınmıyor: son yenileme kaydediliyor, yarım saat içinde ağa çıkılmıyor, sonrasında yalnızca değişen dosyalar iniyor. Kütüphane menüsüne \"Listeyi yenile\" eklendi."
+  "surum": "1.6.3",
+  "not": "Eklentinin ayar dosyası her açılışta bozulup sıfırlanıyordu; indirme kaydı ve katalog bu yüzden kayboluyordu. Düzeltildi, bozuk dosya da açılışta onarılır."
 }
