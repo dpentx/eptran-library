@@ -35,6 +35,7 @@ local T = require("ffi/util").template
 
 local lib = require("eptranlib")
 local Shelf = require("eptranshelf")
+local Reader = require("eptranreader")
 local Update = require("eptranupdate")
 local has_dispatcher, Dispatcher = pcall(require, "dispatcher")
 
@@ -107,6 +108,8 @@ function Eptran:init()
             }
         end)
     end
+    if self.ui.document then self:registerWho() end
+    self:sendQueuedSoon(5) -- ağ yokken yazılmış öneriler
     -- Eski sürümden kalan kapak önbelleği galeride görünmesin (bkz. Shelf.ensureCoverDir).
     pcall(Shelf.ensureCoverDir, false)
     -- Bookshelf rafı (Bookshelf yoksa hiçbir şey olmaz). Eklentiler ad sırasıyla yüklendiği
@@ -264,7 +267,7 @@ local function request(opts)
                 local ok, data = pcall(json.decode, body)
                 if ok and type(data) == "table" and type(data.error) == "string" then msg = data.error end
                 if type(msg) ~= "string" or #msg > 200 then msg = "" end
-                return false, T("HTTP %1 %2", code, msg)
+                return false, T("HTTP %1 %2", code, msg), code
             end
             return true, body, resp_headers and (resp_headers.etag or resp_headers.ETag)
         end
@@ -966,6 +969,13 @@ function Eptran:addToMainMenu(menu_items)
                 end,
             },
             {
+                text_func = function()
+                    local n = self:countSuggestions("gonderilecek")
+                    return n > 0 and T("Önerilerim (%1 gönderilecek)", n) or "Önerilerim"
+                end,
+                callback = function() self:showSuggestions() end,
+            },
+            {
                 text = "Düzeltme önermek için",
                 keep_menu_open = true,
                 callback = function()
@@ -992,6 +1002,14 @@ function Eptran:addToMainMenu(menu_items)
             {
                 text = "Ayarlar",
                 sub_item_table = {
+                    {
+                        text = "Sıradaki cildi önceden indir (Wi-Fi'de)",
+                        checked_func = function() return self:prefetchEnabled() end,
+                        callback = function()
+                            self.settings:saveSetting("onceden_indir", not self:prefetchEnabled())
+                            self.settings:flush()
+                        end,
+                    },
                     {
                         text_func = function() return T("İndirme klasörü: %1", self:downloadDir()) end,
                         keep_menu_open = true,
@@ -1109,21 +1127,7 @@ function Eptran:startSuggestion(hl)
             return
         end
         UIManager:close(dlg)
-        NetworkMgr:runWhenOnline(function()
-            local ok, res = withMessage("Gönderiliyor…", function()
-                return request{
-                    url = self:webBase() .. "/api/suggestions",
-                    method = "POST",
-                    body = json.encode(payload),
-                    headers = { ["Content-Type"] = "application/json", Accept = "application/json" },
-                }
-            end)
-            if ok then
-                notify("Gönderildi, teşekkürler ✓", 3)
-            else
-                notify(T("Gönderilemedi: %1", res or "?"))
-            end
-        end)
+        self:submitSuggestion(payload, chapter_title)
     end
 
     dlg = InputDialog:new{
@@ -1152,10 +1156,16 @@ end
 function Eptran:onCloseWidget()
     if self.ui.highlight and self.ui.highlight.removeFromHighlightDialog then
         self.ui.highlight:removeFromHighlightDialog(HIGHLIGHT_KEY)
+        self.ui.highlight:removeFromHighlightDialog(Reader.WHO_KEY)
     end
     if self.ui.removeFileDialogButtons then
         self.ui:removeFileDialogButtons(FILE_BUTTON_KEY)
     end
 end
+
+Reader.attach(Eptran, {
+    request = request, json = json, notify = notify, withMessage = withMessage, fileExists = fileExists,
+    ConfirmBox = ConfirmBox, Shelf = Shelf, makePath = util.makePath,
+})
 
 return Eptran

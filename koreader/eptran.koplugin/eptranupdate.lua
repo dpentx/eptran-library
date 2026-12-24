@@ -26,7 +26,8 @@ M.ZIP_URL = "https://github.com/dpentx/eptran-library/releases/download/koreader
 M.PREFIX = "eptran.koplugin/"
 M.STAGING = ".eptran-guncelleme"
 M.BACKUP = ".eptran.koplugin.yedek"
-M.REQUIRED = { "main.lua", "_meta.lua", "eptranlib.lua", "eptranshelf.lua", "eptranupdate.lua" }
+M.REQUIRED = { "main.lua", "_meta.lua", "eptranlib.lua", "eptranshelf.lua", "eptranreader.lua",
+    "eptranupdate.lua" }
 M.MAX_FILE = 2 * 1024 * 1024
 
 local function mode(path)
