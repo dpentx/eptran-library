@@ -11,7 +11,7 @@ except ImportError:
     from lupa import LuaRuntime
 D = sys.argv[1]
 L = LuaRuntime(unpack_returned_tuples=True)
-for f in ("main.lua", "eptranlib.lua", "_meta.lua", "eptranshelf.lua", "eptranupdate.lua"):
+for f in ("main.lua", "eptranlib.lua", "_meta.lua", "eptranshelf.lua", "eptranreader.lua", "eptranupdate.lua"):
     src = open(f"{D}/{f}", encoding="utf-8").read()
     ok, err = L.eval("function(s, n) local f, e = (loadstring or load)(s, n); return f ~= nil, e end")(src, f)
     assert ok, (f, err)
@@ -478,7 +478,8 @@ _root = _tf.mkdtemp(prefix="eptran-upd-")
 _plug = _os.path.join(_root, "plugins", "eptran.koplugin")
 _os.makedirs(_plug)
 for name, body in {"main.lua": "return 1", "_meta.lua": "return {}", "eptranlib.lua": 'local M={} M.PLUGIN_VERSION = "1.3.0" return M',
-                   "eptranshelf.lua": "return {}", "eptranupdate.lua": "return {}"}.items():
+                   "eptranshelf.lua": "return {}", "eptranreader.lua": "return {}",
+                   "eptranupdate.lua": "return {}"}.items():
     open(_os.path.join(_plug, name), "w").write(body)
 _g.PLUG = _plug
 import zipfile as _zf0
@@ -515,6 +516,7 @@ local NEW = {
   { "eptran.koplugin/eptranlib.lua", 'local M={} M.PLUGIN_VERSION = "1.3.1" return M' },
   { "eptran.koplugin/eptranshelf.lua", "return {}" },
   { "eptran.koplugin/eptranupdate.lua", "return {}" },
+  { "eptran.koplugin/eptranreader.lua", "return {}" },
   { "eptran.koplugin/../kotu.lua", "os.exit()" },
   { "baska/x.lua", "return 0" },
 }
@@ -1256,3 +1258,144 @@ NOW = NOW + 86400; boot(); draw(); assert(pops() == 2, "ertesi gün hatırlatır
 BODY[lib.VERSION_URL] = '{surum="99.1"}'; NOW = NOW + 60; boot(); draw(); assert(pops() == 3, "daha yeni sürüm hemen söylenir")
 """)
 print("eklenti sürüm bildirimi: testler geçti")
+
+# --- 1.7.0: Önerilerim, yeni cilt, önceden indirme, "Bu kimdi?" ---
+for _in, _want in {"Maomao’nun": "Maomao", "“Jinshi,": "Jinshi", "Ah-Duo Hanım’a": "Ah-Duo Hanım", "Şikyou’yu": "Şikyou",
+                   " Büyük Lin’le ": "Büyük Lin", "Hanım": None, "a": None, "123": None, "...": None,
+                   "bir iki üç dört beş": None}.items():
+    L.globals().NM = _in
+    assert t("return lib.cleanName(NM)") == _want, (_in, t("return lib.cleanName(NM)"))
+assert t('return lib.isWholeName("", "’nun"), lib.isWholeName("", "dsay"), lib.isWholeName("", ""), lib.isWholeName("Ka", ""), '
+         'lib.isWholeName("“", "."), lib.isWholeName(nil, nil), lib.isWholeName("Ö", "")') == (True, False, True, False, True, True, False)
+_real = {}
+import glob as _glob
+for _f in _glob.glob(_os.path.join(_os.path.dirname(_os.path.abspath(D)), "..", "kusuriya", "*", "ozet.json")):
+    _real[_os.path.basename(_os.path.dirname(_f))] = _json.load(open(_f, encoding="utf-8"))
+L.globals().OZET = L.table_from({k: L.table_from({"karakterler": L.table_from(v["karakterler"])}) for k, v in _real.items()})
+L.globals().SER = L.table_from([L.table_from({"klasor": "k", "ciltler": L.table_from([L.table_from({"slug": k}) for k in _real])})])
+_pr = lambda slug, name: t(f"""local out = {{}} for _, c in ipairs(lib.priorCharacters(SER, "{slug}", "{name}", function(s)
+  return lib.parseCharacters(OZET[s]) end)) do for _, k in ipairs(c.kisiler) do out[#out + 1] = c.cilt .. ":" .. k.ad end end
+  return table.concat(out, "|")""")
+assert _pr("knh-1", "Jinshi") == "", "ilk ciltte önceki tanım yok"
+assert _pr("knh-02", "Jinshi") == "1:Jinshi" and _pr("knh-11", "Jinshi") == "2:Jinshi|1:Jinshi"
+assert _pr("knh-11", "Gyokuyou Hanım").startswith("2:Gyokuyou")
+assert "11:" not in _pr("knh-11", "Lakan") and _pr("knh-15", "Yokboyle") == ""
+
+L9.execute(r"""
+local P = package.loaded
+local function find(pat) for i = #SHOWN, 1, -1 do if (SHOWN[i].text or ""):find(pat, 1, true) then return SHOWN[i] end end end
+P["json"].encode = function() return "GOVDE" end
+P["ui/uimanager"].show = function(_, w) SHOWN[#SHOWN + 1] = w end
+POSTS, REPLY = 0, nil
+local old = P["socket.http"].request
+P["ltn12"].source.string = function() end
+P["socket.http"].request = function(q)
+  if q.method == "POST" then POSTS = POSTS + 1
+    if not REPLY then return nil, "timeout" end
+    q.sink(REPLY[2]); return 1, REPLY[1], {} end
+  if q.url:find("status%?ids=") then ASKED = q.url; q.sink(STATUS); return 1, 200, {} end
+  return old(q) end
+BODY[lib.VERSION_URL] = '{surum="1.0.0"}'
+local function sug(a, b) return { sourceKey = "knh-1", chapterIndex = 0, selectedText = a, suggestedText = b } end
+
+-- çevrimdışı: kaydedilir, istek gitmez, Wi-Fi sorulmaz; KOReader kapanıp açılınca durur
+SHOWN = {}; saved.oneriler = nil; ONLINE = false; boot(); WIFI = 0
+inst:submitSuggestion(sug("a", "b"), "Bölüm 1"); inst:submitSuggestion(sug("c", "d"), "Bölüm 2")
+assert(POSTS == 0 and WIFI == 0 and find("bağlantı gelince") and inst:countSuggestions("gonderilecek") == 2)
+boot(); assert(inst:sendQueued() == 0 and POSTS == 0)
+-- bağlı ama sunucu yok / meşgul: sırada kalır, ilk hatada durur
+ONLINE = true; inst:sendQueued(); assert(POSTS == 1 and inst:countSuggestions("gonderilecek") == 2)
+REPLY = { 429, "{}" }; inst:sendQueued(); assert(POSTS == 2 and inst:countSuggestions("gonderilecek") == 2)
+-- bağlantı gelince (olay) ikisi de gider, bir kez
+REPLY = { 201, '{ok=true,id="kimlik-0001"}' }; queue = {}
+inst:onNetworkConnected(); queue[1](); queue = {}
+assert(POSTS == 4 and inst:countSuggestions("pending") == 2 and find("Bekleyen 2 önerin gönderildi"))
+assert(saved.oneriler[1].istek == nil and saved.oneriler[1].id == "kimlik-0001" and saved.oneriler[1].once == "c")
+inst:onNetworkConnected(); assert(#queue == 0, "bekleyen yoksa iş yok")
+-- kabul edilmeyen öneri yeniden denenmez, nedeni durur
+REPLY = { 404, '{error="bölüm bulunamadı"}' }; inst:submitSuggestion(sug("e", "f"), "B")
+assert(saved.oneriler[1].durum == "hata" and saved.oneriler[1].hata:find("HTTP") and inst:sendQueued() == 0)
+-- durum: birleşince bir kez söylenir
+saved.oneriler[3].id = "kimlik-0002"
+STATUS = '{{id="kimlik-0001",status="merged"},{id="kimlik-0002",status="pr_open"}}'
+SHOWN = {}; inst:backgroundSync()
+assert(ASKED:find("kimlik%-0001,kimlik%-0002") and find("1 önerin kütüphaneye girdi"))
+SHOWN = {}; inst:backgroundSync(); assert(#SHOWN == 0 and not ASKED:find("0001"))
+inst:showSuggestions(); assert(#LIST == 3 and LIST[1].mandatory == "gönderilemedi" and LIST[2].mandatory == "kütüphanede ✓"
+  and LIST[3].mandatory == "onay bekliyor" and LIST[3].text == "a → b")
+LIST[1].callback(); assert(SHOWN[#SHOWN].ok_text == "Sil"); inst.closeMenus = function() end
+SHOWN[#SHOWN].ok_callback(); assert(#saved.oneriler == 2)
+local many = {}; for i = 1, 130 do many[i] = { durum = i == 130 and "gonderilecek" or "merged" } end
+assert(#lib.trimSuggestions(many) == 101, "gönderilmemiş öneri atılmaz")
+
+-- yeni cilt: ilk çalışmada susar, sonra yalnızca yeni geleni bir kez söyler
+saved.bilinen_ciltler = nil; saved.books = {}; SHOWN = {}
+NOW = NOW + 3600; boot(); draw(); assert(not find("Yeni cilt") and saved.bilinen_ciltler["knh-2"])
+NOW = NOW + 3600; ETAG[lib.CATALOG_URL] = "yeni"
+BODY[lib.CATALOG_URL] = '{seriler={{klasor="k",ad="S",ciltler={{slug="knh-1",epub="e",baslik="Vol 1"},{slug="knh-2",epub="u2",baslik="Vol 2"},{slug="knh-3",epub="e",baslik="Vol 3"}}}}}'
+local base = lib.RAW_BASE .. "k/"
+BODY[base .. "knh-1/ozet.json"] = '{karakterler={Jinshi="Güzel hadım.",["Gyokuyou Hanım"]="Eş."}}'
+BODY[base .. "knh-2/ozet.json"] = '{karakterler={Jinshi="Spoiler."}}'
+boot(); draw(); assert(find("Yeni cilt yayımlandı") and find("• Vol 3") and saved.karakter_knh_1 == nil)
+assert(saved["karakter_knh-1"].Jinshi == "Güzel hadım.", "karakterler saklandı")
+SHOWN = {}; NOW = NOW + 3600; boot(); draw(); assert(not find("Yeni cilt"))
+
+-- önceden indirme
+local forks = {}
+P["ffi/util"].runInSubProcess = function(f) forks[#forks + 1] = f; return #forks end
+DONE_PID = false
+P["ffi/util"].isSubProcessDone = function() return DONE_PID end
+P["device"] = { isAndroid = function() return false end }
+inst.ui.document = { file = "/k/knh-1_tr.epub", getPageCount = function() return 100 end }
+inst.downloadDir = function() return "/k" end
+saved.release_cache = { ["knh-2"] = { size = 7, updated_at = "Z", url = "u2" } }; inst.release_map = nil
+queue = {}; inst:onPageUpdate(50); assert(#queue == 0)
+inst:onPageUpdate(90); inst:onPageUpdate(91); assert(#queue == 1, "bir kez")
+queue[1](); assert(#forks == 1 and #SHOWN == 0, "ayrı süreçte, pencere açmadan")
+queue[2](); assert(#queue == 3, "bitmedi: yeniden bakılır")
+assert(inst:prefetchNext("knh-1") == false, "aynı anda bir indirme")
+BODY.u2 = "return"; local real_open = io.open
+io.open = function(p) FILES[p] = 7; return { write = function() end, close = function() end } end
+forks[1](); io.open = real_open
+assert(FILES["/k/knh-2_tr.epub.hazir"] and not FILES["/k/knh-2_tr.epub"])
+saved.books = {}; SAVED = nil; inst.saveBook = function(_, s, i) SAVED = i; saved.books[s] = i end
+DONE_PID = true; queue[3]()
+assert(FILES["/k/knh-2_tr.epub"] and SAVED.updated_at == "Z" and not FILES["/k/knh-2_tr.epub.hazir"])
+assert(inst:prefetchNext("knh-1") == false and #forks == 1, "cihazda olan inmez")
+FILES["/k/knh-2_tr.epub"] = nil; saved.books = {}
+saved.onceden_indir = false; assert(inst:prefetchNext("knh-1") == false); saved.onceden_indir = nil
+-- Android'de mobil veride inmez
+P["device"].isAndroid = function() return true end
+P["android"] = { getNetworkInfo = function() return 1, 2 end }; P["ffi"] = { C = { ANETWORK_WIFI = 1 } }
+assert(inst:prefetchNext("knh-1") == false and #forks == 1, "mobil veri")
+P["android"].getNetworkInfo = function() return 1, 1 end
+BODY.u2 = nil; DONE_PID = true; queue = {}
+assert(inst:prefetchNext("knh-1") == true and #forks == 2); forks[2](); queue[1]()
+assert(not FILES["/k/knh-2_tr.epub"] and not FILES["/k/knh-2_tr.epub.arka"], "başarısız indirme iz bırakmaz")
+
+-- Bu kimdi?: önceki cilt + okunan yere kadar; ileriden ve başka kelimeden sonuç yok
+P["ui/widget/textviewer"] = { new = function(_, o) return o end }
+inst.ui.document = { file = "/k/knh-2_tr.epub", getCurrentPage = function() return 20 end,
+  getPageFromXPointer = function(_, x) return x end,
+  findAllText = function(_, q) QUERY = q; return {
+    { start = 3, matched_text = "Jinshi", prev_text = "hadım", next_text = ", gülümsedi" },
+    { start = 5, matched_text = "Jinshi", matched_word_suffix = "ka" },
+    { start = 20, matched_text = "Jinshi", matched_word_suffix = "’nin" },
+    { start = 21, matched_text = "Jinshi", next_text = "ÖLDÜ" } } end }
+inst.ui.toc = { getTocTitleByPage = function(_, x) return "Bölüm " .. x end }
+SHOWN = {}; inst:whoIs("“Jinshi’nin")
+local w = SHOWN[#SHOWN]
+assert(w.title == "Jinshi" and QUERY == "Jinshi")
+assert(w.text:find("Cilt 1'e göre:\nJinshi: Güzel hadım.", 1, true) and w.text:find("2 kez geçiyor", 1, true), w.text)
+assert(w.text:find("Bölüm 3, s. 3\n  …hadım Jinshi, gülümsedi…", 1, true) and w.text:find("Jinshi’nin…", 1, true))
+assert(not w.text:find("Spoiler") and not w.text:find("ÖLDÜ"), "spoiler yok")
+-- düğmeler: sözlük penceresi ve seçim menüsü, yalnızca eptran kitabında
+local spec, btn
+inst.ui.dictionary = { addToDictButtons = function(_, s) spec = s end }
+inst.ui.highlight = { addToHighlightDialog = function(_, _, f) btn = f end }
+inst:registerWho()
+assert(spec.show_func({ word = "Jinshi" }) and not spec.show_func({ word = "..." }))
+assert(btn({ selected_text = { text = "Jinshi" } }).show_in_highlight_dialog_func())
+inst.ui.document.file = "/x/Hobbit.epub"; assert(not spec.show_func({ word = "Jinshi" }))
+""")
+print("önerilerim, yeni cilt, önceden indirme, bu kimdi: testler geçti")

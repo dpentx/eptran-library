@@ -22,6 +22,14 @@ KOReader içinden eptran kütüphanesini kullanmak için.
   durumlarıyla ("sırada: 2.", "çevriliyor") görünür. Bookshelf rafında kapaklarının üstünde saat
   vardır. Dokununca durumunu söyler; yayımlanınca normal cilt olarak gelir. Bir cildi bitirdiğinde
   sıradaki cilt henüz yayımlanmadıysa ama çevirisi bekliyorsa bunu da söyler.
+- **Önerilerim:** bu cihazdan gönderdiğin düzeltmeler ve durumları (gönderildi, onay bekliyor,
+  kütüphanede, kabul edilmedi). Ağ yokken yazılan öneri saklanır, bağlantı gelince kendiliğinden gider.
+- **Bu kimdi?:** bir ada basılı tutunca (sözlük penceresinde ya da seçim menüsünde) o kişinin önceki
+  ciltlerdeki tanımını ve bu ciltte **okuduğun yere kadar** geçtiği yerleri gösterir. İleriden bir şey
+  göstermez; okuduğun cildin özetindeki tanım da kullanılmaz.
+- **Yeni cilt:** kütüphaneye yeni cilt girince bir kez haber verir.
+- **Önceden indirme:** cildin %90'ına gelince sıradaki cilt Wi-Fi'de arka planda iner (Ayarlar'dan
+  kapatılır; mobil veride inmez).
 - **Bookshelf rafı:** [Bookshelf](https://github.com/AndyHazz/bookshelf.koplugin) kuruluysa
   eptran kütüphanesi orada kapaklı, serili bir raf olarak eklenebilir (aşağıya bak).
 - **Eklenti sürümü:** KOReader açılıp raf ilk görününce yeni sürüme bakar ve haber verir
@@ -130,4 +138,5 @@ Release'e yüklemeden önce iş akışı da bu testleri çalıştırır.
   contextBefore, contextAfter, suggestedText, note}`. `chapterIndex`, epub içindekiler
   listesindeki üst düzey sıradır (0 tabanlı) ve kütüphanedeki `NNN.txt` = `chapterIndex + 1`.
 
-Kod: `eptranlib.lua` KOReader'a bağımsız mantık (test edilebilir), `main.lua` arayüz ve ağ.
+Kod: `eptranlib.lua` KOReader'a bağımsız mantık (test edilebilir), `main.lua` arayüz ve ağ, `eptranreader.lua` öneri kuyruğu,
+önceden indirme ve "Bu kimdi?".

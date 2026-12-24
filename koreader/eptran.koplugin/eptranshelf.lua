@@ -606,10 +606,56 @@ function Shelf.refreshNow()
             end
         end
     end
-    if catalog then Shelf.announceUpdates(p) end
+    if catalog then
+        Shelf.fetchCharacters(p, catalog == "yeni")
+        Shelf.announceNew(p)
+        Shelf.announceUpdates(p)
+    end
+    if p.backgroundSync then
+        local oks, serr = pcall(p.backgroundSync, p)
+        if not oks then logger.warn("eptran: öneriler eşitlenemedi:", serr) end
+    end
     Shelf.version_checked = true
     p:checkPluginVersion()
     return catalog ~= nil
+end
+
+--- Ciltlerin karakter tanımları (ozet.json): "Bu kimdi?" ağ yokken de çalışsın diye saklanır.
+function Shelf.fetchCharacters(p, all)
+    for _, s in ipairs(Shelf.series or {}) do
+        for _, v in ipairs(s.ciltler or {}) do
+            local key = "karakter_" .. v.slug
+            if s.klasor and s.klasor:match("^[%w%-_]+$") and (all or p.settings:readSetting(key) == nil) then
+                Shelf.fetchCached(p, lib.RAW_BASE .. s.klasor .. "/" .. v.slug .. "/ozet.json", key,
+                    lib.parseCharacters)
+            end
+        end
+    end
+    p.settings:flush()
+end
+
+--- Kütüphaneye yeni giren ciltleri bir kez haber verir. İlk çalışmada yalnızca bilinenleri kaydeder.
+function Shelf.announceNew(p)
+    if not p.notifyNewVolumes then return end
+    local known = p.settings:readSetting("bilinen_ciltler")
+    local first = type(known) ~= "table"
+    if first then known = {} end
+    local fresh, changed = {}, first
+    local books = p:books()
+    for _, s in ipairs(Shelf.series or {}) do
+        for _, v in ipairs(s.ciltler or {}) do
+            if not known[v.slug] then
+                known[v.slug], changed = true, true
+                local info = books[v.slug]
+                if not first and not (info and fileExists(info.path)) then fresh[#fresh + 1] = v end
+            end
+        end
+    end
+    if changed then
+        p.settings:saveSetting("bilinen_ciltler", known)
+        p.settings:flush()
+    end
+    if #fresh > 0 then p:notifyNewVolumes(fresh) end
 end
 
 --- Cihazdaki ciltlerin yeni sürümünü, her sürüm için BİR KEZ, haber verir.

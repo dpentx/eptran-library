@@ -13,7 +13,7 @@ M.VERSION_URL = M.RAW_BASE .. "koreader/version.json"
 M.DEFAULT_WEB_BASE = "https://eptran-web-virid.vercel.app"
 -- Eklentinin sürümü. koreader/version.json'daki "surum" bundan büyükse kullanıcıya bir kez
 -- "yeni sürüm var" denir. Eklentiyi değiştiren her değişiklikte İKİSİ DE artırılır.
-M.PLUGIN_VERSION = "1.6.6"
+M.PLUGIN_VERSION = "1.7.0"
 M.REMOTE_PREFIX = "eptran://"
 -- Çevirisi bekleyen kitaplar (sıradakiler ve çevirisi sürenler): library'nin "bekleyenler" dalı.
 -- eptran'daki scripts/pending_books.py yazar; kapakların üstünde saat simgesi orada çizilir.
@@ -764,6 +764,147 @@ function M.adoptLocal(series_list, books, found, releases, exists)
         end
     end
     return out
+end
+
+-- ---------------------------------------------------------------------------
+-- Önerilerim ve "Bu kimdi?" (bkz. eptranreader.lua)
+-- ---------------------------------------------------------------------------
+
+M.SUGGESTION_LABEL = {
+    gonderilecek = "gönderilecek",
+    pending = "gönderildi",
+    pr_open = "onay bekliyor",
+    merged = "kütüphanede ✓",
+    rejected = "kabul edilmedi",
+    hata = "gönderilemedi",
+}
+M.SUGGESTIONS_KEEP = 100
+
+--- En yeni SUGGESTIONS_KEEP öneri kalır; henüz gönderilmemiş olan hiç atılmaz.
+function M.trimSuggestions(list)
+    local out = {}
+    for i, o in ipairs(list) do
+        if i <= M.SUGGESTIONS_KEEP or o.durum == "gonderilecek" then out[#out + 1] = o end
+    end
+    return out
+end
+
+local TITLES = {}
+for _, w in ipairs{ "Hanım", "Bey", "Efendi", "Prens", "Prenses", "İmparator", "İmparatoriçe", "Doktor",
+                    "Usta", "Eş", "Leydi", "Lord" } do TITLES[w] = true end
+function M.isTitle(word) return TITLES[word] == true end
+
+--- Seçimden ad: "“Maomao’nun" -> "Maomao". Ad olamayacak kadar uzunsa ya da harf yoksa nil.
+function M.cleanName(text)
+    if type(text) ~= "string" then return nil end
+    -- Çok baytlı işaretler karakter sınıfına konamaz: önce düz karşılığına çevrilir.
+    local s = text:gsub("’", "'"):gsub("‘", "'"):gsub("“", '"'):gsub("”", '"'):gsub("…", ".")
+        :gsub("\194\160", " "):gsub("%s+", " ")
+    s = s:gsub("^[%s%p]+", "")
+    s = s:gsub("'.*$", ""):gsub("[%s%p]+$", "")
+    local _, spaces = s:gsub(" ", "")
+    local n = M.utf8Len(s)
+    if n < 2 or n > 40 or spaces > 3 or not s:find("[%a\128-\255]") then return nil end
+    if M.isTitle(s) then return nil end
+    return s
+end
+
+--- Eşleşme adın tamamı mı: "Lin" araması "Lindsay"ı değil "Lin’in"i bulsun.
+function M.isWholeName(prefix, suffix)
+    prefix, suffix = prefix or "", suffix or ""
+    if prefix:find("[%a\128-\255]$") then
+        local tail = prefix:sub(-3)
+        if tail ~= "“" and tail ~= "‘" and tail ~= "’" and tail ~= "—" then return false end
+    end
+    if suffix == "" or suffix:find("^[%s%p]") then return true end
+    local head = suffix:sub(1, 3)
+    return head == "’" or head == "‘" or head == "”" or head == "…" or head == "—"
+end
+
+function M.joinContext(item)
+    local before, after = item.prev_text or "", item.next_text or ""
+    if before ~= "" and not before:find("%s$") then before = before .. " " end
+    if after ~= "" and not after:find("^[%s%p]") then after = " " .. after end
+    return (M.trim(before .. (item.matched_word_prefix or "") .. (item.matched_text or "")
+        .. (item.matched_word_suffix or "") .. after):gsub("%s+", " "))
+end
+
+--- Karakter tablosunda { ad = tanım } adı bulur: önce tam ad, sonra adı bir kelimesi olarak taşıyan
+--- (en çok 3). "Gyokuyou Hanım" seçilince "Gyokuyou" da denenir. Döner: { { ad, tanim } }.
+function M.findCharacter(map, name)
+    if type(map) ~= "table" then return {} end
+    if type(map[name]) == "string" then return { { ad = name, tanim = map[name] } } end
+    local out = {}
+    for ad, tanim in pairs(map) do
+        if type(ad) == "string" and type(tanim) == "string"
+                and (" " .. ad .. " "):find(" " .. name .. " ", 1, true) then
+            out[#out + 1] = { ad = ad, tanim = tanim }
+        end
+    end
+    table.sort(out, function(a, b) return a.ad < b.ad end)
+    while #out > 3 do table.remove(out) end
+    if #out == 0 then
+        local first = name:match("^(%S+) ")
+        if first and not M.isTitle(first) then return M.findCharacter(map, first) end
+    end
+    return out
+end
+
+--- Aynı serinin ÖNCEKİ ciltlerindeki tanımlar, yeniden eskiye en çok 2 cilt. Okunan cildin kendi
+--- tanımı kullanılmaz: cildin sonunu ele verir. get(slug) -> { ad = tanım } ya da nil.
+function M.priorCharacters(series_list, slug, name, get)
+    local _, s = M.findVolume(series_list, slug)
+    local n = trailingNumber(slug)
+    if not (s and n) then return {} end
+    local vols = {}
+    for _, v in ipairs(s.ciltler) do
+        local k = trailingNumber(v.slug)
+        if k and k < n then vols[#vols + 1] = { slug = v.slug, n = k } end
+    end
+    table.sort(vols, function(a, b) return a.n > b.n end)
+    local out = {}
+    for _, v in ipairs(vols) do
+        local hits = M.findCharacter(get(v.slug), name)
+        if #hits > 0 then out[#out + 1] = { cilt = v.n, kisiler = hits } end
+        if #out == 2 then break end
+    end
+    return out
+end
+
+--- ozet.json'dan { ad = tanım }; karakter yoksa boş tablo, dosya beklenen biçimde değilse nil.
+function M.parseCharacters(data)
+    if type(data) ~= "table" then return nil end
+    local out = {}
+    for ad, tanim in pairs(type(data.karakterler) == "table" and data.karakterler or {}) do
+        if type(ad) == "string" and type(tanim) == "string" then out[ad] = tanim end
+    end
+    return out
+end
+
+function M.whoText(prior, seen)
+    local t = {}
+    for _, c in ipairs(prior) do
+        t[#t + 1] = "Cilt " .. c.cilt .. "'e göre:"
+        for _, k in ipairs(c.kisiler) do t[#t + 1] = k.ad .. ": " .. k.tanim end
+        t[#t + 1] = ""
+    end
+    local function line(m)
+        return "• " .. (m.bolum and (m.bolum .. ", ") or "") .. "s. " .. m.sayfa .. "\n  …" .. m.metin .. "…"
+    end
+    if #seen == 0 then
+        t[#t + 1] = "Bu ciltte buraya kadar geçmiyor."
+    else
+        t[#t + 1] = "Bu ciltte buraya kadar " .. #seen .. " kez geçiyor. İlk geçtiği yerler:"
+        for i = 1, math.min(3, #seen) do t[#t + 1] = line(seen[i]) end
+        if #seen > 3 then
+            t[#t + 1] = ""
+            t[#t + 1] = "En son:"
+            t[#t + 1] = line(seen[#seen])
+        end
+    end
+    t[#t + 1] = ""
+    t[#t + 1] = "Okuduğun yerden sonrası gösterilmez."
+    return table.concat(t, "\n")
 end
 
 return M
