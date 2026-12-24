@@ -319,6 +319,22 @@ function Eptran:cachedPending()
     return Shelf.pending
 end
 
+--- Bookshelf rafında seri klasörüne uzun basınca: kaç cilt yayımlandı, kaçı cihazda, kaçı bekliyor.
+function Eptran:seriesDialog(rec)
+    local published, here, waiting = 0, 0, 0
+    for _, b in ipairs(rec.books or {}) do
+        if b.eptran_pending then
+            waiting = waiting + 1
+        else
+            published = published + 1
+            if type(b.filepath) == "string" and not b.filepath:find("^eptran://") then here = here + 1 end
+        end
+    end
+    local text = (rec.title or "") .. "\n\n" .. T("%1 cilt yayımlandı, %2 tanesi cihazda.", published, here)
+    if waiting > 0 then text = text .. "\n" .. T("%1 cildin çevirisi bekliyor.", waiting) end
+    UIManager:show(InfoMessage:new{ text = text .. "\n\nDokununca ciltler açılır." })
+end
+
 --- Bekleyen bir kitaba dokununca: başlık, yazar ve durum.
 function Eptran:pendingDialog(p)
     local text = p.baslik

@@ -13,7 +13,7 @@ M.VERSION_URL = M.RAW_BASE .. "koreader/version.json"
 M.DEFAULT_WEB_BASE = "https://eptran-web-virid.vercel.app"
 -- Eklentinin sürümü. koreader/version.json'daki "surum" bundan büyükse kullanıcıya bir kez
 -- "yeni sürüm var" denir. Eklentiyi değiştiren her değişiklikte İKİSİ DE artırılır.
-M.PLUGIN_VERSION = "1.5.0"
+M.PLUGIN_VERSION = "1.6.0"
 M.REMOTE_PREFIX = "eptran://"
 -- Çevirisi bekleyen kitaplar (sıradakiler ve çevirisi sürenler): library'nin "bekleyenler" dalı.
 -- eptran'daki scripts/pending_books.py yazar; kapakların üstünde saat simgesi orada çizilir.
@@ -262,6 +262,7 @@ function M.shelfRecords(series_list, opts)
                 cover_image_path = cover(v.slug),
                 format = "EPUB",
                 eptran_slug = v.slug,
+                eptran_series = M.seriesKey(s),
                 eptran_state = state,
             }
             if state == "guncelleme" then
@@ -292,6 +293,7 @@ function M.shelfRecords(series_list, opts)
             cover_image_path = pending_cover(p.slug),
             format = "EPUB",
             eptran_pending = p.slug,
+            eptran_series = s and M.seriesKey(s) or nil,
             status = "unread", read_status = "unread",
             book_pct = 0, percent_finished = 0,
         }
@@ -502,6 +504,112 @@ function M.buildSuggestion(args)
         suggestedText = suggested,
         note = args.note or "typo",
     }
+end
+
+--[[
+Bookshelf rafı seri seri (eklenti 1.6.0). Raf "fetch" kipinde: üst düzeyde her seri bir klasör
+(Bookshelf'te seri kutusu), dokununca o serinin ciltleri (yayımlanmış ve bekleyen) cilt sırasıyla
+açılır. Tek cildi olan seri klasör değil, o cildin kendisi olarak durur (MangaDex rafındaki gibi).
+Serisi bilinmeyen bekleyen kitaplar üst düzeyde, klasörlerden sonra durur. Raf düzenleyicideki
+"Görünüm: bütün ciltler" eski düz listeyi verir.
+]]
+
+--- Serinin kalıcı anahtarı (klasör adı; yoksa görünen adı).
+function M.seriesKey(s)
+    return s and (s.klasor or s.ad) or nil
+end
+
+local function recordNumber(r)
+    return tonumber(r.series_num) or math.huge
+end
+
+local function byNumber(a, b)
+    local x, y = recordNumber(a), recordNumber(b)
+    if x ~= y then return x < y end
+    return M.naturalLess(a.title or "", b.title or "")
+end
+
+local function byTitle(a, b)
+    return M.naturalLess((a.title or ""):lower(), (b.title or ""):lower())
+end
+
+--- Bir serinin ciltleri (yayımlanmış ve bekleyen), cilt sırasıyla.
+function M.seriesMembers(records, key)
+    local out = {}
+    for _, r in ipairs(records or {}) do
+        if r.eptran_series ~= nil and r.eptran_series == key then out[#out + 1] = r end
+    end
+    table.sort(out, byNumber)
+    return out
+end
+
+--- Üst düzey: seri klasörleri (ada göre), ardından serisiz kitaplar (başlığa göre).
+function M.seriesFolders(records, series_list)
+    local folders, loose, seen = {}, {}, {}
+    for _, s in ipairs(series_list or {}) do
+        local key = M.seriesKey(s)
+        if key and not seen[key] then
+            seen[key] = true
+            local books = M.seriesMembers(records, key)
+            if #books == 1 then
+                loose[#loose + 1] = books[1]
+            elseif #books > 1 then
+                local name = s.kisa_ad or s.ad or key
+                local cover
+                for _, b in ipairs(books) do
+                    if b.cover_image_path then cover = b.cover_image_path; break end
+                end
+                folders[#folders + 1] = {
+                    is_folder = true, series = true,
+                    id = "eptran-seri:" .. key,
+                    filepath = M.REMOTE_PREFIX .. "seri/" .. key,
+                    title = name, display_title = name, label = name,
+                    author = books[1].author, authors = books[1].authors,
+                    series_name = name,
+                    cover_image_path = cover,
+                    books = books, book_count = #books,
+                    eptran_series = key,
+                    drill = { label = name, eptran_series = key },
+                }
+            end
+        end
+    end
+    for _, r in ipairs(records or {}) do
+        if r.eptran_series == nil or not seen[r.eptran_series] then loose[#loose + 1] = r end
+    end
+    table.sort(folders, byTitle)
+    table.sort(loose, byTitle)
+    for _, r in ipairs(loose) do folders[#folders + 1] = r end
+    return folders
+end
+
+--- Düz görünüm: seri sırası (katalogdaki), seri içinde cilt sırası; serisizler sonda.
+function M.flatOrder(records, series_list)
+    local rank = {}
+    for i, s in ipairs(series_list or {}) do
+        local key = M.seriesKey(s)
+        if key and not rank[key] then rank[key] = i end
+    end
+    local out = {}
+    for i, r in ipairs(records or {}) do out[i] = r end
+    table.sort(out, function(a, b)
+        local x = a.eptran_series and rank[a.eptran_series] or math.huge
+        local y = b.eptran_series and rank[b.eptran_series] or math.huge
+        if x ~= y then return x < y end
+        if x == math.huge then return byTitle(a, b) end
+        return byNumber(a, b)
+    end)
+    return out
+end
+
+--- Sayfalama: items[offset+1 .. offset+limit] ve toplam.
+function M.page(items, offset, limit)
+    offset = math.max(0, math.floor(tonumber(offset) or 0))
+    local last = #items
+    if tonumber(limit) then last = math.min(last, offset + math.floor(limit)) end
+    local out = {}
+    for i = offset + 1, last do out[#out + 1] = items[i] end
+    return out, #items
 end
 
 return M

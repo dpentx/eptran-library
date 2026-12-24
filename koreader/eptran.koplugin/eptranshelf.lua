@@ -2,9 +2,11 @@
 eptran kütüphanesini Bookshelf eklentisinde bir RAF olarak gösterir.
 
 Bookshelf (github.com/AndyHazz/bookshelf.koplugin) diğer eklentilerin kendi raflarını
-eklemesine izin verir (SOURCE_API sürüm 1, "list" kipi). Okur Bookshelf'te yeni bir raf
-ekleyip kaynak olarak "eptran kütüphanesi"ni seçince bütün ciltler kapaklarıyla, seri adı
-ve cilt numarasıyla görünür:
+eklemesine izin verir (SOURCE_API sürüm 1). Okur Bookshelf'te yeni bir raf ekleyip kaynak olarak
+"eptran kütüphanesi"ni seçince her seri tek bir klasör (seri kutusu) olarak görünür; dokununca
+ciltleri kapaklarıyla, cilt sırasıyla açılır. Raf "fetch" kipinde: sırayı ve grupları eklenti
+verir (eskiden "list" kipindeydi, bütün ciltler tek düzlemde başlığa göre diziliyordu; başka
+seriler gelince karışacaktı). Raf düzenleyicide "Görünüm: bütün ciltler" düz listeyi verir.
 
   - İndirilmiş cilt gerçek dosyasıyla gelir; ilerlemeyi Bookshelf kendisi okur.
   - İndirilmemiş cilt "eptran://<slug>" olarak gelir; dokununca (ikinci dokunuş) indirilir
@@ -163,6 +165,19 @@ function Shelf.changed()
     end
 end
 
+--- Rafın bir düzeyi: üst düzeyde seri klasörleri, bir serinin içinde ciltleri; düz görünümde
+--- (source.duz) bütün ciltler seri ve cilt sırasıyla.
+function Shelf.level(source, drill)
+    local recs = Shelf.records()
+    if type(source) == "table" and source.duz then
+        return lib.flatOrder(recs, Shelf.series)
+    end
+    if type(drill) == "table" and drill.eptran_series then
+        return lib.seriesMembers(recs, drill.eptran_series)
+    end
+    return lib.seriesFolders(recs, Shelf.series)
+end
+
 function Shelf.records()
     Shelf.loadCached()
     local p = Shelf.plugin
@@ -301,8 +316,33 @@ function Shelf.spec()
         shelf_name = function() return "eptran" end,
         available = function() return Shelf.plugin ~= nil end,
         remote_prefix = lib.REMOTE_PREFIX,
-        sort_default = { { key = "title", reverse = false } },
-        list = function() return Shelf.records() end,
+        -- Seri klasörleri eklentinin; Bookshelf üst düzeydeki kitapları adlarına göre ayrıca kutulamasın.
+        own_series = true,
+        spines = true,
+        fetch = function(source, drill, offset, limit)
+            return lib.page(Shelf.level(source, drill), offset, limit)
+        end,
+        open_folder = function(rec) return rec.drill end,
+        folder_info = function(rec)
+            if Shelf.plugin then Shelf.plugin:seriesDialog(rec) end
+        end,
+        empty = function(source, drill)
+            if Shelf.series then return "Burada kitap yok", "Rafı aşağı çekip yenileyebilirsin." end
+            if Shelf.refreshing then return "eptran kütüphanesi", "Katalog yükleniyor…", { loading = true } end
+            return "eptran kütüphanesi", "Katalog alınamadı. Ağa bağlanıp rafı aşağı çekerek yenile."
+        end,
+        editor_rows = function()
+            return { { {
+                text = function(d)
+                    return (d.source and d.source.duz) and "Görünüm: bütün ciltler" or "Görünüm: seriler"
+                end,
+                callback = function(d, done)
+                    d.source = d.source or {}
+                    d.source.duz = (not d.source.duz) or nil
+                    done()
+                end,
+            } } }
+        end,
         refresh = function(_, _, done)
             Shelf.last_refresh = 0
             Shelf.refreshSoon(done)
