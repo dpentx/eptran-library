@@ -2,8 +2,20 @@
   "surum": 1,
   "kitaplar": [
     {
-      "slug": "knh-3",
+      "slug": "knh-04",
       "durum": "cevriliyor",
+      "sira": 0,
+      "baslik": "The Apothecary Diaries: Volume 04",
+      "yazar": "Natsu Hyuuga",
+      "seri": "kusuriya",
+      "cilt": 4,
+      "eklendi": "2026-12-24T15:30:53.199185+00:00",
+      "kapak": "knh-04/kapak.jpg",
+      "kapak_saat": "knh-04/kapak-saat.jpg"
+    },
+    {
+      "slug": "knh-3",
+      "durum": "onay-bekliyor",
       "sira": 0,
       "baslik": "The Apothecary Diaries: Volume 03",
       "yazar": "Natsu Hyuuga",
@@ -14,21 +26,9 @@
       "kapak_saat": "knh-3/kapak-saat.jpg"
     },
     {
-      "slug": "knh-04",
-      "durum": "sirada",
-      "sira": 1,
-      "baslik": "The Apothecary Diaries: Volume 04",
-      "yazar": "Natsu Hyuuga",
-      "seri": null,
-      "cilt": 4,
-      "eklendi": "2026-12-21T18:43:38Z",
-      "kapak": "knh-04/kapak.jpg",
-      "kapak_saat": "knh-04/kapak-saat.jpg"
-    },
-    {
       "slug": "knh-05",
       "durum": "sirada",
-      "sira": 2,
+      "sira": 1,
       "baslik": "The Apothecary Diaries: Volume 05",
       "yazar": "Natsu Hyuuga",
       "seri": null,
@@ -40,7 +40,7 @@
     {
       "slug": "knh-06",
       "durum": "sirada",
-      "sira": 3,
+      "sira": 2,
       "baslik": "The Apothecary Diaries: Volume 06",
       "yazar": "Natsu Hyuuga",
       "seri": null,
@@ -52,7 +52,7 @@
     {
       "slug": "knh-07",
       "durum": "sirada",
-      "sira": 4,
+      "sira": 3,
       "baslik": "The Apothecary Diaries: Volume 07",
       "yazar": "Natsu Hyuuga",
       "seri": null,
@@ -64,7 +64,7 @@
     {
       "slug": "knh-08",
       "durum": "sirada",
-      "sira": 5,
+      "sira": 4,
       "baslik": "The Apothecary Diaries: Volume 08",
       "yazar": "Natsu Hyuuga",
       "seri": null,
@@ -76,7 +76,7 @@
     {
       "slug": "knh-09",
       "durum": "sirada",
-      "sira": 6,
+      "sira": 5,
       "baslik": "The Apothecary Diaries: Volume 09",
       "yazar": "Natsu Hyuuga",
       "seri": null,
@@ -88,7 +88,7 @@
     {
       "slug": "knh-10",
       "durum": "sirada",
-      "sira": 7,
+      "sira": 6,
       "baslik": "The Apothecary Diaries: Volume 10",
       "yazar": "Natsu Hyuuga",
       "seri": null,
@@ -100,7 +100,7 @@
     {
       "slug": "knh-13",
       "durum": "sirada",
-      "sira": 8,
+      "sira": 7,
       "baslik": "The Apothecary Diaries: Volume 13",
       "yazar": "Natsu Hyuuga",
       "seri": null,
@@ -112,7 +112,7 @@
     {
       "slug": "knh-14",
       "durum": "sirada",
-      "sira": 9,
+      "sira": 8,
       "baslik": "The Apothecary Diaries: Volume 14",
       "yazar": "Natsu Hyuuga",
       "seri": null,
@@ -124,7 +124,7 @@
     {
       "slug": "knh-16",
       "durum": "sirada",
-      "sira": 10,
+      "sira": 9,
       "baslik": "The Apothecary Diaries: Volume 16",
       "yazar": "Hyuganatsu",
       "seri": null,
@@ -134,5 +134,5 @@
       "kapak_saat": "knh-16/kapak-saat.jpg"
     }
   ],
-  "guncellendi": "2026-12-24T13:36:12Z"
+  "guncellendi": "2026-12-24T15:31:22Z"
 }
