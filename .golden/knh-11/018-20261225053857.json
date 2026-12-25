@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "slug": "knh-11",
+  "series": "kusuriya",
+  "chapter": "018",
+  "chapter_title": "Bölüm 16: Gyokuen’in Çocukları",
+  "branch": "oneri/knh-11-018-20261225053857",
+  "created": "20261225053857",
+  "pairs": [
+    {
+      "id": "-ja1m7QGmVWdMHFHJHWud",
+      "before": "On bir karı ve",
+      "after": "On bir eş ve",
+      "context_before": "rın çıkma ihtimali de o kadar yüksekti.",
+      "context_after": "on üç çocuk bu bakımdan felaketin tarif",
+      "note": "diger"
+    },
+    {
+      "id": "vE3vIwumoLSy3fMOjzt4b",
+      "before": "karıları arasında bir hiyerarşi var gibi",
+      "after": "eşleri arasında bir hiyerarşi var gibi",
+      "context_before": "tin tarifi gibiydi.\n“Gyokuen Efendi’nin",
+      "context_after": ". Gyoku-ou Efendi’nin annesi olan resmî",
+      "note": "diger"
+    },
+    {
+      "id": "tvkOX--8339z68rqwcWI9",
+      "before": "annesi olan resmî karısıyla",
+      "after": "annesi olan resmî eşiyle",
+      "context_before": "hiyerarşi var gibi. Gyoku-ou Efendi’nin",
+      "context_after": ", hepsi cariye olan ötekiler arasında gü",
+      "note": "diger"
+    },
+    {
+      "id": "kjGhDMJ8ETLxyBVgaV2jJ",
+      "before": "Gyokuen’in yalnızca bir “gerçek” karısı vardı,",
+      "after": "Gyokuen’in yalnızca bir tane “gerçek” eşi vardı,",
+      "context_before": "a güzel, net bir ayrım var.”\n“Anladım.”",
+      "context_after": "Gyoku-ou’nun annesi; ötekiler belirli i",
+      "note": "diger"
+    },
+    {
+      "id": "sxLOs_cRtLrRENXm8uN50",
+      "before": "Görüyorum ki I-sei Eyaleti yakıta merkez bölgedeki bizden çok daha muhtaç",
+      "after": "Görüyorum ki I-sei Eyaleti yakıta merkezde olan bize kıyasla daha fazla muhtaç",
+      "context_before": "” diye sordu Jinshi. Sonra şöyle dedi: “",
+      "context_after": ". Gündüzle gece arasında sıcaklık uçurum",
+      "note": "baglam"
+    },
+    {
+      "id": "N1pwhqU2t8stsucGC9QRH",
+      "before": "Kereste az olduğundan başlıca yakıtınız saman ve hayvan tezeği, ama ikisinin de bulunması istikrarsız",
+      "after": "Yakacak odun az olduğundan başlıca yakıtınız saman ve hayvan tezeği, ama ikisini de bulmak oldukça zor",
+      "context_before": "kışın donarak ölen çok kişi oluyordur.",
+      "context_after": ". Sürekli bir yakıt akışı olabileceği fi",
+      "note": "diger"
+    },
+    {
+      "id": "mkTIpjT6R7qYVTFV60mhm",
+      "before": "Söyledim ya, değil mi? Bunun önceki Ana İmparatoriçeyle, yani hükümdar imparatoriçeyle yapılmış gizli bir anlaşma olduğunu",
+      "after": "Söyledim, değil mi? Bunun önceki imparatoriçeyle yapılmış gizli bir anlaşma olduğunu",
+      "context_before": "larınızla mı geliyorsunuz, Ay Prensi?”\n“",
+      "context_after": ". Şimdiki hükümdarın bunda ne o zaman bi",
+      "note": "baglam"
+    }
+  ]
+}
