@@ -717,11 +717,20 @@ function Eptran:volumeItems(series)
             text = lib.volumeLabel(vol.slug) .. " — " .. vol.baslik,
             mandatory = lib.STATE_LABEL[state],
             callback = function() self:onVolume(vol, state, series) end,
+            cilt = tonumber(vol.slug:match("(%d+)$")),
         }
     end
     for _, p in ipairs(lib.pendingOfSeries(self:cachedPending(), series, self:cachedSeries())) do
         items[#items + 1] = self:pendingItem(p)
+        items[#items].cilt = lib.pendingVolume(p)
     end
+    -- Bekleyenler sona yığılmasın, raftaki gibi kendi sırasında dursun (table.sort kararlı değil).
+    for i, it in ipairs(items) do it.sira = i end
+    table.sort(items, function(a, b)
+        local x, y = a.cilt or math.huge, b.cilt or math.huge
+        if x ~= y then return x < y end
+        return a.sira < b.sira
+    end)
     return items
 end
 
@@ -969,6 +978,11 @@ function Eptran:addToMainMenu(menu_items)
                 end,
             },
             {
+                text = "Önceki ciltte ne oldu?",
+                enabled_func = function() return self:previousSummary() ~= nil end,
+                callback = function() self:showPreviousSummary() end,
+            },
+            {
                 text_func = function()
                     local n = self:countSuggestions("gonderilecek")
                     return n > 0 and T("Önerilerim (%1 gönderilecek)", n) or "Önerilerim"
@@ -1007,6 +1021,14 @@ function Eptran:addToMainMenu(menu_items)
                         checked_func = function() return self:whoUsesCurrent() end,
                         callback = function()
                             self.settings:saveSetting("kim_bu_cilt", not self:whoUsesCurrent())
+                            self.settings:flush()
+                        end,
+                    },
+                    {
+                        text = "Yeni cilde başlarken öncekini hatırlatmayı öner",
+                        checked_func = function() return self:remindEnabled() end,
+                        callback = function()
+                            self.settings:saveSetting("hatirlat", not self:remindEnabled())
                             self.settings:flush()
                         end,
                     },

@@ -502,7 +502,7 @@ function Shelf.level(source, drill)
         return lib.flatOrder(recs, Shelf.series)
     end
     if type(drill) == "table" and drill.eptran_series then
-        return lib.seriesMembers(recs, drill.eptran_series)
+        return lib.volumeRecords(lib.seriesMembers(recs, drill.eptran_series))
     end
     return lib.seriesFolders(recs, Shelf.series)
 end
@@ -607,7 +607,7 @@ function Shelf.refreshNow()
         end
     end
     if catalog then
-        Shelf.fetchCharacters(p, catalog == "yeni")
+        Shelf.fetchSummaries(p, catalog == "yeni")
         Shelf.announceNew(p)
         Shelf.announceUpdates(p)
     end
@@ -620,14 +620,17 @@ function Shelf.refreshNow()
     return catalog ~= nil
 end
 
---- Ciltlerin karakter tanımları (ozet.json): "Bu kimdi?" ağ yokken de çalışsın diye saklanır.
-function Shelf.fetchCharacters(p, all)
+--- Ciltlerin özeti ve karakter tanımları (ozet.json): "Bu kimdi?" ve "Önceki ciltte ne oldu?" ağ
+--- yokken de çalışsın diye saklanır.
+function Shelf.fetchSummaries(p, all)
     for _, s in ipairs(Shelf.series or {}) do
         for _, v in ipairs(s.ciltler or {}) do
-            local key = "karakter_" .. v.slug
+            local key = "ozet_" .. v.slug
+            -- 1.7'nin anahtarı; aynı bilgi artık ozet_ altında.
+            if p.settings.delSetting then p.settings:delSetting("karakter_" .. v.slug) end
             if s.klasor and s.klasor:match("^[%w%-_]+$") and (all or p.settings:readSetting(key) == nil) then
                 Shelf.fetchCached(p, lib.RAW_BASE .. s.klasor .. "/" .. v.slug .. "/ozet.json", key,
-                    lib.parseCharacters)
+                    lib.parseSummary)
             end
         end
     end

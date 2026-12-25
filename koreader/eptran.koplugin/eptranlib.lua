@@ -13,7 +13,7 @@ M.VERSION_URL = M.RAW_BASE .. "koreader/version.json"
 M.DEFAULT_WEB_BASE = "https://eptran-web-virid.vercel.app"
 -- Eklentinin sürümü. koreader/version.json'daki "surum" bundan büyükse kullanıcıya bir kez
 -- "yeni sürüm var" denir. Eklentiyi değiştiren her değişiklikte İKİSİ DE artırılır.
-M.PLUGIN_VERSION = "1.7.1"
+M.PLUGIN_VERSION = "1.8.0"
 M.REMOTE_PREFIX = "eptran://"
 -- Çevirisi bekleyen kitaplar (sıradakiler ve çevirisi sürenler): library'nin "bekleyenler" dalı.
 -- eptran'daki scripts/pending_books.py yazar; kapakların üstünde saat simgesi orada çizilir.
@@ -243,6 +243,17 @@ function M.coverUrl(kapak)
     return M.RAW_BASE .. kapak
 end
 
+--- Rafın üst panelinde (kapağa bir kez dokununca) cildin altında duran yazı. Özet bilerek yok:
+--- cildin sonunu anlatır; uzun basınca açılan pencerede durur.
+function M.panelText(vol, release, state)
+    if state == "guncelleme" then return "Yeni sürümü var. Güncellemek için kapağına uzun bas." end
+    if state ~= "yok" then return nil end
+    local t = {}
+    if vol.bolum_sayisi then t[#t + 1] = vol.bolum_sayisi .. " bölüm" end
+    if release and release.size then t[#t + 1] = "~" .. math.max(1, math.floor(release.size / 1048576 + 0.5)) .. " MB" end
+    return (#t > 0 and table.concat(t, " · ") .. ". " or "") .. "İndirip açmak için bir kez daha dokun."
+end
+
 --[[
 Bookshelf rafı kayıtları (bkz. eptranshelf.lua). Saf: dosya sistemi ve önbellek bilgisi
 dışarıdan verilir.
@@ -274,7 +285,9 @@ function M.shelfRecords(series_list, opts)
                 author = v.yazar,
                 authors = v.yazar and { v.yazar } or nil,
                 series_name = s.kisa_ad or s.ad,
+                series = s.kisa_ad or s.ad, -- üst paneldeki seri satırı buna bakar
                 series_num = num and tostring(tonumber(num)) or nil,
+                description = M.panelText(v, releases and releases[v.slug], state),
                 cover_image_path = cover(v.slug),
                 format = "EPUB",
                 eptran_slug = v.slug,
@@ -307,10 +320,17 @@ function M.shelfRecords(series_list, opts)
             author = p.yazar,
             authors = p.yazar and { p.yazar } or nil,
             series_name = s and (s.kisa_ad or s.ad) or nil,
+            series = s and (s.kisa_ad or s.ad) or nil,
             series_num = num and tostring(num) or nil,
+            description = M.pendingText(p) .. " Yayımlanınca buradan indirilebilir.",
             cover_image_path = pending_cover(p.slug),
             format = "EPUB",
             eptran_pending = p.slug,
+            eptran_durum = M.pendingShort(p),
+            -- Bookshelf indirilmemiş kitaba bulut (indir) simgesi koyar; bekleyen kitap indirilemez,
+            -- üstünde zaten saat var. Dokununca yine bizim penceremiz açılır (yol remote_prefix'li).
+            downloaded = true,
+            is_remote = true, -- cihazda değil: üst panelde boş ilerleme çubuğu ve puan görünmesin
             eptran_series = s and M.seriesKey(s) or nil,
             status = "unread", read_status = "unread",
             book_pct = 0, percent_finished = 0,
@@ -558,6 +578,23 @@ function M.seriesMembers(records, key)
         if r.eptran_series ~= nil and r.eptran_series == key then out[#out + 1] = r end
     end
     table.sort(out, byNumber)
+    return out
+end
+
+--- Seri klasörünün içindeki kayıtlar: başlık "Cilt 5 · çevriliyor". Kapağın altına sığan tek satırda
+--- bütün ciltler "The Apothecary…" diye aynı görünüyordu; seri adı zaten üstte yazıyor.
+function M.volumeRecords(records)
+    local out = {}
+    for i, r in ipairs(records or {}) do
+        local c = {}
+        for k, v in pairs(r) do c[k] = v end
+        if r.series_num then
+            local durum = r.eptran_durum or (r.eptran_state == "guncelleme" and "güncelle") or nil
+            c.title = "Cilt " .. r.series_num .. (durum and (" · " .. durum) or "")
+            c.display_title = c.title
+        end
+        out[i] = c
+    end
     return out
 end
 
@@ -821,13 +858,8 @@ function M.isWholeName(prefix, suffix)
     return head == "’" or head == "‘" or head == "”" or head == "…" or head == "—"
 end
 
-function M.joinContext(item)
-    local before, after = item.prev_text or "", item.next_text or ""
-    if before ~= "" and not before:find("%s$") then before = before .. " " end
-    if after ~= "" and not after:find("^[%s%p]") then after = " " .. after end
-    return (M.trim(before .. (item.matched_word_prefix or "") .. (item.matched_text or "")
-        .. (item.matched_word_suffix or "") .. after):gsub("%s+", " "))
-end
+--- Kelimenin önünde duruyorsa alıntıya katılan işaretler.
+M.OPENING = { ["“"] = true, ["‘"] = true, ["("] = true, ["«"] = true, ["\""] = true, ["'"] = true }
 
 --- Karakter tablosunda { ad = tanım } adı bulur: önce tam ad, sonra adı bir kelimesi olarak taşıyan
 --- (en çok 3). "Gyokuyou Hanım" seçilince "Gyokuyou" da denenir. Döner: { { ad, tanim } }.
@@ -872,38 +904,130 @@ function M.priorCharacters(series_list, slug, name, get, with_current)
     return out
 end
 
---- ozet.json'dan { ad = tanım }; karakter yoksa boş tablo, dosya beklenen biçimde değilse nil.
-function M.parseCharacters(data)
+--- ozet.json'dan { karakterler = { ad = tanım }, kisa, uzun, uclar = { … } }; dosya beklenen
+--- biçimde değilse nil.
+function M.parseSummary(data)
     if type(data) ~= "table" then return nil end
-    local out = {}
+    local out = { karakterler = {}, uclar = {} }
     for ad, tanim in pairs(type(data.karakterler) == "table" and data.karakterler or {}) do
-        if type(ad) == "string" and type(tanim) == "string" then out[ad] = tanim end
+        if type(ad) == "string" and type(tanim) == "string" then out.karakterler[ad] = tanim end
+    end
+    for _, k in ipairs{ "kisa", "uzun" } do
+        if type(data[k]) == "string" and M.trim(data[k]) ~= "" then out[k] = M.trim(data[k]) end
+    end
+    for _, u in ipairs(type(data.acik_uclar) == "table" and data.acik_uclar or {}) do
+        if type(u) == "string" and M.trim(u) ~= "" then out.uclar[#out.uclar + 1] = M.trim(u) end
     end
     return out
 end
 
-function M.whoText(prior, seen)
-    local t = {}
+--- Okunan ciltten ÖNCEKİ, özeti olan en yakın yayımlı cilt: { cilt, slug, arada, ozet } ya da nil.
+--- arada: iki cilt arasında yayımlanmamış (özeti olmayan) cilt var mı. get(slug) -> parseSummary sonucu.
+function M.previousSummary(series_list, slug, get)
+    local _, s = M.findVolume(series_list, slug)
+    local n = trailingNumber(slug)
+    if not (s and n) then return nil end
+    local best
+    for _, v in ipairs(s.ciltler) do
+        local k = trailingNumber(v.slug)
+        if k and k < n and (not best or k > best.cilt) then
+            local o = get(v.slug)
+            if type(o) == "table" and (o.uzun or o.kisa) then
+                best = { cilt = k, slug = v.slug, arada = k < n - 1, ozet = o }
+            end
+        end
+    end
+    return best
+end
+
+function M.summaryText(prev)
+    local o = prev.ozet
+    local t = { o.uzun or o.kisa }
+    if #(o.uclar or {}) > 0 then
+        t[#t + 1] = "\nAklında kalsın:"
+        for _, u in ipairs(o.uclar) do t[#t + 1] = "• " .. u end
+    end
+    if prev.arada then
+        t[#t + 1] = "\nBu cilt ile okuduğun cilt arasındaki ciltler henüz kütüphanede yok."
+    end
+    return table.concat(t, "\n")
+end
+
+--- Kitap metninde mi: içindekiler sayfası (nav) ve bölüm başlıkları sayılmaz.
+function M.isBodyText(xpointer)
+    if type(xpointer) ~= "string" then return true end
+    return not (xpointer:find("/nav[/%[]") or xpointer:find("/h[1-6][/%[]") or xpointer:find("/h[1-6]$"))
+end
+
+--- Gösterilecek yerler: farklı sayfalardan ilk n tanesi ve (onlardan ilerideyse) en sonuncusu.
+function M.pickMentions(seen, n)
+    local first, pages = {}, {}
+    for _, m in ipairs(seen) do
+        if #first == n then break end
+        if not pages[m.sayfa] then pages[m.sayfa] = true; first[#first + 1] = m end
+    end
+    local last = seen[#seen]
+    if not last or pages[last.sayfa] then last = nil end
+    return first, last
+end
+
+--- "a b c" -> "a b d" değişikliğinin yalnızca farklı kısmı ("c → d"). Bir taraf boş kalıyorsa ya da
+--- fark tek başına anlaşılmıyorsa yanındaki bir kelime de alınır.
+function M.diffText(before, after)
+    local function words(s)
+        local out = {}
+        for w in tostring(s or ""):gmatch("%S+") do out[#out + 1] = w end
+        return out
+    end
+    local a, b = words(before), words(after)
+    local i = 0
+    while i < #a and i < #b and a[i + 1] == b[i + 1] do i = i + 1 end
+    local j = 0
+    while j < #a - i and j < #b - i and a[#a - j] == b[#b - j] do j = j + 1 end
+    if #a - i - j == 0 or #b - i - j == 0 then
+        if i > 0 then i = i - 1 elseif j > 0 then j = j - 1 end
+    end
+    local function part(t)
+        local s = table.concat(t, " ", i + 1, #t - j)
+        return (i > 0 and "…" or "") .. s .. (j > 0 and "…" or "")
+    end
+    return part(a) .. " → " .. part(b)
+end
+
+--- early: okuyucu cildin ilk yarısında. Bu cildin tanımı cildin TAMAMINI özetler (4. cildin başında
+--- Shisui'ye bakan, sonundaki sürprizi ilk satırda okuyordu): önceki bir ciltte de tanım varsa önce o
+--- gösterilir, bu cildinki uyarısıyla en alta iner. Başka tanım yoksa üstte kalır.
+function M.whoText(prior, seen, early)
+    local t, late = {}, {}
+    local has_older = false
+    for _, c in ipairs(prior) do has_older = has_older or not c.bu end
     for _, c in ipairs(prior) do
-        t[#t + 1] = c.bu and "Bu ciltte:" or ("Cilt " .. c.cilt .. ":")
-        for _, k in ipairs(c.kisiler) do t[#t + 1] = k.ad .. ": " .. k.tanim end
-        t[#t + 1] = ""
+        local out, baslik = t, c.bu and "Bu ciltte:" or ("Cilt " .. c.cilt .. ":")
+        if c.bu and early and has_older then
+            out, baslik = late, "Bu cildin tamamına göre (ilerisini söyleyebilir):"
+        end
+        out[#out + 1] = baslik
+        for _, k in ipairs(c.kisiler) do out[#out + 1] = k.ad .. ": " .. k.tanim end
+        out[#out + 1] = ""
     end
     local function line(m)
-        return "• " .. (m.bolum and (m.bolum .. ", ") or "") .. "s. " .. m.sayfa .. "\n  …" .. m.metin .. "…"
+        return "• " .. (m.bolum and (m.bolum .. ", ") or "") .. "s. " .. m.sayfa .. "\n  " .. m.metin
     end
     if #seen == 0 then
         t[#t + 1] = "Bu ciltte buraya kadar geçmiyor."
     else
-        t[#t + 1] = "Bu ciltte buraya kadar " .. #seen .. " kez geçiyor. İlk geçtiği yerler:"
-        for i = 1, math.min(3, #seen) do t[#t + 1] = line(seen[i]) end
-        if #seen > 3 then
+        local first, last = M.pickMentions(seen, 3)
+        t[#t + 1] = "Bu ciltte buraya kadar " .. #seen .. " kez geçiyor. İlk geçtiği "
+            .. (#first > 1 and "yerler:" or "yer:")
+        for _, m in ipairs(first) do t[#t + 1] = line(m) end
+        if last then
             t[#t + 1] = ""
             t[#t + 1] = "En son:"
-            t[#t + 1] = line(seen[#seen])
+            t[#t + 1] = line(last)
         end
     end
     t[#t + 1] = ""
+    for _, l in ipairs(late) do t[#t + 1] = l end
     t[#t + 1] = "Geçtiği yerlerde okuduğun sayfadan sonrası gösterilmez."
     return table.concat(t, "\n")
 end

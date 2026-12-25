@@ -224,7 +224,7 @@ local stubs = {
       local i = 0
       return function() i = i + 1; return names[i] end
     end },
-  logger = { warn = function(...) WARN = table.concat({...}, " ") end },
+  logger = { info = function() end, warn = function(...) WARN = table.concat({...}, " ") end },
   util = { makePath = function() end },
 }
 for name, mod in pairs(stubs) do package.loaded[name] = mod end
@@ -335,7 +335,7 @@ local stubs = {
       local i = 0
       return function() i = i + 1; return names[i] end
     end },
-  logger = { warn = function(...) WARN = table.concat({...}, " ") end },
+  logger = { info = function() end, warn = function(...) WARN = table.concat({...}, " ") end },
   util = { makePath = function() end },
 }
 for name, mod in pairs(stubs) do package.loaded[name] = mod end
@@ -825,8 +825,9 @@ ITEMS = inst:volumeItems(s)
 """)
 _items = L4.eval("ITEMS")
 _texts = [(_items[i]["text"], _items[i]["mandatory"]) for i in range(1, len(_items) + 1)]
-assert _texts[-2:] == [("Cilt 3 — Volume 3", "çevriliyor"), ("Cilt 4 — Volume 4", "sırada: 1.")], _texts
-L4.execute("shown = {}; ITEMS[#ITEMS - 1].callback()")
+assert [x[0][:7].strip() for x in _texts] == ["Cilt 1", "Cilt 2", "Cilt 3", "Cilt 4", "Cilt 11"], _texts  # kendi sırasında
+assert _texts[2:4] == [("Cilt 3 — Volume 3", "çevriliyor"), ("Cilt 4 — Volume 4", "sırada: 1.")], _texts
+L4.execute("shown = {}; ITEMS[3].callback()")
 _t = _last()["text"]
 assert _t.startswith("Volume 3\nYazar\n\nŞu an çevriliyor.") and "yayımlanınca" in _t, _t
 L4.execute(r"""
@@ -976,7 +977,7 @@ P["libs/libkoreader-lfs"] = {
   attributes = function(p, what) return py_attr(p, what) end,
   dir = function(p) local names, i = py_list(p), 0; return function() i = i + 1; return names[i] end end,
 }
-P["logger"] = { warn = function(...) WARN = table.concat({ ... }, " ") end }
+P["logger"] = { info = function() end, warn = function(...) WARN = table.concat({ ... }, " ") end }
 P["util"] = { makePath = function() end }
 SIDE_OPENS, ARC_OPENS = 0, 0
 P["docsettings"] = {
@@ -1036,8 +1037,8 @@ assert _fp["knh-6"] == P8["k6"], "taşınmış cildin yeni yeri"
 assert _fp["knh-7"] == P8["k7old"], "kayıttaki yol duruyorsa ona dokunulmaz"
 for _s in ("knh-8", "knh-9", "knh-10"):
     assert _fp[_s] == "eptran://" + _s, (_s, _fp[_s])
-assert _title["knh-1"] is None and _title["knh-6"] is None, _title
-assert _title["knh-3"] == "Vol 03 (güncelleme var)", "boyutu Release'tekinden farklı: eski baskı olabilir"
+assert _title["knh-1"] == "Cilt 1" and _title["knh-6"] == "Cilt 6", _title
+assert _title["knh-3"] == "Cilt 3 · güncelle", "boyutu Release'tekinden farklı: eski baskı olabilir"
 _books = L8.eval("saved.books")
 assert _books["knh-1"]["updated_at"] == "R1" and _books["knh-1"]["bulundu"] is True, "boyutu tutuyor: güncel"
 assert _books["knh-6"]["updated_at"] == "U6" and _books["knh-6"]["path"] == P8["k6"], "taşınan dosyanın sürümü korundu"
@@ -1091,7 +1092,7 @@ P["libs/libkoreader-lfs"] = {
   attributes = function(p, w) if FILES[p] then return w == "mode" and "file" or FILES[p] end
     if w == "mode" and p:find("covers$") then return "directory" end end,
   dir = function() return function() end end }
-P["logger"] = { warn = function(...) error(table.concat({ ... }, " ")) end }
+P["logger"] = { info = function() end, warn = function(...) error(table.concat({ ... }, " ")) end }
 P["util"] = { makePath = function() end }
 P["readhistory"] = { hist = { { file = "/k/baska.epub" } } }
 P["docsettings"] = { findSidecarFile = function(_, p) return p end, openSettingsFile = function()
@@ -1267,14 +1268,16 @@ for _in, _want in {"Maomao’nun": "Maomao", "“Jinshi,": "Jinshi", "Ah-Duo Han
     assert t("return lib.cleanName(NM)") == _want, (_in, t("return lib.cleanName(NM)"))
 assert t('return lib.isWholeName("", "’nun"), lib.isWholeName("", "dsay"), lib.isWholeName("", ""), lib.isWholeName("Ka", ""), '
          'lib.isWholeName("“", "."), lib.isWholeName(nil, nil), lib.isWholeName("Ö", "")') == (True, False, True, False, True, True, False)
+# Sabit deneme verisi: kütüphanenin kendisine bakılsaydı her yeni ciltte sonuç değişirdi.
 _real = {}
-import glob as _glob
-for _f in _glob.glob(_os.path.join(_os.path.dirname(_os.path.abspath(D)), "..", "kusuriya", "*", "ozet.json")):
-    _real[_os.path.basename(_os.path.dirname(_f))] = _json.load(open(_f, encoding="utf-8"))
+for _slug, _kim in {"knh-1": ["Jinshi", "Gyokuyou Hanım"], "knh-02": ["Jinshi", "Gyokuyou", "Lakan"],
+                    "knh-3": ["Shisui"], "knh-11": ["Jinshi", "Lakan"], "knh-15": ["Jinshi"]}.items():
+    _real[_slug] = {"kisa": _slug + " kısa.", "uzun": _slug + " uzun özet.", "acik_uclar": ["uç"],
+                    "karakterler": {k: _slug + " tanımı" for k in _kim}}
 L.globals().OZET = L.table_from({k: L.table_from({"karakterler": L.table_from(v["karakterler"])}) for k, v in _real.items()})
 L.globals().SER = L.table_from([L.table_from({"klasor": "k", "ciltler": L.table_from([L.table_from({"slug": k}) for k in _real])})])
 _pr = lambda slug, name, cur="false": t(f"""local out = {{}} for _, c in ipairs(lib.priorCharacters(SER, "{slug}", "{name}", function(s)
-  return lib.parseCharacters(OZET[s]) end, {cur})) do for _, k in ipairs(c.kisiler) do out[#out + 1] = c.cilt .. ":" .. k.ad end end
+  return lib.parseSummary(OZET[s]).karakterler end, {cur})) do for _, k in ipairs(c.kisiler) do out[#out + 1] = c.cilt .. ":" .. k.ad end end
   return table.concat(out, "|")""")
 assert _pr("knh-1", "Jinshi") == "", "ilk ciltte önceki tanım yok"
 assert _pr("knh-02", "Jinshi") == "1:Jinshi" and _pr("knh-11", "Jinshi") == "2:Jinshi|1:Jinshi"
@@ -1337,8 +1340,8 @@ BODY[lib.CATALOG_URL] = '{seriler={{klasor="k",ad="S",ciltler={{slug="knh-1",epu
 local base = lib.RAW_BASE .. "k/"
 BODY[base .. "knh-1/ozet.json"] = '{karakterler={Jinshi="Güzel hadım.",["Gyokuyou Hanım"]="Eş."}}'
 BODY[base .. "knh-2/ozet.json"] = '{karakterler={Jinshi="Spoiler."}}'
-boot(); draw(); assert(find("Yeni cilt yayımlandı") and find("• Vol 3") and saved.karakter_knh_1 == nil)
-assert(saved["karakter_knh-1"].Jinshi == "Güzel hadım.", "karakterler saklandı")
+boot(); draw(); assert(find("Yeni cilt yayımlandı") and find("• Vol 3") and saved["karakter_knh-1"] == nil)
+assert(saved["ozet_knh-1"].karakterler.Jinshi == "Güzel hadım.", "karakterler saklandı")
 SHOWN = {}; NOW = NOW + 3600; boot(); draw(); assert(not find("Yeni cilt"))
 
 -- önceden indirme
@@ -1373,25 +1376,87 @@ P["android"].getNetworkInfo = function() return 1, 1 end
 BODY.u2 = nil; DONE_PID = true; queue = {}
 assert(inst:prefetchNext("knh-1") == true and #forks == 2); forks[2](); queue[1]()
 assert(not FILES["/k/knh-2_tr.epub"] and not FILES["/k/knh-2_tr.epub.arka"], "başarısız indirme iz bırakmaz")
+-- süreç kapanamıyor ama dosya hazır: beklenmez, süreç öldürülür
+local KILLED; P["ffi/util"].terminateSubProcess = function(p) KILLED = p end
+DONE_PID = false; queue = {}
+assert(inst:prefetchNext("knh-1") == true and #forks == 3); queue[1](); assert(not KILLED and #queue == 2, "inmeden dokunulmaz")
+FILES["/k/knh-2_tr.epub.hazir"] = 7; queue[2]()
+assert(KILLED == 3 and FILES["/k/knh-2_tr.epub"] == 7 and not FILES["/k/knh-2_tr.epub.hazir"])
+FILES["/k/knh-2_tr.epub"] = nil; saved.books = {}
+-- çok uzarsa bırakılır ve sonra yeniden denenebilir
+queue = {}; assert(inst:prefetchNext("knh-1") == true and #forks == 4)
+for i = 1, 120 do queue[i]() end
+assert(KILLED == 4 and not FILES["/k/knh-2_tr.epub"]); DONE_PID = true
+-- sona gelindiğinde Wi-Fi kapalıydı: bağlantı gelince iner; sona gelinmemiş kitapta bağlantı bir şey indirmez
+P["device"].isAndroid = function() return false end
+for _, a in ipairs{ { 95, 5 }, { 50, 4 } } do
+  boot(); inst.ui.document = { file = "/k/knh-1_tr.epub", getPageCount = function() return 100 end }
+  inst.downloadDir = function() return "/k" end; saved.oneriler = nil
+  ONLINE = false; queue = {}; inst:onPageUpdate(a[1]); for _, f in ipairs(queue) do f() end
+  assert(#forks == 4, "bağlantısız inmez")
+  ONLINE = true; queue = {}; inst:onNetworkConnected(); for i = 1, #queue do queue[i]() end
+  assert(#forks == a[2], a[1]); if a[2] == 5 then queue[#queue]() table.remove(forks) end
+end
+
+-- Küçük belge taklidi. bloklar: { { yol, sayfa, metin }, ... }; konum: yol .. "." .. bayt. Gerçek motorla
+-- aynı işlevler; asıl davranış koreader/e2e'de gerçek KOReader'da denenir.
+function BELGE(dosya, burada, bloklar, toplam)
+  local kelime = {} -- her kelimenin blok, baş, son konumu (tırnak ve noktalama dışarıda)
+  for i, b in ipairs(bloklar) do
+    for p, w in b[3]:gmatch("()(%S+)") do
+      for _, t in ipairs{ "“", "‘", "(" } do if w:sub(1, #t) == t then w = w:sub(#t + 1) p = p + #t end end
+      local n repeat n = #w for _, t in ipairs{ "”", "’", ",", ".", "!", "?" } do if w:sub(-#t) == t then w = w:sub(1, -#t - 1) end end until #w == n
+      if w ~= "" then kelime[#kelime + 1] = { i, p - 1, p - 1 + #w } end
+    end
+  end
+  local function yer(x) local y, o = x:match("^(.*)%.(%d+)$"); for i, b in ipairs(bloklar) do if b[1] == y then return i, tonumber(o) end end end
+  local function xp(i, o) return bloklar[i][1] .. "." .. o end
+  local D = { file = dosya, SAYFA_SORULDU = 0 }
+  function D:getCurrentPage() return burada end
+  function D:getPageCount() return toplam or 100 end
+  function D:getPageFromXPointer(x) self.SAYFA_SORULDU = self.SAYFA_SORULDU + 1 return bloklar[(yer(x))][2] end
+  function D:findAllText(q)
+    self.ARANAN = q
+    local out = {}
+    for i, b in ipairs(bloklar) do
+      local s, e = b[3]:find(q, 1, true)
+      while s do
+        out[#out + 1] = { start = xp(i, s - 1), ["end"] = xp(i, e), matched_text = q, matched_word_suffix = b[3]:sub(e + 1):match("^%l+") }
+        s, e = b[3]:find(q, e + 1, true)
+      end
+    end
+    return out
+  end
+  function D:getPrevVisibleWordStart(x) local i, o = yer(x)
+    for k = #kelime, 1, -1 do local w = kelime[k] if w[1] < i or (w[1] == i and w[2] < o) then return xp(w[1], w[2]) end end end
+  function D:getNextVisibleWordEnd(x) local i, o = yer(x)
+    for _, w in ipairs(kelime) do if w[1] > i or (w[1] == i and w[3] > o) then return xp(w[1], w[3]) end end end
+  function D:getPrevVisibleChar(x) local i, o = yer(x)
+    if o == 0 then i = i - 1 if i == 0 then return end o = #bloklar[i][3] end
+    repeat o = o - 1 until not bloklar[i][3]:sub(o + 1, o + 1):find("[\128-\191]") return xp(i, o) end
+  function D:getTextFromXPointers(a, b) local i, o = yer(a) local j, u = yer(b)
+    if i == j then return bloklar[i][3]:sub(o + 1, u) end
+    local t = { bloklar[i][3]:sub(o + 1) } for k = i + 1, j - 1 do t[#t + 1] = bloklar[k][3] end t[#t + 1] = bloklar[j][3]:sub(1, u)
+    return table.concat(t, "\n") end
+  return D
+end
+local function P_(f, n) return ("/body/DocFragment[%d]/body/p[%d]/text()"):format(f, n) end
 
 -- Bu kimdi?: önceki cilt + okunan yere kadar; ileriden ve başka kelimeden sonuç yok
 P["ui/widget/textviewer"] = { new = function(_, o) return o end }
-inst.ui.document = { file = "/k/knh-2_tr.epub", getCurrentPage = function() return 20 end,
-  getPageFromXPointer = function(_, x) return x end,
-  findAllText = function(_, q) QUERY = q; return {
-    { start = 3, matched_text = "Jinshi", prev_text = "hadım", next_text = ", gülümsedi" },
-    { start = 5, matched_text = "Jinshi", matched_word_suffix = "ka" },
-    { start = 20, matched_text = "Jinshi", matched_word_suffix = "’nin" },
-    { start = 21, matched_text = "Jinshi", next_text = "ÖLDÜ" } } end }
-inst.ui.toc = { getTocTitleByPage = function(_, x) return "Bölüm " .. x end }
+inst.ui.document = BELGE("/k/knh-2_tr.epub", 20, {
+  { P_(2, 1), 3, "hadım Jinshi, gülümsedi" }, { P_(2, 2), 5, "Jinshika başka biri" },
+  { P_(3, 1), 20, "Jinshi’nin eli" }, { P_(3, 2), 21, "Jinshi ÖLDÜ" } }, 30)
+inst.ui.toc = { getTocTitleByPage = function(_, x) return "Bölüm " .. x:match("DocFragment%[(%d+)") end }
 SHOWN = {}; inst:whoIs("Jinshi")
 assert(SHOWN[#SHOWN].text:find("^Bu ciltte:\nJinshi: Spoiler%.\n\nCilt 1:\nJinshi: Güzel hadım%."), SHOWN[#SHOWN].text)
 saved.kim_bu_cilt = false -- ayardan kapatılınca yalnızca önceki cilt
 SHOWN = {}; inst:whoIs("“Jinshi’nin")
 local w = SHOWN[#SHOWN]
-assert(w.title == "Jinshi" and QUERY == "Jinshi")
+assert(w.title == "Jinshi" and inst.ui.document.ARANAN == "Jinshi")
 assert(w.text:find("Cilt 1:\nJinshi: Güzel hadım.", 1, true) and w.text:find("2 kez geçiyor", 1, true), w.text)
-assert(w.text:find("Bölüm 3, s. 3\n  …hadım Jinshi, gülümsedi…", 1, true) and w.text:find("Jinshi’nin…", 1, true))
+assert(w.text:find("Bölüm 2, s. 3\n  hadım Jinshi, gülümsedi Jinshika başka biri…", 1, true), w.text)
+assert(w.text:find("Bölüm 3, s. 20\n  Jinshi’nin eli…", 1, true), "ne önceki bölüm ne de sonraki sayfa: " .. w.text)
 assert(not w.text:find("Spoiler") and not w.text:find("ÖLDÜ"), "spoiler yok")
 -- düğmeler: sözlük penceresi ve seçim menüsü, yalnızca eptran kitabında
 local spec, btn
@@ -1400,6 +1465,101 @@ inst.ui.highlight = { addToHighlightDialog = function(_, _, f) btn = f end }
 inst:registerWho()
 assert(spec.show_func({ word = "Jinshi" }) and not spec.show_func({ word = "..." }))
 assert(btn({ selected_text = { text = "Jinshi" } }).show_in_highlight_dialog_func())
+-- eski KOReader (2026.03): düğmeler olayla gelir; yenisinde olay gelse de iki kez eklenmez
+local rows = { {} }
+inst:onDictButtonsReady({ word = "Jinshi" }, rows); assert(#rows == 1)
+inst.ui.dictionary = {}
+inst:onDictButtonsReady({ word = "..." }, rows); inst:onDictButtonsReady({ word = "Jinshi", is_wiki = true }, rows); assert(#rows == 1)
+local closed; SHOWN = {}
+inst:onDictButtonsReady({ word = "Jinshi", onClose = function() closed = true end }, rows)
+rows[2][1].callback(); assert(closed and SHOWN[#SHOWN].title == "Jinshi")
 inst.ui.document.file = "/x/Hobbit.epub"; assert(not spec.show_func({ word = "Jinshi" }))
 """)
 print("önerilerim, yeni cilt, önceden indirme, bu kimdi: testler geçti")
+
+# --- 1.8.0: gerçek KOReader'da görülen kusurlar ---
+for _xp, _w in {"/body/DocFragment[1]/body/nav/ol/li[3]/a/text().9": False, "/body/DocFragment[8]/body/h1/text().9": False,
+                "/body/DocFragment[8]/body/h2[2]/text().0": False, "/body/DocFragment[8]/body/p[1]/text().58": True}.items():
+    L.globals().XP = _xp
+    assert t("return lib.isBodyText(XP)") is _w, _xp
+assert t("return lib.isBodyText(nil)") is True
+_pm = lambda pages, n=3: t("""local s = {} for p in ("%s"):gmatch("%%d+") do s[#s + 1] = { sayfa = tonumber(p) } end
+  local f, l = lib.pickMentions(s, %d) local o = {} for _, m in ipairs(f) do o[#o + 1] = m.sayfa end
+  return table.concat(o, ",") .. "|" .. (l and l.sayfa or "")""" % (pages, n))
+assert _pm("4 4 4 5 9 12 12") == "4,5,9|12" and _pm("4 4") == "4|" and _pm("") == "|" and _pm("1 2 3") == "1,2,3|"
+for (_a, _b), _w in {("haberi olmadığı bir hikâye", "haberi olmadığı bir öykü"): "…hikâye → …öykü",
+                     ("a b c", "a b c d"): "…c → …c d", ("yok", "var"): "yok → var",
+                     ("x eski y", "x yeni y"): "…eski… → …yeni…", ("fazla söz", "söz"): "fazla söz → söz"}.items():
+    L.globals().DA, L.globals().DB = _a, _b
+    assert t("return lib.diffText(DA, DB)") == _w, (_a, _b, t("return lib.diffText(DA, DB)"))
+# klasör içindeki başlıklar: "Cilt N · durum"; asıl kayıtlar (klasörün kendi listesi) değişmez
+assert t("""local r = { { title = "Uzun Ad 1", series_num = "1" }, { title = "Uzun Ad 2", series_num = "2", eptran_state = "guncelleme" },
+  { title = "Uzun Ad 5", series_num = "5", eptran_durum = "çevriliyor" }, { title = "Numarasız" } }
+  local v = lib.volumeRecords(r)
+  return v[1].title .. "|" .. v[2].title .. "|" .. v[3].display_title .. "|" .. v[4].title .. "|" .. r[1].title""") \
+    == "Cilt 1|Cilt 2 · güncelle|Cilt 5 · çevriliyor|Numarasız|Uzun Ad 1"
+# üst panel yazısı: özet değil (sürpriz), ne yapılacağı
+assert t("""local v = { bolum_sayisi = 34, ozet = "SON" }
+  return lib.panelText(v, { size = 24188286 }, "yok") .. "|" .. lib.panelText({}, nil, "yok") .. "|" .. lib.panelText(v, nil, "guncelleme")
+    .. "|" .. tostring(lib.panelText(v, nil, "guncel"))""") \
+    == ("34 bölüm · ~23 MB. İndirip açmak için bir kez daha dokun.|İndirip açmak için bir kez daha dokun.|"
+        "Yeni sürümü var. Güncellemek için kapağına uzun bas.|nil")
+# sürpriz: ilk yarıda önce eski cildin tanımı; bu cildinki uyarıyla en altta
+_who = """local p = { { cilt = 4, bu = true, kisiler = { { ad = "Shisui", tanim = "SON" } } }, %s }
+  return lib.whoText(p, { { sayfa = 3, metin = "x" } }, %s)"""
+_eski = '{ cilt = 3, kisiler = { { ad = "Shisui", tanim = "ILK" } } }'
+_t = t(_who % (_eski, "true"))
+assert _t.startswith("Cilt 3:\nShisui: ILK") and _t.index("İlk geçtiği yer:") < _t.index("ilerisini söyleyebilir):\nShisui: SON"), _t
+assert t(_who % (_eski, "false")).startswith("Bu ciltte:\nShisui: SON\n\nCilt 3:")
+assert t(_who % ("nil", "true")).startswith("Bu ciltte:\nShisui: SON"), "başka tanım yoksa üstte"
+# önceki cildin özeti (gerçek ozet.json'larla)
+_ps = lambda slug, eksik="": t(f"""local p = lib.previousSummary(SER, "{slug}", function(s)
+  if s == "{eksik}" then return nil end return lib.parseSummary(OZ2[s]) end)
+  return p and (p.slug .. " " .. tostring(p.arada) .. " " .. #lib.summaryText(p)) or nil""")
+L.globals().OZ2 = L.table_from({k: L.table_from({"kisa": v["kisa"], "uzun": v["uzun"],
+    "acik_uclar": L.table_from(v["acik_uclar"]), "karakterler": L.table_from(v["karakterler"])}) for k, v in _real.items()})
+assert _ps("knh-1") is None and _ps("knh-02").startswith("knh-1 false ") and _ps("knh-3").startswith("knh-02 false ")
+assert _ps("knh-3", "knh-02").startswith("knh-1 true "), "özeti olmayan cilt atlanır"
+assert _ps("yok-1") is None
+assert t('return lib.parseSummary("x") == nil and #lib.parseSummary({acik_uclar = {"a", 5, " "}}).uclar == 1') is True
+
+L9.execute(r"""
+local P = package.loaded
+local function find(pat) for i = #SHOWN, 1, -1 do if (SHOWN[i].text or ""):find(pat, 1, true) then return SHOWN[i] end end end
+-- "Bu kimdi?": içindekiler ve başlık sayılmaz, okunan yerden sonrasına bakılmaz
+NOW = NOW + 3600; ONLINE = true; REPLY = nil
+boot(); draw()
+local dokuz = "bir iki üç dört beş altı yedi sekiz dokuz"
+inst.ui.document = BELGE("/k/knh-2_tr.epub", 20, {
+  { "/body/DocFragment[1]/body/nav/ol/li/a/text()", 1, "Jinshi İÇİNDEKİLER" },
+  { "/body/DocFragment[3]/body/h1/text()", 3, "Jinshi BAŞLIK" },
+  { "/body/DocFragment[3]/body/p[1]/text()", 3, "“Jinshi’nin eli,” dedi " .. dokuz .. " on onbir" },
+  { "/body/DocFragment[9]/body/p[1]/text()", 50, "Jinshi İLERİDE" },
+  { "/body/DocFragment[9]/body/p[2]/text()", 51, "Jinshi İLERİDE" } })
+local toc = 0
+inst.ui.toc = { getTocTitleByPage = function() toc = toc + 1; return "Bölüm" end }
+SHOWN = {}; inst:whoIs("Jinshi")
+local w = SHOWN[#SHOWN].text
+assert(w:find("buraya kadar 1 kez", 1, true) and w:find("s. 3\n  “Jinshi’nin eli,” dedi " .. dokuz .. "…\n", 1, true), w)
+assert(not w:find("İÇİNDEKİLER") and not w:find("BAŞLIK") and not w:find("İLERİDE") and toc == 1, w)
+assert(inst.ui.document.SAYFA_SORULDU < 20, "okunan yerden sonraki sonuçlara tek tek bakılmaz")
+-- hatırlatma: ilk kez başlanan ciltte bir kez; ortasından açılan ya da önceki cildi yeni okunmuş kitapta sorulmaz
+BODY[lib.RAW_BASE .. "k/knh-1/ozet.json"] = '{kisa="K",uzun="UZUN OZET",acik_uclar={"Uç"},karakterler={}}'
+ETAG[lib.CATALOG_URL] = "ozetli"; NOW = NOW + 3600; boot(); draw()
+assert(saved["ozet_knh-1"].uzun == "UZUN OZET")
+local page = 1
+local function ac(slug) inst.ui.document = { file = "/k/" .. slug .. "_tr.epub", getCurrentPage = function() return page end,
+  getPageCount = function() return 200 end }; queue = {}; SHOWN = {}; inst:onReaderReady(); queue[1](); return find("hatırlatılsın mı") end
+saved.hatirlatilan = nil; saved.books = {}
+assert(ac("knh-1") == nil and saved.hatirlatilan == nil, "ilk ciltte önceki yok")
+local box = ac("knh-2"); assert(box and box.ok_text == "Hatırlat")
+SHOWN = {}; box.ok_callback(); assert(find("UZUN OZET").title == "Cilt 1: ne olmuştu?" and find("• Uç"))
+assert(ac("knh-2") == nil, "ikinci kez sorulmaz")
+saved.hatirlatilan = nil; page = 50; assert(ac("knh-2") == nil and saved.hatirlatilan["knh-2"], "ortasından açılan kitap")
+saved.hatirlatilan = nil; page = 1; saved.hatirlat = false; assert(ac("knh-2") == nil and saved.hatirlatilan == nil); saved.hatirlat = nil
+saved.books = { ["knh-1"] = { path = "/k/knh-1_tr.epub" } }; FILES["/k/knh-1_tr.epub"] = NOW - 3600 -- yan dosya = kitap yolu (taklit)
+assert(ac("knh-2") == nil and saved.hatirlatilan["knh-2"], "önceki cilt daha dün okundu")
+saved.hatirlatilan = nil; FILES["/k/knh-1_tr.epub"] = NOW - 30 * 86400; assert(ac("knh-2"), "aylar önce okunmuş")
+inst.ui.document = nil; queue = {}; inst:onReaderReady(); queue[1]() -- kitap hemen kapatıldı: hata yok
+""")
+print("1.8.0 düzeltmeleri: testler geçti")

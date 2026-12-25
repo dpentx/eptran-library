@@ -1,0 +1,12 @@
+return function(S)
+    S.gorunene("Fener Kulesi", 60) S.bekle(3)
+    S.dogru(require("eptranlib").PLUGIN_VERSION == "99.0.0", "yeni sürüm çalışıyor")
+    S.dogru(not S.bul("yeni sürümü çıktı"), "yeniden sormuyor")
+    local x = S.menu("önceki sürümüne dön")
+    S.dogru(x.enabled_func(), "geri dönüş açık")
+    x.callback() S.bekle(0.5)
+    S.bas("Geri dön")
+    S.dogru(S.gorunene("Önceki sürüm geri yüklendi", 20), "geri dönüldü")
+    local f = io.open(S.eptran().path .. "/eptranlib.lua")
+    S.dogru(not f:read("*a"):find('"99.0.0"', 1, true), "eski dosyalar yerinde") f:close()
+end

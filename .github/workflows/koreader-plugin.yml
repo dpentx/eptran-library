@@ -3,17 +3,20 @@ name: KOReader eklentisi
 # koreader/eptran.koplugin değişince klasörü zipleyip "koreader" etiketli Release'e koyar.
 # İndirme adresi sabit kalır:
 #   https://github.com/dpentx/eptran-library/releases/download/koreader/eptran.koplugin.zip
+# Eklentiler cihazlarda kendini bu zip'ten günceller: testlerden biri kalırsa zip değişmez.
 on:
   push:
     branches: [main]
-    paths: ["koreader/**", ".github/workflows/koreader-plugin.yml"]
+    paths: ["koreader/**", ".github/workflows/koreader-*.yml"]
+  pull_request:
+    paths: ["koreader/**", ".github/workflows/koreader-*.yml"]
   workflow_dispatch: {}
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  package:
+  test:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -22,12 +25,40 @@ jobs:
       - name: Check Lua syntax
         run: |
           sudo apt-get install -y -qq luajit >/dev/null
-          for f in koreader/eptran.koplugin/*.lua; do luajit -bl "$f" >/dev/null || exit 1; done
+          find koreader -name '*.lua' -print0 | xargs -0 -n1 sh -c 'luajit -bl "$0" >/dev/null || exit 255'
+
+      - name: Check that version.json matches the plugin
+        run: |
+          kod="$(sed -n 's/^M.PLUGIN_VERSION = "\(.*\)"$/\1/p' koreader/eptran.koplugin/eptranlib.lua)"
+          duyuru="$(jq -r .surum koreader/version.json)"
+          echo "eklenti: $kod, version.json: $duyuru"
+          test -n "$kod" && test "$kod" = "$duyuru"
 
       - name: Run plugin tests
         run: |
           pip install -q lupa
           python3 koreader/tests/test_koplugin.py koreader/eptran.koplugin
+
+  # Gerçek KOReader'da: kullanılan sürüm ve sözlük penceresi başka çalışan bir önceki kararlı sürüm.
+  e2e:
+    strategy:
+      fail-fast: false
+      matrix:
+        koreader: [v2026.07.1, v2026.03]
+    uses: ./.github/workflows/koreader-e2e.yml
+    with:
+      koreader: ${{ matrix.koreader }}
+      bookshelf: v6.9.0
+
+  package:
+    needs: [test, e2e]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
 
       - name: Zip plugin
         run: cd koreader && zip -qr ../eptran.koplugin.zip eptran.koplugin

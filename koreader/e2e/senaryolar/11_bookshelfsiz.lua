@@ -1,0 +1,18 @@
+-- Bookshelf kurulu değil: eptran menüsündeki kütüphaneden indirme.
+return function(S)
+    S.dogru(S.eptran() and not S.ui().bookshelf, "eklenti Bookshelf olmadan yüklendi")
+    S.menu("Kütüphane").callback()
+    S.gorunene("Fener Kulesi (Deneme Serisi)", 20)
+    S.dogru(S.bul("3 cilt") and S.bul("2 kitap"), "seri ve bekleyenler listede", (S.ust()))
+    S.foto("11_menu")
+    S.bas("Fener Kulesi (Deneme Serisi)")
+    S.gorunene("Volume 02", 10)
+    S.bas("Volume 02")
+    S.dogru(S.gorunene("İndirilsin mi?", 10), "indirme sorusu")
+    S.bas("İndir")
+    S.gorunene("Aç", 60)
+    S.bas("Aç")
+    S.bekleKadar("kitap açılsın", function() local ui = S.ui() return ui.document and ui.document.file:find("fnr%-2_tr") end, 30)
+    S.bekle(2)
+    S.dogru(S.eptran():books()["fnr-2"].updated_at, "indirme kaydı yazıldı")
+end
