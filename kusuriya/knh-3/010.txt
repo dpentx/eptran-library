@@ -72,7 +72,7 @@ Maomao başını salladı.
 
 Klinik de Arka Saray’ın kuzey bölgesindeydi. Çamaşırhane tesislerinin arkasında, beyaz kıyafetli saray kadınlarının bulunduğu ayrı bir bina vardı.
 
-Ah evet. Sanırım bu yerin varlığından belirsiz bir şekilde haberdardım.
+Ah evet. Sanırım bu yerin varlığından belli belirsiz haberdardım.
 
 Maomao, kuzey bölgesindeki çalılıklarda ve ormanlık alanlarda bolca vakit geçirmiş, ama binalarının içine nadiren girmişti. Ailan öksürerek gülümsedi: “İlk geldiğinde anlatmışlardı herhalde. Hatırlamıyor musun?”
 
@@ -98,7 +98,7 @@ Bu sadeliğin bariz bir avantajı vardı: Yer ne kadar az süslüyse, temizlenme
 
 Burada bulamadığı tek şey, ilaçların o tanıdık kokusuydu; onun yerine keskin bir alkol kokusu vardı.
 
-Ailan kaşlarını çatmıştı. Görünüşe göre bu koku ona hoş gelmiyordu ve buraya gelmek istememesinin sebebi buydu. Maomao ise hayranlık duyuyordu; ona göre bu koku, yerin titizlikle temizlendiğinin kanıtıydı. Güçlü alkol, yaraların içindeki ve çevresindeki toksinleri ortadan kaldırabilirdi ve herkesin bildiği gibi, ağza alıp tükürmek sterilizasyonun bir yöntemiydi. Maomao, Arka Saray’da o şarlatan doktordan başka kimse yokken salgınlardan nasıl kaçınıldığını her zaman merak etmişti—işte bu durum onu açıklıyordu.
+Ailan kaşlarını çatmıştı. Anlaşılan bu koku ona hoş gelmiyordu ve buraya gelmek istememesinin sebebi buydu. Maomao ise hayranlık duyuyordu; ona göre bu koku, yerin titizlikle temizlendiğinin kanıtıydı. Güçlü alkol, yaraların içindeki ve çevresindeki toksinleri ortadan kaldırabilirdi ve herkesin bildiği gibi, ağza alıp tükürmek sterilizasyonun bir yöntemiydi. Maomao, Arka Saray’da o şarlatan doktordan başka kimse yokken salgınlardan nasıl kaçınıldığını her zaman merak etmişti—işte bu durum onu açıklıyordu.
 
 “Tamam, yarın döneceğimi herkese söyle,” dedi Ailan.
 
@@ -182,6 +182,6 @@ Gaoshun yavaşça başını iki yana salladı. “Jinshi Efendi, işler çağır
 
 “Tamam.” Maomao’ya baktı. “Yeşim Köşkü’ne sonra uğrayacağımı haber ver.” Ardından, her zamanki gibi zarif bir hâlde yürüyüp gitti. Maomao sonunda elini ağzından çekti.
 
-Eğer yeniden uzamasını sağlayacak bir ilaç bulabilseydim, muhtemelen güzel bir iş çıkarabilirdim.
+Yeniden uzamasını sağlayacak bir ilaç bulabilseydim, muhtemelen güzel bir iş çıkarabilirdim.
 
 Bunun son derece uygunsuz bir düşünce olduğunu söylemeye gerek yok. Ama bunu başarabilseydi, gerçekten de büyük bir iş yapardı.
