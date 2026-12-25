@@ -136,7 +136,7 @@
     "rear palace": "Arka Saray",
     "pleasure district": "zevk mahallesi",
     "courtesan": "fahişe",
-    "groundskeeper": "bahçe bekçisi",
+    "groundskeeper": "bahçıvan",
     "Go and Shogi": "Go ve shogi",
     "hougong": "Arka Saray",
     "eunuchs": "hadımlar",
@@ -410,7 +410,8 @@
     "old fart": "moruk",
     "brat": "velet",
     "stronghold": "kale",
-    "castle": "şato"
+    "castle": "şato",
+    "Whiteblossom": "Beyaz Çiçek"
   },
   "style_notes": "Anlatım kısa, kesik cümleler ve tekrarlayan yapılarla karakterin boğucu itaati ve içsel çöküşünü vurgular; ton melankolik, pasif ve karamsardır."
 }
