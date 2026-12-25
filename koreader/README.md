@@ -26,7 +26,11 @@ KOReader içinden eptran kütüphanesini kullanmak için.
   kütüphanede, kabul edilmedi). Ağ yokken yazılan öneri saklanır, bağlantı gelince kendiliğinden gider.
 - **Bu kimdi?:** bir ada basılı tutunca (sözlük penceresinde ya da seçim menüsünde) o kişinin bu
   ciltteki ve önceki bir ciltteki tanımını, bir de bu ciltte **okuduğun yere kadar** geçtiği yerleri
-  gösterir. Bu cildin tanımı cildin tamamına göredir, sonunu ele verebilir; Ayarlar'dan kapatılır.
+  gösterir. Bu cildin tanımı cildin tamamına göre yazılmıştır, sonunu söyleyebilir: cildin ilk
+  yarısında, kişi önceki bir ciltten tanınıyorsa, uyarısıyla en altta durur. Ayarlar'dan kapatılır.
+- **Önceki ciltte ne oldu?:** yeni bir cilde başlarken önceki cildin özetini hatırlatmayı önerir (cilt
+  başına bir kez; önceki cildi son üç günde okuduysan sormaz). Menüden her zaman açılır; önerme
+  Ayarlar'dan kapatılır.
 - **Yeni cilt:** kütüphaneye yeni cilt girince bir kez haber verir.
 - **Önceden indirme:** cildin %90'ına gelince sıradaki cilt Wi-Fi'de arka planda iner (Ayarlar'dan
   kapatılır; mobil veride inmez).
@@ -74,7 +78,9 @@ cilde bir kez dokununca üst panelde önizlenir, ikinci dokunuşta indirilir ve 
 basınca bölüm sayısı, özet ve indirme penceresi çıkar. Yeni sürümü olan cildin kapağında
 aşağı ok simgesi durur (seri klasörünün kapağında da), başlığında "(güncelleme var)" yazar ve her
 sürüm için bir kez haber verilir; kitaba uzun basınca Eylemler'de **eptran: yeni sürümü indir**
-çıkar (aynı düğme KOReader'ın kendi dosya menüsünde de var). Rafı aşağı çekmek kataloğu
+çıkar (aynı düğme KOReader'ın kendi dosya menüsünde de var). Seri klasörünün içinde kapakların
+altında kısa ad ve durum yazar: "Cilt 3", "Cilt 5 · çevriliyor", "Cilt 2 · güncelle". Üst panel
+inmemiş ciltte bölüm sayısını ve boyutu gösterir. Rafı aşağı çekmek kataloğu
 yeniler. Raf ağ yokken son bilinen hali gösterir; kapaklar cihazda önbelleğe alınır
 (`cache/eptran-covers/`). Klasörde `.nomedia` olduğu için Android galerisinde görünmezler;
 katalogdan çıkan ciltlerin kapakları yenilemede silinir. 1.4.0 ve öncesinden kalan kapaklar
@@ -110,16 +116,21 @@ Menüdeki "Eklentinin önceki sürümüne dön" yedeği geri yükler. Zip açıl
 başarısız olursa elle kurulum tarifi gösterilir. 1.2.0 ve öncesinden 1.3.0'a geçiş bir
 kereliğine elle yapılır.
 
-Testler (`tests/test_koplugin.py`, CI'da da çalışır) güncelleme akışını KOReader modüllerini
-taklit ederek uçtan uca dener: yönlendirmeli indirme, doğrulama, yedekleme, kurulum, sürüm
-uyuşmazlığı, yarım indirme, yazma hatası, geri dönüş ve zip açacak araç olmayan eski KOReader. Testler (KOReader olmadan, LuaJIT ile):
+## Testler
 
-```
-pip install lupa
-python koreader/tests/test_koplugin.py koreader/eptran.koplugin
-```
+- `tests/test_koplugin.py`: KOReader olmadan, KOReader modüllerini taklit ederek (LuaJIT, birkaç saniye).
+  Güncelleme akışı burada ayrıntılı denenir: yönlendirmeli indirme, doğrulama, yedekleme, yarım
+  indirme, yazma hatası, geri dönüş, zip açacak araç olmayan eski KOReader.
 
-Release'e yüklemeden önce iş akışı da bu testleri çalıştırır.
+  ```
+  pip install lupa
+  python koreader/tests/test_koplugin.py koreader/eptran.koplugin
+  ```
+- `e2e/`: eklentiyi gerçek KOReader'ın ve Bookshelf'in içinde, ekrana dokunarak dener
+  ([e2e/README.md](e2e/README.md)).
+
+İkisi de geçmeden Release'teki zip değişmez (`koreader-plugin.yml`). Uçtan uca testler haftada bir en yeni
+KOReader ve Bookshelf ile de çalışır (`koreader-e2e.yml`).
 
 ## Nasıl çalışır
 

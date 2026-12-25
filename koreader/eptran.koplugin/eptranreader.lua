@@ -5,6 +5,8 @@ eptran KOReader eklentisinin okurken yaptıkları (eklenti 1.7.0). main.lua'daki
                       bekler, bağlantı gelince gönderilir; sonra durumu siteden sorulur.
   Önceden indirme     Cildin sonuna yaklaşınca sıradaki yayımlanmış cilt Wi-Fi'de, ayrı bir süreçte
                       (okumayı kesmeden) iner.
+  Önceki ciltte…      Bir cilde ilk kez başlarken önceki cildin özetini hatırlatmayı önerir; menüden de
+                      açılır. Özetler kütüphanedeki ozet.json'dan gelir.
   Bu kimdi?           Seçilen ad için: bu cildin ve öncekinin özetindeki tanım (ozet.json, karakterler)
                       ve bu ciltte OKUNAN YERE KADAR geçtiği yerler. Sonraki ciltlere hiç bakılmaz.
 ]]
@@ -21,6 +23,9 @@ local M = {
     POLL_EVERY = 10,
     POLL_MAX = 120,      -- 20 dakika
     WHO_KEY = "13_eptran_kim",
+    START_AT = 0.03,     -- kitabın ilk %3'ü "başlangıç" sayılır
+    RECENT_DAYS = 3,     -- önceki cilt bu kadar yakında okunduysa hatırlatma önerilmez
+    CONTEXT = 12,        -- "Bu kimdi?" alıntısında adın iki yanındaki en çok kelime
     sending = false,     -- eklentinin birden çok örneği olabilir: kuyruğu aynı anda biri gönderir
     job = nil,           -- süren önceden indirme
 }
@@ -186,7 +191,7 @@ function M.attach(Eptran, h)
         local rows = {}
         for _, o in ipairs(list) do
             rows[#rows + 1] = {
-                text = (o.once or "") .. " → " .. (o.sonra or ""),
+                text = lib.diffText(o.once, o.sonra),
                 mandatory = lib.SUGGESTION_LABEL[o.durum] or o.durum,
                 callback = function() self:suggestionDialog(o) end,
             }
@@ -329,18 +334,20 @@ function M.attach(Eptran, h)
     -- Bu kimdi?
     -- -----------------------------------------------------------------------
 
+    --- Bu metin için "Bu kimdi?" gösterilsin mi (yalnızca eptran kitabında).
+    function Eptran:whoUsable(text)
+        return self:currentSlug() ~= nil and self.ui.document.findAllText ~= nil
+            and lib.cleanName(text) ~= nil
+    end
+
     --- Seçim menüsüne ve (tek kelime seçilince açılan) sözlük penceresine düğme ekler.
     function Eptran:registerWho()
-        local function usable(text)
-            return self:currentSlug() ~= nil and self.ui.document.findAllText ~= nil
-                and lib.cleanName(text) ~= nil
-        end
         if self.ui.highlight and self.ui.highlight.addToHighlightDialog then
             self.ui.highlight:addToHighlightDialog(M.WHO_KEY, function(this)
                 return {
                     text = "Bu kimdi? (eptran)",
                     show_in_highlight_dialog_func = function()
-                        return this.selected_text ~= nil and usable(this.selected_text.text)
+                        return this.selected_text ~= nil and self:whoUsable(this.selected_text.text)
                     end,
                     callback = function()
                         local text = this.selected_text.text
@@ -357,35 +364,80 @@ function M.attach(Eptran, h)
                 id = "eptran_kim",
                 text = "Bu kimdi? (eptran)",
                 conditional = true,
-                show_func = function(popup) return not popup.is_wiki and usable(popup.word) end,
-                callback = function(popup)
-                    local text = popup.word
-                    popup:onClose()
-                    self:whoIs(text)
-                end,
+                show_func = function(popup) return not popup.is_wiki and self:whoUsable(popup.word) end,
+                callback = function(popup) self:whoFromDict(popup) end,
             }
         end
     end
 
-    --- Bu ciltte, okunan sayfaya kadar geçtiği yerler: { { sayfa, bolum, metin }, ... }
+    function Eptran:whoFromDict(popup)
+        local text = popup.word
+        popup:onClose()
+        self:whoIs(text)
+    end
+
+    --- KOReader'ın addToDictButtons'tan önceki sürümleri (2026.03 gibi) sözlük penceresinin
+    --- düğmelerini bu olayla gönderir.
+    function Eptran:onDictButtonsReady(popup, buttons)
+        local dict = self.ui.dictionary
+        if (dict and dict.addToDictButtons) or popup.is_wiki or not self:whoUsable(popup.word) then return end
+        table.insert(buttons, {
+            { id = "eptran_kim", text = "Bu kimdi? (eptran)", callback = function() self:whoFromDict(popup) end },
+        })
+    end
+
+    --- Bulunan yerin çevresi (iki yanda en çok CONTEXT kelime). Bölümün dışına (başlık, önceki bölümün
+    --- sonu, içindekiler) ve okunan sayfanın (here) ötesine taşmaz.
+    function Eptran:around(item, here)
+        local doc = self.ui.document
+        local bolum = item.start:match("DocFragment%[%d+%]")
+        local function yuru(at, adim)
+            for _ = 1, M.CONTEXT do
+                local yeni = doc[adim](doc, at)
+                if not yeni or yeni == at or yeni:match("DocFragment%[%d+%]") ~= bolum or not lib.isBodyText(yeni)
+                        or doc:getPageFromXPointer(yeni) > here then
+                    return at, false
+                end
+                at = yeni
+            end
+            return at, true
+        end
+        local bas, kesik = yuru(item.start, "getPrevVisibleWordStart")
+        -- Kelimenin hemen önündeki açılış tırnağı da alınır.
+        local once = doc:getPrevVisibleChar(bas)
+        if once and lib.OPENING[doc:getTextFromXPointers(once, bas) or ""] then bas = once end
+        local metin = doc:getTextFromXPointers(bas, (yuru(item["end"], "getNextVisibleWordEnd"))) or ""
+        return (kesik and "…" or "") .. lib.trim((metin:gsub("%s+", " "))) .. "…"
+    end
+
+    --- Bu ciltte, okunan sayfaya kadar geçtiği yerler: { { sayfa, bolum, metin }, ... }. Bölüm adı ve
+    --- çevresi yalnızca gösterilecekler için doldurulur (sık geçen adda yüzlerce kez aranmasın).
     function Eptran:mentionsSoFar(name)
         local doc = self.ui.document
         local here = doc:getCurrentPage()
         local out = {}
-        for _, item in ipairs(doc:findAllText(name, false, 12, 5000, false) or {}) do
-            if lib.isWholeName(item.matched_word_prefix, item.matched_word_suffix) then
+        for _, item in ipairs(doc:findAllText(name, false, 0, 5000, false) or {}) do
+            if lib.isWholeName(item.matched_word_prefix, item.matched_word_suffix)
+                    and lib.isBodyText(item.start) then
                 local page = doc:getPageFromXPointer(item.start)
-                if page and page <= here then
-                    local bolum
-                    if self.ui.toc then bolum = self.ui.toc:getTocTitleByPage(item.start) end
-                    out[#out + 1] = {
-                        sayfa = page, bolum = bolum ~= "" and bolum or nil,
-                        metin = lib.joinContext(item),
-                    }
-                end
+                -- Sonuçlar kitap sırasıyla gelir: okunan yer geçilince kalanına bakmak gerekmez.
+                if page and page > here then break end
+                if page then out[#out + 1] = { sayfa = page, item = item } end
             end
         end
+        local shown, last = lib.pickMentions(out, 3)
+        if last then shown[#shown + 1] = last end
+        for _, m in ipairs(shown) do
+            m.metin = self:around(m.item, here)
+            local bolum = self.ui.toc and self.ui.toc:getTocTitleByPage(m.item.start)
+            m.bolum = bolum ~= "" and bolum or nil
+        end
         return out
+    end
+
+    function Eptran:summaryOf(slug)
+        local o = self.settings:readSetting("ozet_" .. tostring(slug))
+        return type(o) == "table" and o or nil
     end
 
     function Eptran:whoUsesCurrent()
@@ -399,15 +451,87 @@ function M.attach(Eptran, h)
         local text = withMessage("Bakılıyor…", function()
             local series = self:cachedSeries()
             local prior = lib.priorCharacters(series, slug, name, function(s)
-                return self.settings:readSetting("karakter_" .. s)
+                local o = self:summaryOf(s)
+                return o and o.karakterler
             end, self:whoUsesCurrent())
             local seen = self:mentionsSoFar(name)
             local first = name:match("^%S+")
             if #seen == 0 and first ~= name and not lib.isTitle(first) then seen = self:mentionsSoFar(first) end
-            return lib.whoText(prior, seen)
+            local doc = self.ui.document
+            local pages = doc.getPageCount and doc:getPageCount() or 0
+            return lib.whoText(prior, seen, pages > 0 and doc:getCurrentPage() / pages < 0.5)
         end)
         if not text then notify("Bakılamadı.") return end
         UIManager:show(require("ui/widget/textviewer"):new{ title = name, text = text })
+    end
+
+    -- -----------------------------------------------------------------------
+    -- Önceki ciltte ne oldu?
+    -- -----------------------------------------------------------------------
+
+    function Eptran:previousSummary()
+        local slug = self:currentSlug()
+        if not slug then return nil end
+        return lib.previousSummary(self:cachedSeries(), slug, function(s) return self:summaryOf(s) end)
+    end
+
+    function Eptran:showPreviousSummary()
+        local prev = self:previousSummary()
+        if not prev then notify("Bu ciltten önceki bir cildin özeti yok.") return end
+        UIManager:show(require("ui/widget/textviewer"):new{
+            title = "Cilt " .. prev.cilt .. ": ne olmuştu?", text = lib.summaryText(prev),
+        })
+    end
+
+    function Eptran:remindEnabled()
+        return self.settings:readSetting("hatirlat") ~= false
+    end
+
+    --- Kitabın yan dosyası (ilerlemesi) son RECENT_DAYS günde değişmiş mi: önceki cilt daha yeni okundu.
+    local function readRecently(path)
+        if not path then return false end
+        local ok, at = pcall(function()
+            local DocSettings = require("docsettings")
+            local f = DocSettings:findSidecarFile(path)
+            return f and lfs.attributes(f, "modification")
+        end)
+        return ok and at and os.time() - at < M.RECENT_DAYS * 24 * 60 * 60 or false
+    end
+
+    --- Bir cilde ilk kez başlarken, cilt başına bir kez.
+    function Eptran:offerReminder()
+        local slug = self:currentSlug()
+        if not slug or not self:remindEnabled() then return end
+        local told = self.settings:readSetting("hatirlatilan")
+        if type(told) ~= "table" then told = {} end
+        if told[slug] then return end
+        local doc = self.ui.document
+        local page, pages = doc:getCurrentPage(), doc:getPageCount()
+        -- Ortasından açılan (önceden başlanmış) kitapta sorulmaz, bir daha da sorulmaz.
+        local starting = pages and pages > 0 and page / pages <= M.START_AT
+        local prev = starting and self:previousSummary() or nil
+        if starting and not prev then return end -- özetler henüz inmemiş olabilir: sonra yeniden bakılır
+        told[slug] = true
+        self.settings:saveSetting("hatirlatilan", told)
+        self.settings:flush()
+        if not prev then return end
+        local info = self:books()[prev.slug]
+        if readRecently(info and info.path) then return end
+        UIManager:show(h.ConfirmBox:new{
+            text = lib.volumeLabel(slug) .. " başlıyor. Önce Cilt " .. prev.cilt
+                .. " kısaca hatırlatılsın mı?\n\nSonra da açabilirsin: eptran menüsünde \"Önceki ciltte ne oldu?\".",
+            ok_text = "Hatırlat",
+            cancel_text = "Gerek yok",
+            ok_callback = function() self:showPreviousSummary() end,
+        })
+    end
+
+    function Eptran:onReaderReady()
+        UIManager:scheduleIn(1.5, function()
+            if not (self.ui and self.ui.document) then return end -- bu arada kapatılmış
+            local ok, err = pcall(self.offerReminder, self)
+            if not ok then logger.warn("eptran: hatırlatma açılamadı:", err) end
+        end)
     end
 end
 

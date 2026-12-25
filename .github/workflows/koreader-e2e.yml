@@ -1,0 +1,77 @@
+name: KOReader uçtan uca
+
+# Eklentiyi gerçek KOReader ve Bookshelf'in içinde dener (koreader/e2e/README.md). Uydurma bir deneme
+# kütüphanesi kullanır; canlı siteye ve kütüphaneye istek gitmez.
+#   - koreader-plugin.yml sabit sürümlerle çağırır: geçmeyen eklenti yayımlanmaz.
+#   - Haftada bir en yeni KOReader ve Bookshelf ile çalışır: oradaki bir değişiklik eklentiyi bozarsa
+#     okurdan önce burada görülür (çalışma kırmızı olur, GitHub e-posta atar).
+on:
+  workflow_call:
+    inputs:
+      koreader: { type: string, required: true }
+      bookshelf: { type: string, required: true }
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+    inputs:
+      koreader: { description: "KOReader sürümü (ör. v2026.07.1) ya da son", type: string, default: son }
+      bookshelf: { description: "Bookshelf sürümü (ör. v6.9.0) ya da son", type: string, default: son }
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: "KOReader ${{ inputs.koreader || 'son' }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install the virtual display
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb >/dev/null
+          pip install -q pillow
+
+      - name: Download KOReader and Bookshelf
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KOREADER: ${{ inputs.koreader || 'son' }}
+          BOOKSHELF: ${{ inputs.bookshelf || 'son' }}
+        run: |
+          # adres <depo> <sürüm|son> <dosya adı deseni>. Her KOReader sürümünde Linux dosyası olmuyor:
+          # "son", dosyası bulunan en yeni sürümdür.
+          adres() {
+            if [ "$2" = son ]; then
+              gh api "repos/$1/releases?per_page=30" \
+                --jq "[.[] | select((.draft or .prerelease) | not) | .assets[] | select(.name | test(\"$3\")) | .browser_download_url][0]"
+            else
+              gh api "repos/$1/releases/tags/$2" --jq "[.assets[] | select(.name | test(\"$3\")) | .browser_download_url][0]"
+            fi
+          }
+          ko="$(adres koreader/koreader "$KOREADER" '^koreader-linux-x86_64-v.*[.]tar[.]xz$')"
+          bs="$(adres AndyHazz/bookshelf.koplugin "$BOOKSHELF" '^bookshelf[.]koplugin[.]zip$')"
+          echo "KOReader: $ko"; echo "Bookshelf: $bs"
+          mkdir -p "$RUNNER_TEMP/ko" "$RUNNER_TEMP/bs"
+          curl -fsSL --retry 3 "$ko" | tar xJ -C "$RUNNER_TEMP/ko"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/bs.zip" "$bs"
+          unzip -q "$RUNNER_TEMP/bs.zip" -d "$RUNNER_TEMP/bs"
+
+      - name: Run the plugin inside KOReader
+        run: |
+          python3 koreader/e2e/calistir.py \
+            --koreader "$(dirname "$(find "$RUNNER_TEMP/ko" -name reader.lua -print -quit)")" \
+            --bookshelf "$RUNNER_TEMP/bs/bookshelf.koplugin" \
+            --foto "$RUNNER_TEMP/foto"
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ekranlar-koreader-${{ inputs.koreader || 'son' }}
+          path: ${{ runner.temp }}/foto
+          retention-days: 7
+          if-no-files-found: ignore

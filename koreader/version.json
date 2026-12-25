@@ -1,4 +1,4 @@
 {
-  "surum": "1.7.1",
-  "not": "\"Bu kimdi?\" artık okuduğun cildin kendi tanımını da gösteriyor (Ayarlar'dan kapatılabilir)."
+  "surum": "1.8.0",
+  "not": "Yeni cilde başlarken öncekini hatırlatma, sürprizi en alta koyan \"Bu kimdi?\", rafta kapakların altında \"Cilt 5 · çevriliyor\" gibi okunur adlar ve gerçek KOReader'da bulunan küçük düzeltmeler."
 }
