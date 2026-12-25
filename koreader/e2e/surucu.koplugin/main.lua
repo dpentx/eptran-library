@@ -256,7 +256,9 @@ function S.bekleKadar(ad, f, en_cok)
     while true do
         local v = f()
         if v then return v end
-        if os.time() > bitis then error("süre doldu: " .. ad .. "\n--- ekran:\n" .. (S.ust()), 2) end
+        if os.time() > bitis then
+            error("süre doldu: " .. ad .. "\n--- istekler: " .. S.istekler() .. "\n--- ekran:\n" .. (S.ust()), 2)
+        end
         S.bekle(0.3)
     end
 end

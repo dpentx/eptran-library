@@ -220,7 +220,11 @@ function M.attach(Eptran, h)
         })
     end
 
-    function Eptran:onNetworkConnected() self:sendQueuedSoon(2) end
+    function Eptran:onNetworkConnected()
+        self:sendQueuedSoon(2)
+        -- Cildin sonuna gelindiğinde Wi-Fi kapalıysa (e-mürekkepli cihazlarda çoğu zaman öyle) şimdi iner.
+        if self._prefetch_due then self:prefetchSoon(5) end
+    end
     function Eptran:onResume() self:sendQueuedSoon(5) end
 
     function Eptran:sendQueuedSoon(delay)
@@ -266,10 +270,14 @@ function M.attach(Eptran, h)
         if not self._prefetch_slug then self._prefetch_done = true return end
         local ok, pages = pcall(doc.getPageCount, doc)
         if not ok or not pages or pages < 1 or pageno / pages < M.PREFETCH_AT then return end
-        self._prefetch_done = true
-        UIManager:scheduleIn(3, function()
-            local okp, err = pcall(self.prefetchNext, self, self._prefetch_slug)
-            if not okp then logger.warn("eptran: önceden indirilemedi:", err) end
+        self._prefetch_done, self._prefetch_due = true, true
+        self:prefetchSoon(3)
+    end
+
+    function Eptran:prefetchSoon(delay)
+        UIManager:scheduleIn(delay, function()
+            local ok, err = pcall(self.prefetchNext, self, self._prefetch_slug)
+            if not ok then logger.warn("eptran: önceden indirilemedi:", err) end
         end)
     end
 
@@ -310,20 +318,24 @@ function M.attach(Eptran, h)
         if lfs.attributes(dir, "mode") ~= "directory" then h.makePath(dir) end
         local pid = ffiutil.runInSubProcess(function()
             os.remove(part)
-            local ok = request{ url = (release and release.url) or vol.epub, file = part, block = 30, total = 900 }
-            if ok and (lfs.attributes(part, "size") or 0) > 0 then os.rename(part, ready) else os.remove(part) end
+            local ok, err = request{ url = (release and release.url) or vol.epub, file = part, block = 30, total = 900 }
+            if ok and (lfs.attributes(part, "size") or 0) > 0 then os.rename(part, ready) return end
+            os.remove(part)
+            logger.info("eptran: sıradaki cilt önceden inemedi:", err)
         end)
         if not pid then return false end
         M.job = { pid = pid, slug = vol.slug }
         local polls = 0
         local function poll()
             polls = polls + 1
-            if ffiutil.isSubProcessDone(pid) then finish() return end
-            if polls >= M.POLL_MAX then
+            local done = ffiutil.isSubProcessDone(pid)
+            -- Dosya hazır ama süreç kapanamıyor (masaüstü KOReader 2026.03'te oluyor) ya da çok uzadı.
+            if not done and (fileExists(ready) or polls >= M.POLL_MAX) then
                 pcall(ffiutil.terminateSubProcess, pid)
-                M.job = nil
-                return
+                UIManager:scheduleIn(1, function() pcall(ffiutil.isSubProcessDone, pid) end) -- artığı toplanır
+                done = true
             end
+            if done then finish() return end
             UIManager:scheduleIn(M.POLL_EVERY, poll)
         end
         UIManager:scheduleIn(M.POLL_EVERY, poll)

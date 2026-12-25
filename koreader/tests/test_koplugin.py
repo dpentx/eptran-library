@@ -224,7 +224,7 @@ local stubs = {
       local i = 0
       return function() i = i + 1; return names[i] end
     end },
-  logger = { warn = function(...) WARN = table.concat({...}, " ") end },
+  logger = { info = function() end, warn = function(...) WARN = table.concat({...}, " ") end },
   util = { makePath = function() end },
 }
 for name, mod in pairs(stubs) do package.loaded[name] = mod end
@@ -335,7 +335,7 @@ local stubs = {
       local i = 0
       return function() i = i + 1; return names[i] end
     end },
-  logger = { warn = function(...) WARN = table.concat({...}, " ") end },
+  logger = { info = function() end, warn = function(...) WARN = table.concat({...}, " ") end },
   util = { makePath = function() end },
 }
 for name, mod in pairs(stubs) do package.loaded[name] = mod end
@@ -977,7 +977,7 @@ P["libs/libkoreader-lfs"] = {
   attributes = function(p, what) return py_attr(p, what) end,
   dir = function(p) local names, i = py_list(p), 0; return function() i = i + 1; return names[i] end end,
 }
-P["logger"] = { warn = function(...) WARN = table.concat({ ... }, " ") end }
+P["logger"] = { info = function() end, warn = function(...) WARN = table.concat({ ... }, " ") end }
 P["util"] = { makePath = function() end }
 SIDE_OPENS, ARC_OPENS = 0, 0
 P["docsettings"] = {
@@ -1092,7 +1092,7 @@ P["libs/libkoreader-lfs"] = {
   attributes = function(p, w) if FILES[p] then return w == "mode" and "file" or FILES[p] end
     if w == "mode" and p:find("covers$") then return "directory" end end,
   dir = function() return function() end end }
-P["logger"] = { warn = function(...) error(table.concat({ ... }, " ")) end }
+P["logger"] = { info = function() end, warn = function(...) error(table.concat({ ... }, " ")) end }
 P["util"] = { makePath = function() end }
 P["readhistory"] = { hist = { { file = "/k/baska.epub" } } }
 P["docsettings"] = { findSidecarFile = function(_, p) return p end, openSettingsFile = function()
@@ -1376,6 +1376,27 @@ P["android"].getNetworkInfo = function() return 1, 1 end
 BODY.u2 = nil; DONE_PID = true; queue = {}
 assert(inst:prefetchNext("knh-1") == true and #forks == 2); forks[2](); queue[1]()
 assert(not FILES["/k/knh-2_tr.epub"] and not FILES["/k/knh-2_tr.epub.arka"], "başarısız indirme iz bırakmaz")
+-- süreç kapanamıyor ama dosya hazır: beklenmez, süreç öldürülür
+local KILLED; P["ffi/util"].terminateSubProcess = function(p) KILLED = p end
+DONE_PID = false; queue = {}
+assert(inst:prefetchNext("knh-1") == true and #forks == 3); queue[1](); assert(not KILLED and #queue == 2, "inmeden dokunulmaz")
+FILES["/k/knh-2_tr.epub.hazir"] = 7; queue[2]()
+assert(KILLED == 3 and FILES["/k/knh-2_tr.epub"] == 7 and not FILES["/k/knh-2_tr.epub.hazir"])
+FILES["/k/knh-2_tr.epub"] = nil; saved.books = {}
+-- çok uzarsa bırakılır ve sonra yeniden denenebilir
+queue = {}; assert(inst:prefetchNext("knh-1") == true and #forks == 4)
+for i = 1, 120 do queue[i]() end
+assert(KILLED == 4 and not FILES["/k/knh-2_tr.epub"]); DONE_PID = true
+-- sona gelindiğinde Wi-Fi kapalıydı: bağlantı gelince iner; sona gelinmemiş kitapta bağlantı bir şey indirmez
+P["device"].isAndroid = function() return false end
+for _, a in ipairs{ { 95, 5 }, { 50, 4 } } do
+  boot(); inst.ui.document = { file = "/k/knh-1_tr.epub", getPageCount = function() return 100 end }
+  inst.downloadDir = function() return "/k" end; saved.oneriler = nil
+  ONLINE = false; queue = {}; inst:onPageUpdate(a[1]); for _, f in ipairs(queue) do f() end
+  assert(#forks == 4, "bağlantısız inmez")
+  ONLINE = true; queue = {}; inst:onNetworkConnected(); for i = 1, #queue do queue[i]() end
+  assert(#forks == a[2], a[1]); if a[2] == 5 then queue[#queue]() table.remove(forks) end
+end
 
 -- Küçük belge taklidi. bloklar: { { yol, sayfa, metin }, ... }; konum: yol .. "." .. bayt. Gerçek motorla
 -- aynı işlevler; asıl davranış koreader/e2e'de gerçek KOReader'da denenir.
