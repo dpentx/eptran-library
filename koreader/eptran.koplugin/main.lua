@@ -34,6 +34,7 @@ local util = require("util")
 local T = require("ffi/util").template
 
 local lib = require("eptranlib")
+local Bg = require("eptranbg")
 local Shelf = require("eptranshelf")
 local Reader = require("eptranreader")
 local Update = require("eptranupdate")
@@ -94,6 +95,7 @@ function Eptran:init()
     pcall(repairSettingsFile, settings_file)
     pcall(repairSettingsFile, settings_file .. ".old")
     self.settings = LuaSettings:open(settings_file)
+    self.release_map = self.settings:readSetting("release_cache")
     self.ui.menu:registerToMainMenu(self)
     if self.ui.highlight and self.ui.highlight.addToHighlightDialog then
         self.ui.highlight:addToHighlightDialog(HIGHLIGHT_KEY, function(this)
@@ -149,7 +151,7 @@ function Eptran:fileDialogRow(file, is_file)
         callback = function()
             local fm = self.ui
             if fm and fm.file_dialog then UIManager:close(fm.file_dialog) end
-            NetworkMgr:runWhenOnline(function() self:download(vol, Shelf.changed) end)
+            self:startDownload(vol)
         end,
     }}
 end
@@ -203,12 +205,16 @@ end
 -- ---------------------------------------------------------------------------
 
 --[[
-HTTP isteği; yönlendirmeleri (GitHub Release -> nesne deposu) elle izler.
-opts: url, method, body (string), headers, file (indirme yolu), block, total.
-Döner: true, gövde (file yoksa) | false, hata metni.
+HTTP isteği; yönlendirmeleri (GitHub Release -> nesne deposu) elle izler. Yanıt gelene kadar bekletir:
+arayüzde doğrudan değil, Bg.run içinde ve aşağıdaki "request" adıyla çağrılır.
+opts: url, method, body (string), headers, file (indirme yolu), block, total, progress (inen bayt),
+key (aynı adrese giden istekleri ayırmak için, bkz. Bg.wrap).
+Döner: true, gövde (file yoksa) | false, hata metni, HTTP kodu (sunucuya ulaşıldıysa).
 ]]
-local function request(opts)
+local function httpRequest(opts)
     local url = opts.url
+    local gave_up = Bg.gaveUp(url)
+    if gave_up then return false, gave_up end
     for _ = 1, 6 do
         local chunks = {}
         local fh
@@ -253,8 +259,11 @@ local function request(opts)
         if fh then pcall(function() fh:close() end) end
 
         if type(code) ~= "number" then
-            return false, "bağlantı hatası: " .. tostring(code)
+            local err = "bağlantı hatası: " .. tostring(code)
+            Bg.reached(url, err)
+            return false, err
         end
+        Bg.reached(url)
         local location = resp_headers and (resp_headers.location or resp_headers.Location)
         if (code == 301 or code == 302 or code == 303 or code == 307 or code == 308) and location then
             url = location
@@ -275,18 +284,28 @@ local function request(opts)
     return false, "çok fazla yönlendirme"
 end
 
+local request = Bg.wrap(httpRequest, function(opts)
+    return opts.key or ((opts.method or "GET") .. " " .. opts.url)
+end)
+
 --- etag verilirse yalnızca değişmişse indirir (değişmemişse nil, lib.NOT_MODIFIED).
---- Döner: veri, hata, yeni etag.
-local function getJson(url, etag)
-    local ok, body, new_etag = request{ url = url,
+--- Döner: veri, hata, yeni etag. (JSON ayrı süreçte çözülür, arayüze hazır tablo gelir.)
+local getJson = Bg.wrap(function(url, etag)
+    local ok, body, new_etag = httpRequest{ url = url,
         headers = { Accept = "application/json", ["If-None-Match"] = etag } }
     if not ok then return nil, body end
     local okd, data = pcall(json.decode, body)
     if not okd or type(data) ~= "table" then return nil, "geçersiz JSON" end
     return lib.cleanJson(data), nil, new_etag
+end, function(url) return "JSON " .. url end)
+
+--- Wi-Fi kapalıysa KOReader açmayı önerir, bağlanınca f çalışır. runWhenOnline'dan kaçınılır: o her
+--- seferinde bir alan adı sorar ve yanıtını arayüzü dondurarak bekler. İnternet yoksa bunu iş söyler.
+local function whenConnected(f)
+    return (NetworkMgr.runWhenConnected or NetworkMgr.runWhenOnline)(NetworkMgr, f)
 end
 
---- Uzun süren işi bilgi kutusu göstererek çalıştırır.
+--- Uzun süren işi bilgi kutusu göstererek çalıştırır (arayüzü bekletir; internet işleri için değil).
 local function withMessage(text, fn)
     local msg = InfoMessage:new{ text = text }
     UIManager:show(msg)
@@ -300,46 +319,71 @@ local function withMessage(text, fn)
     return a, b
 end
 
+--- Arka plandaki iş sürerken duran bilgi kutusu; dokununca kapanır, iş sürer. Döner: kutuyu kapatan
+--- işlev. O da kullanıcı kutuyu kendisi kapatmışsa true döndürür: sonucu beklemiyor demektir.
+local function busy(text)
+    local dismissed = false
+    local msg = InfoMessage:new{ text = text, dismiss_callback = function() dismissed = true end }
+    UIManager:show(msg)
+    UIManager:forceRePaint()
+    return function()
+        if dismissed then return true end
+        msg.dismiss_callback = nil
+        UIManager:close(msg)
+        return false
+    end
+end
+
 --[[
-withMessage gibi, ama ilerleme çubuğuyla: fn(report) çağrılır, report(inen_bayt) çubuğu ilerletir.
-Boyut bilinmiyorsa ya da KOReader'da çubuk penceresi yoksa (eski sürüm) düz bilgi kutusu gösterilir.
+İndirme penceresi. Boyut biliniyorsa ilerleme çubuğu; bilinmiyorsa ya da KOReader'da çubuk penceresi yoksa
+(eski sürüm) bilgi kutusu. Dokununca on_tap çağrılır. Döner: { report = function(inen_bayt), close }.
 ]]
-local function withProgress(title, size, fn)
+local function progressWindow(title, size, on_tap)
+    local function tappable(w)
+        w.onTapClose = function() on_tap() return true end
+        w.onAnyKeyPressed = w.onTapClose
+        return w
+    end
     size = tonumber(size)
     local has_bar, ProgressbarDialog = pcall(require, "ui/widget/progressbardialog")
-    if not (has_bar and type(ProgressbarDialog) == "table" and size and size > 0) then
-        return withMessage(title, fn)
-    end
-    -- E-mürekkepte her çizim ekranı yorar ve indirmeyi bekletir; LCD'de daha sık çizilir.
-    local okd, Device = pcall(require, "device")
-    local eink = not okd or type(Device) ~= "table" or not Device.hasEinkScreen or Device:hasEinkScreen()
-    local okb, dlg = pcall(function()
-        local d = ProgressbarDialog:new{
-            title = title,
-            subtitle = string.format("%.1f MB", size / 1024 / 1024),
-            progress_max = size,
-            refresh_time_seconds = eink and 2 or 0.3,
-            dismissable = false,
-        }
-        d:show()
-        UIManager:forceRePaint()
-        return d
-    end)
-    if not okb then
+    if has_bar and type(ProgressbarDialog) == "table" and size and size > 0 then
+        -- E-mürekkepte her çizim ekranı yorar; LCD'de daha sık çizilir.
+        local okd, Device = pcall(require, "device")
+        local eink = not okd or type(Device) ~= "table" or not Device.hasEinkScreen or Device:hasEinkScreen()
+        local okb, dlg = pcall(function()
+            local d = tappable(ProgressbarDialog:new{
+                title = title,
+                subtitle = string.format("%.1f MB · seçenekler için dokun", size / 1024 / 1024),
+                progress_max = size,
+                refresh_time_seconds = eink and 2 or 0.3,
+            })
+            d:show()
+            UIManager:forceRePaint()
+            return d
+        end)
+        if okb then
+            return {
+                report = function(done) dlg:reportProgress(math.min(done, size)) end,
+                close = function() pcall(dlg.close, dlg) end,
+            }
+        end
         logger.warn("eptran: ilerleme çubuğu açılamadı:", dlg)
-        return withMessage(title, fn)
     end
-    local ok, a, b = pcall(fn, function(done) dlg:reportProgress(math.min(done, size)) end)
-    pcall(dlg.close, dlg)
-    if not ok then
-        logger.warn("eptran:", a)
-        return nil, tostring(a)
-    end
-    return a, b
+    local msg = tappable(InfoMessage:new{ text = title })
+    UIManager:show(msg)
+    UIManager:forceRePaint()
+    return { report = function() end, close = function() UIManager:close(msg) end }
 end
 
 local function notify(text, timeout)
     UIManager:show(InfoMessage:new{ text = text, timeout = timeout })
+end
+
+--- Ekranın üstünde, dokunuşu engellemeyen kısa bildirim: okurken gelen haberler araya girmesin.
+function Eptran:toast(text)
+    local ok, Notification = pcall(require, "ui/widget/notification")
+    if not ok or type(Notification) ~= "table" then return notify(text, 3) end
+    UIManager:show(Notification:new{ text = text, timeout = 3 })
 end
 
 function Eptran:getJson(url, etag)
@@ -351,22 +395,6 @@ function Eptran:fetchFile(url, path)
     if not url then return false end
     local ok = request{ url = url, file = path, block = 10, total = 60 }
     return ok
-end
-
---- Kataloğu, Release bilgisini ve bekleyenleri yeniler; değişmemiş olanlar yeniden inmez.
-function Eptran:fetchCatalog()
-    self:cachedSeries()
-    local ok, err = Shelf.fetchCatalog(self)
-    if not ok then return nil, err end
-    -- Release bilgisi (güncelleme kontrolü). Başarısızsa (ör. GitHub API kotası) katalog
-    -- yine gösterilir, yalnızca "güncelleme var" işareti olmaz.
-    Shelf.fetchReleases(self)
-    self.release_map = self.release_map or self.settings:readSetting("release_cache") or {}
-    Shelf.fetchPending(self)
-    Shelf.markRefreshed(self)
-    self.settings:flush()
-    self:checkPluginVersion()
-    return Shelf.series
 end
 
 function Eptran:cachedPending()
@@ -415,46 +443,65 @@ function Eptran:notifyUpdates(vols)
             .. "\n\n" .. table.concat(lines, "\n")
             .. "\n\nİlerlemen ve notların korunur. Sonra yapmak istersen: kapağında ok simgesi olan "
             .. "kitaba uzun bas, \"eptran: yeni sürümü indir\".",
-        ok_text = #vols == 1 and "Güncelle" or "Göster",
+        ok_text = #vols == 1 and "Güncelle" or "Hepsini güncelle",
         cancel_text = "Sonra",
         ok_callback = function()
-            if #vols > 1 then return self:checkUpdates() end
-            NetworkMgr:runWhenOnline(function() self:download(vols[1], Shelf.changed) end)
+            if #vols > 1 then return self:updateAll(vols) end
+            self:startDownload(vols[1])
         end,
+        other_buttons = #vols > 1 and { { { text = "Listeyi göster",
+            callback = function() self:checkUpdates() end } } } or nil,
     })
 end
 
---- Eklentinin yeni sürümü çıktıysa (koreader/version.json) söyler; güncellenmezse aynı sürümü
---- en çok günde bir kez hatırlatır.
-function Eptran:checkPluginVersion(manual)
-    local data = getJson(lib.VERSION_URL)
+--- Eklentinin son sürümü (koreader/version.json): { surum, not } ya da nil.
+function Eptran:fetchVersion()
+    return getJson(lib.VERSION_URL) or nil
+end
+
+--- Yeni sürüm çıktıysa söyler; güncellenmezse aynı sürümü en çok günde bir kez hatırlatır.
+--- manual: menüden soruldu, sonuç her durumda söylenir.
+function Eptran:offerVersion(data, manual)
     local latest = type(data) == "table" and data.surum or nil
     if type(latest) ~= "string" then
         if manual then notify("Sürüm bilgisi alınamadı.") end
         return
     end
-    if lib.versionNewer(latest, lib.PLUGIN_VERSION) then
-        local since = os.time() - (tonumber(self.settings:readSetting("notified_at")) or 0)
-        if manual or self.settings:readSetting("notified_version") ~= latest
-                or since < 0 or since >= 24 * 60 * 60 then
-            self.settings:saveSetting("notified_version", latest)
-            self.settings:saveSetting("notified_at", os.time())
-            self.settings:flush()
-            local note = type(data["not"]) == "string" and ("\n\n" .. data["not"]) or ""
-            UIManager:show(ConfirmBox:new{
-                text = T("eptran eklentisinin yeni sürümü çıktı: %1 (sende %2).%3\n\n"
-                    .. "Şimdi güncellensin mi? Mevcut sürüm yedeklenir; sorun olursa menüden geri "
-                    .. "dönebilirsin.", latest, lib.PLUGIN_VERSION, note),
-                ok_text = "Güncelle",
-                cancel_text = "Sonra",
-                ok_callback = function()
-                    NetworkMgr:runWhenOnline(function() self:selfUpdate(latest) end)
-                end,
-            })
-        end
-    elseif manual then
-        notify(T("Eklenti güncel (%1).", lib.PLUGIN_VERSION), 3)
+    if not lib.versionNewer(latest, lib.PLUGIN_VERSION) then
+        if manual then notify(T("Eklenti güncel (%1).", lib.PLUGIN_VERSION), 3) end
+        return
     end
+    local since = os.time() - (tonumber(self.settings:readSetting("notified_at")) or 0)
+    if not manual and self.settings:readSetting("notified_version") == latest
+            and since >= 0 and since < 24 * 60 * 60 then
+        return
+    end
+    self.settings:saveSetting("notified_version", latest)
+    self.settings:saveSetting("notified_at", os.time())
+    self.settings:flush()
+    local note = type(data["not"]) == "string" and ("\n\n" .. data["not"]) or ""
+    UIManager:show(ConfirmBox:new{
+        text = T("eptran eklentisinin yeni sürümü çıktı: %1 (sende %2).%3\n\n"
+            .. "Şimdi güncellensin mi? Mevcut sürüm yedeklenir; sorun olursa menüden geri "
+            .. "dönebilirsin.", latest, lib.PLUGIN_VERSION, note),
+        ok_text = "Güncelle",
+        cancel_text = "Sonra",
+        ok_callback = function()
+            whenConnected(function() self:selfUpdate(latest) end)
+        end,
+    })
+end
+
+--- Menüdeki "Eklenti sürümü".
+function Eptran:checkPluginVersion()
+    local close = busy("Eklentinin sürümü denetleniyor…")
+    Bg.run{
+        plugin = self,
+        fetch = function(p) return p:fetchVersion() end,
+        done = function(data, _, p)
+            if not close() then p:offerVersion(data, true) end
+        end,
+    }
 end
 
 local MANUAL_UPDATE = "Elle güncelleme: sitedeki KOReader bölümünden yeni zip'i indirip eski "
@@ -468,6 +515,29 @@ local function askRestart(text)
     end
 end
 
+--- İnen zip'i açar, doğrular, eskisini yedekleyip kurar. Döner: kurulan sürüm | nil, hata.
+local function installZip(plugin_dir, zip, expected)
+    local files, err
+    local has_arc, Archiver = pcall(require, "ffi/archiver")
+    if has_arc and type(Archiver) == "table" and Archiver.Reader then
+        files, err = Update.readZipArchiver(zip, Archiver)
+    else
+        local okd, Device = pcall(require, "device")
+        if okd and Device and Device.unpackArchive then
+            files, err = Update.readZipUnpack(zip, function(a, d) return Device:unpackArchive(a, d) end,
+                plugin_dir:match("^(.*)/[^/]+$") .. "/" .. Update.STAGING)
+        else
+            err = "bu KOReader sürümünde zip açılamıyor"
+        end
+    end
+    if not files then return nil, err end
+    local version, verr = Update.validate(files, expected, loadstring or load)
+    if not version then return nil, verr end
+    local ok, ierr = Update.install(plugin_dir, files)
+    if not ok then return nil, ierr end
+    return version
+end
+
 --- Eklentiyi Release'teki son sürüme günceller (bkz. eptranupdate.lua). expected: beklenen sürüm.
 function Eptran:selfUpdate(expected)
     local plugin_dir = self.path
@@ -475,43 +545,36 @@ function Eptran:selfUpdate(expected)
         UIManager:show(InfoMessage:new{ text = "Eklenti klasörü bulunamadı.\n\n" .. MANUAL_UPDATE })
         return
     end
-    local parent = plugin_dir:match("^(.*)/[^/]+$")
     local cache = DataStorage:getDataDir() .. "/cache"
     if lfs.attributes(cache, "mode") ~= "directory" then util.makePath(cache) end
     local zip = cache .. "/eptran.koplugin.zip"
-    local version, err = withMessage("eptran eklentisi güncelleniyor…", function()
-        os.remove(zip)
-        local ok, e = request{ url = Update.ZIP_URL, file = zip, block = 15, total = 120 }
-        if not ok then return nil, "indirilemedi: " .. tostring(e) end
-        local files, ferr
-        local has_arc, Archiver = pcall(require, "ffi/archiver")
-        if has_arc and type(Archiver) == "table" and Archiver.Reader then
-            files, ferr = Update.readZipArchiver(zip, Archiver)
-        else
-            local okd, Device = pcall(require, "device")
-            if okd and Device and Device.unpackArchive then
-                files, ferr = Update.readZipUnpack(zip, function(a, d) return Device:unpackArchive(a, d) end,
-                    parent .. "/" .. Update.STAGING)
+    os.remove(zip)
+    local close = busy("eptran eklentisi güncelleniyor…")
+    Bg.run{
+        plugin = self,
+        fetch = function()
+            return request{ url = Update.ZIP_URL, file = zip, block = 15, total = 120 }
+        end,
+        done = function(ok, err)
+            local version
+            if ok then
+                local okp, v, e = pcall(installZip, plugin_dir, zip, expected)
+                if okp then version, err = v, e else err = v end
             else
-                ferr = "bu KOReader sürümünde zip açılamıyor"
+                err = "indirilemedi: " .. tostring(err)
             end
-        end
-        os.remove(zip)
-        if not files then return nil, ferr end
-        local v, verr = Update.validate(files, expected, loadstring or load)
-        if not v then return nil, verr end
-        local oki, ierr = Update.install(plugin_dir, files)
-        if not oki then return nil, ierr end
-        return v
-    end)
-    if not version then
-        UIManager:show(InfoMessage:new{
-            text = T("Güncellenemedi: %1\n\n%2", err or "?", MANUAL_UPDATE),
-        })
-        return
-    end
-    askRestart(T("eptran eklentisi %1 sürümüne güncellendi. Yeni sürüm KOReader yeniden "
-        .. "başlatılınca (ya da kapatılıp açılınca) devreye girer.", version))
+            os.remove(zip)
+            close()
+            if not version then
+                UIManager:show(InfoMessage:new{
+                    text = T("Güncellenemedi: %1\n\n%2", tostring(err or "?"), MANUAL_UPDATE),
+                })
+                return
+            end
+            askRestart(T("eptran eklentisi %1 sürümüne güncellendi. Yeni sürüm KOReader yeniden "
+                .. "başlatılınca (ya da kapatılıp açılınca) devreye girer.", version))
+        end,
+    }
 end
 
 --- Yedekteki önceki sürüme döner.
@@ -547,68 +610,160 @@ function Eptran:openBook(path)
     end
 end
 
+-- Süren indirmeler: slug -> penceresini (yeniden) gösteren işlev.
+local downloads = {}
+
+--- Ağ yoksa açmayı önerir, sonra indirir (bkz. download).
+function Eptran:startDownload(vol, after, opts)
+    whenConnected(function() self:download(vol, after, opts) end)
+end
+
 --[[
-Cildi indirir. after(): kayıt güncellendikten sonra (menü yenileme vb.).
-opts.on_done(path): verilirse "şimdi açılsın mı?" sorulmaz, doğrudan bu çağrılır
-(Bookshelf rafı indirince kitabı kendisi açar).
+Cildi arkada indirir. Penceresine dokununca indirme durdurulabilir ya da pencere kapatılıp okumaya devam
+edilebilir. after(): kayıt güncellendikten sonra (menü yenileme vb.). opts:
+  on_done(path)  "şimdi açılsın mı?" yerine çağrılır (Bookshelf rafı indirince kitabı kendisi açar).
+                 Pencere kapatılmışsa yine sorulur: okunan kitabın yerine birden başkası açılmasın.
+  on_end(sonuç, hidden)  hiç sorulmaz, nasıl bittiği bildirilir: "tamam", "hata", "durdu"
+  title, hidden  pencerenin başlığı; pencere hiç açılmasın
 ]]
 function Eptran:download(vol, after, opts)
+    opts = opts or {}
+    local slug = vol.slug
+    if downloads[slug] then return downloads[slug]() end
     local dir = self:downloadDir()
     if lfs.attributes(dir, "mode") ~= "directory" then
         util.makePath(dir)
     end
     -- Cihazdaki cilt (başka adla ya da başka klasörde olsa da) yerinde güncellenir: KOReader'ın
     -- yan dosyası (ilerleme, notlar) dosya yoluna bağlı, yeni bir kopya onları kaybettirirdi.
-    local known = self:books()[vol.slug]
-    local path = (known and fileExists(known.path)) and known.path
-        or (dir .. "/" .. vol.slug .. "_tr.epub")
+    local known = self:books()[slug]
+    local path = (known and fileExists(known.path)) and known.path or (dir .. "/" .. slug .. "_tr.epub")
     local part = path .. ".part"
-    -- Eldeki Release bilgisi yarım saatlik olabilir; o arada epub yenilendiyse boyutu tutmaz ve
-    -- indirme "eksik" sanılırdı. Değişmediyse sunucu 304 der, bir şey inmez.
-    if Shelf.fetchReleases then pcall(Shelf.fetchReleases, self) end
-    local release = self.release_map and self.release_map[vol.slug]
-    local ok, err = withProgress(T("İndiriliyor: %1", vol.baslik), release and release.size, function(report)
-        local okr, e = request{ url = (release and release.url) or vol.epub, file = part,
-                                block = 30, total = 900, progress = report }
-        if not okr then return false, e end
-        local size = lfs.attributes(part, "size")
-        if not size or size == 0 then return false, "boş dosya" end
-        if release and release.size and release.size ~= size then
-            return false, T("eksik indirme (%1/%2 bayt)", size, release.size)
+    os.remove(part) -- yarım kalmış eski indirme: çubuk onun boyutundan başlamasın
+    local expected = self.release_map and self.release_map[slug]
+
+    local window, question, job
+    local function hide()
+        if question then UIManager:close(question) end
+        if window then window.close() end
+        window, question = nil, nil
+    end
+    local function ask()
+        question = ConfirmBox:new{
+            text = T("%1 iniyor.\n\nArkada inerken okumaya devam edebilirsin; inince haber verilir.", vol.baslik),
+            ok_text = "Arkada insin",
+            cancel_text = "Bekle",
+            ok_callback = function() question = nil hide() end,
+            cancel_callback = function() question = nil end,
+            other_buttons = { { { text = "İndirmeyi durdur", callback = function()
+                question = nil
+                if job then job.cancel() end
+                downloads[slug] = nil
+                hide()
+                os.remove(part)
+                if opts.on_end then opts.on_end("durdu") end
+            end } } },
+        }
+        UIManager:show(question)
+    end
+    downloads[slug] = function()
+        if not window then
+            window = progressWindow(opts.title or T("İndiriliyor: %1", vol.baslik), expected and expected.size, ask)
         end
-        return true
-    end)
-    if not ok then
-        os.remove(part)
-        notify(T("İndirilemedi: %1", err or "?"))
-        return
     end
-    -- Açık dosyanın üzerine bile güvenle yazılır: yeni dosya atomik olarak yer değiştirir.
-    os.remove(path)
-    local renamed, rerr = os.rename(part, path)
-    if not renamed then
-        notify(T("Dosya taşınamadı: %1", tostring(rerr)))
-        return
+    if not opts.hidden then downloads[slug]() end
+
+    local function finished(ok, err, p)
+        local hidden = window == nil
+        downloads[slug] = nil
+        hide()
+        local release = p.release_map and p.release_map[slug]
+        local size = lfs.attributes(part, "size") or 0
+        if ok and size == 0 then
+            ok, err = false, "boş dosya"
+        elseif ok and release and release.size and release.size ~= size then
+            ok, err = false, T("eksik indirme (%1/%2 bayt)", size, release.size)
+        end
+        if not ok then
+            os.remove(part)
+            notify(T("İndirilemedi: %1\n\n%2", vol.baslik, tostring(err or "?")))
+            if opts.on_end then opts.on_end("hata", hidden) end
+            return
+        end
+        -- Açık dosyanın üzerine bile güvenle yazılır: yeni dosya atomik olarak yer değiştirir.
+        os.remove(path)
+        local renamed, rerr = os.rename(part, path)
+        if not renamed then
+            notify(T("Dosya taşınamadı: %1", tostring(rerr)))
+            if opts.on_end then opts.on_end("hata", hidden) end
+            return
+        end
+        p:saveBook(slug, {
+            path = path,
+            updated_at = release and release.updated_at or nil,
+            size = lfs.attributes(path, "size"),
+        })
+        Shelf.changed()
+        if after then after() end
+        if opts.on_end then return opts.on_end("tamam", hidden) end
+        if opts.on_done and not hidden then return opts.on_done(path) end
+        UIManager:show(ConfirmBox:new{
+            text = T("%1 indirildi.\n\n%2\n\nŞimdi açılsın mı?", vol.baslik, path),
+            ok_text = "Aç",
+            cancel_text = "Sonra",
+            ok_callback = function()
+                p:closeMenus()
+                p:openBook(path)
+            end,
+        })
     end
-    self:saveBook(vol.slug, {
-        path = path,
-        updated_at = release and release.updated_at or nil,
-        size = lfs.attributes(path, "size"),
-    })
-    if after then after() end
-    if opts and opts.on_done then
-        opts.on_done(path)
-        return
-    end
-    UIManager:show(ConfirmBox:new{
-        text = T("%1 indirildi.\n\n%2\n\nŞimdi açılsın mı?", vol.baslik, path),
-        ok_text = "Aç",
-        cancel_text = "Sonra",
-        ok_callback = function()
-            self:closeMenus()
-            self:openBook(path)
+
+    job = Bg.run{
+        plugin = self,
+        max = 1800,
+        tick = function()
+            if window then window.report(lfs.attributes(part, "size") or 0) end
         end,
-    })
+        fetch = function(p)
+            -- Eldeki Release bilgisi yarım saatlik olabilir; o arada epub yenilendiyse boyutu tutmaz ve
+            -- indirme "eksik" sanılırdı. Değişmediyse sunucu 304 der, bir şey inmez.
+            pcall(Shelf.fetchReleases, p)
+            local release = p.release_map and p.release_map[slug]
+            return request{
+                key = "EPUB " .. slug,
+                url = (release and release.url) or vol.epub, file = part, block = 30, total = 900,
+                progress = Bg.mode == "dogrudan" and window and window.report or nil,
+            }
+        end,
+        done = finished,
+    }
+end
+
+--- Ciltleri sırayla yeniden indirir; biri inemezse ya da durdurulursa kalanlara geçilmez.
+function Eptran:updateAll(vols)
+    local count = 0
+    local function step(hidden)
+        local vol = vols[count + 1]
+        -- Bu arada kitap açılmış ya da kapanmış olabilir: eklentinin o anki örneğiyle sürer.
+        local p = Shelf.plugin or self
+        if not vol then
+            local text = T("%1 cilt güncellendi ✓", count)
+            if hidden then p:toast(text) else notify(text, 4) end
+            return
+        end
+        p:download(vol, function() p:updateMenus() end, {
+            title = T("Güncelleniyor (%1/%2): %3", count + 1, #vols, vol.baslik),
+            hidden = hidden,
+            on_end = function(result, was_hidden)
+                if result == "tamam" then
+                    count = count + 1
+                    return step(was_hidden)
+                end
+                if count > 0 then notify(T("%1 ciltten %2 tanesi güncellendi.", #vols, count)) end
+            end,
+        })
+    end
+    whenConnected(step)
 end
 
 -- ---------------------------------------------------------------------------
@@ -675,7 +830,7 @@ function Eptran:offerVolume(vol, finished)
         ok_text = "İndir",
         cancel_text = "Sonra",
         ok_callback = function()
-            NetworkMgr:runWhenOnline(function() self:download(vol, Shelf.changed) end)
+            self:startDownload(vol)
         end,
     })
 end
@@ -716,7 +871,7 @@ function Eptran:volumeItems(series)
         items[#items + 1] = {
             text = lib.volumeLabel(vol.slug) .. " — " .. vol.baslik,
             mandatory = lib.STATE_LABEL[state],
-            callback = function() self:onVolume(vol, state, series) end,
+            callback = function() self:onVolume(vol, state) end,
             cilt = tonumber(vol.slug:match("(%d+)$")),
         }
     end
@@ -742,13 +897,9 @@ function Eptran:pendingItem(p)
     }
 end
 
-function Eptran:onVolume(vol, state, series)
+function Eptran:onVolume(vol, state)
     local info = self:books()[vol.slug]
-    local refresh = function()
-        if self.volume_menu then
-            self.volume_menu:switchItemTable(nil, self:volumeItems(series))
-        end
-    end
+    local refresh = function() self:updateMenus() end
     local detail = vol.baslik
     if vol.bolum_sayisi then detail = detail .. T("\n%1 bölüm", vol.bolum_sayisi) end
     if vol.ozet then detail = detail .. "\n\n" .. vol.ozet end
@@ -762,7 +913,7 @@ function Eptran:onVolume(vol, state, series)
                 self:openBook(info.path)
             end,
             cancel_callback = function()
-                NetworkMgr:runWhenOnline(function() self:download(vol, refresh) end)
+                self:startDownload(vol, refresh)
             end,
         })
     elseif state == "guncelleme" then
@@ -772,7 +923,7 @@ function Eptran:onVolume(vol, state, series)
             ok_text = "Güncelle",
             cancel_text = "Eskisini aç",
             ok_callback = function()
-                NetworkMgr:runWhenOnline(function() self:download(vol, refresh) end)
+                self:startDownload(vol, refresh)
             end,
             cancel_callback = function()
                 self:closeMenus()
@@ -786,7 +937,7 @@ function Eptran:onVolume(vol, state, series)
             text = detail .. size .. "\n\nİndirilsin mi?",
             ok_text = "İndir",
             ok_callback = function()
-                NetworkMgr:runWhenOnline(function() self:download(vol, refresh) end)
+                self:startDownload(vol, refresh)
             end,
         })
     end
@@ -818,29 +969,64 @@ function Eptran:volumeDialog(vol, opts)
             if opts and opts.on_download and state == "yok" then
                 opts.on_download()
             else
-                NetworkMgr:runWhenOnline(function() self:download(vol, Shelf.changed) end)
+                self:startDownload(vol)
             end
         end,
     })
 end
 
---- Son yarım saatte yenilenmişse liste ağa çıkmadan, eldeki kopyayla açılır (force: yine de yenile).
+local function isShown(menu)
+    return menu ~= nil and UIManager.isWidgetShown ~= nil and UIManager:isWidgetShown(menu)
+end
+
+--- Açık kütüphane menülerini, bulunulan sayfayı bozmadan, eldeki son bilgiyle tazeler.
+function Eptran:updateMenus()
+    local series = self:cachedSeries()
+    if not series then return end
+    if isShown(self.library_menu) then
+        self.library_menu:switchItemTable(nil, self:libraryItems(series), -1)
+    end
+    if isShown(self.volume_menu) then
+        for _, s in ipairs(series) do
+            if s.klasor == self.volume_series then
+                self.volume_menu:switchItemTable(nil, self:volumeItems(s), -1)
+            end
+        end
+    end
+    if isShown(self.update_menu) then
+        local rows = self:updateRows()
+        if #rows == 0 then UIManager:close(self.update_menu) -- hepsi güncellendi
+        else self.update_menu:switchItemTable(nil, rows, -1) end
+    end
+end
+
+--[[
+Kütüphane menüsü. Eldeki liste hemen açılır; yarım saatten eskiyse arkada yenilenir, açık menü yerinde
+tazelenir. Liste hiç alınmamışsa ya da kullanıcı yenilemesini istediyse (force) sonuç bir bilgi kutusuyla
+beklenir; kutuya dokunan beklemekten vazgeçer.
+]]
 function Eptran:showLibrary(force)
     local series = self:cachedSeries()
-    if not force and Shelf.isFresh(self) then
-        self.release_map = self.release_map or self.settings:readSetting("release_cache") or {}
+    self.release_map = self.release_map or self.settings:readSetting("release_cache")
+    if series and not force then
+        if not Shelf.isFresh(self) then
+            Shelf.refresh{ quiet = true, on_lists = function() self:updateMenus() end }
+        end
         self:showSeriesList(series)
         return
     end
-    NetworkMgr:runWhenOnline(function()
-        local fresh, err = withMessage("eptran kütüphanesi yükleniyor…", function()
-            return self:fetchCatalog()
-        end)
-        if not fresh then
-            notify(T("Kütüphane alınamadı: %1", err or "?"))
-            return
-        end
-        self:showSeriesList(fresh)
+    whenConnected(function()
+        local close = busy("eptran kütüphanesi yükleniyor…")
+        Shelf.refresh{ quiet = true, on_lists = function(ok, err)
+            local dismissed = close()
+            if not ok then
+                if not dismissed then notify(T("Kütüphane alınamadı: %1", err or "?")) end
+            elseif isShown(self.library_menu) then
+                self:updateMenus()
+            elseif not dismissed then
+                self:showSeriesList(self:cachedSeries())
+            end
+        end }
     end)
 end
 
@@ -851,27 +1037,24 @@ function Eptran:showSeriesList(series)
     end
     -- Eklentiden önce ya da başka yoldan indirilmiş ciltler de "cihazda" görünsün.
     Shelf.adopt(series, false, self)
-    -- Seriler tek çatı altında: önce seri listesi (cilt sayısı ve en son cilt), dokununca
-    -- o serinin ciltleri doğal sırayla açılır (sitedeki akordiyonla aynı düzen).
-    local function showSeries(s)
-        self.volume_menu = self:showList(s.ad, self:volumeItems(s))
-    end
+    self.library_menu = self:showList("eptran kütüphanesi", self:libraryItems(series))
+end
+
+--- Seriler tek çatı altında: önce seri listesi (cilt sayısı ve en son cilt), dokununca o serinin
+--- ciltleri doğal sırayla açılır (sitedeki akordiyonla aynı düzen).
+function Eptran:libraryItems(series)
     local books = self:books()
     local items = {}
     for _, s in ipairs(series) do
-        local updates = 0
-        for _, vol in ipairs(s.ciltler) do
-            local info = books[vol.slug]
-            if info and fileExists(info.path) and lib.volumeState(info,
-                    self.release_map and self.release_map[vol.slug], true) == "guncelleme" then
-                updates = updates + 1
-            end
-        end
+        local updates = #lib.updates({ s }, books, self.release_map, fileExists)
         items[#items + 1] = {
             text = s.ad,
             mandatory = updates > 0 and (lib.seriesSummary(s) .. " · " .. updates .. " güncelleme")
                 or lib.seriesSummary(s),
-            callback = function() showSeries(s) end,
+            callback = function()
+                self.volume_series = s.klasor
+                self.volume_menu = self:showList(s.ad, self:volumeItems(s))
+            end,
         }
     end
     -- Çevirisi bekleyenler (sıradakiler ve çevirisi sürenler), sıra numarasıyla.
@@ -895,61 +1078,63 @@ function Eptran:showSeriesList(series)
     end
     items[#items + 1] = {
         text = "Listeyi yenile",
-        mandatory = lib.agoText(os.time() - Shelf.lastRefresh(self)),
-        callback = function()
-            self:closeMenus()
-            self:showLibrary(true)
-        end,
+        mandatory = Shelf.refreshing == "liste" and "yenileniyor…"
+            or lib.agoText(os.time() - Shelf.lastRefresh(self)),
+        callback = function() self:showLibrary(true) end,
     }
-    self:showList("eptran kütüphanesi", items)
+    return items
+end
+
+--- Yeni sürümü olan indirilmiş ciltler (menü satırları); birden çoksa başında "Hepsini güncelle".
+function Eptran:updateRows()
+    local vols = lib.updates(self:cachedSeries(), self:books(), self.release_map, fileExists)
+    local rows, total = {}, 0
+    for _, vol in ipairs(vols) do
+        total = total + (tonumber(self.release_map[vol.slug].size) or 0)
+        rows[#rows + 1] = {
+            text = vol.baslik,
+            mandatory = "güncelle",
+            callback = function() self:startDownload(vol, function() self:updateMenus() end) end,
+        }
+    end
+    if #vols > 1 then
+        table.insert(rows, 1, {
+            text = "Hepsini güncelle",
+            mandatory = T("%1 cilt · ~%2 MB", #vols, math.floor(total / 1048576 + 0.5)),
+            callback = function() self:updateAll(vols) end,
+        })
+    end
+    return rows
 end
 
 function Eptran:checkUpdates()
     Shelf.adopt(self:cachedSeries(), false, self)
-    local books = self:books()
-    if next(books) == nil then
+    if next(self:books()) == nil then
         notify("Henüz eptran'dan indirilmiş kitap yok.")
         return
     end
-    NetworkMgr:runWhenOnline(function()
-        local series, err = withMessage("Güncellemeler denetleniyor…", function()
-            return self:fetchCatalog()
-        end)
-        if not series then
-            notify(T("Denetlenemedi: %1", err or "?"))
-            return
-        end
-        if not self.release_map or next(self.release_map) == nil then
-            notify("Release bilgisi alınamadı (GitHub kotası dolmuş olabilir), biraz sonra tekrar dene.")
-            return
-        end
-        -- Taze katalog ve Release bilgisiyle bir kez daha: sürümü bilinmeyen dosya boyutundan tanınır.
-        if Shelf.adopt(series, false, self) then books = self:books() end
-        local items = {}
-        for _, s in ipairs(series) do
-            for _, vol in ipairs(s.ciltler) do
-                local info = books[vol.slug]
-                if info and fileExists(info.path)
-                        and lib.volumeState(info, self.release_map[vol.slug], true) == "guncelleme" then
-                    items[#items + 1] = {
-                        text = vol.baslik,
-                        mandatory = "güncelle",
-                        callback = function()
-                            self:download(vol, function()
-                                if self.update_menu then
-                                    self.update_menu:switchItemTable(nil, {})
-                                end
-                            end)
-                        end,
-                    }
-                end
+    whenConnected(function()
+        local close = busy("Güncellemeler denetleniyor…")
+        Shelf.refresh{ quiet = true, on_lists = function(ok, err)
+            if close() then return end
+            if not ok then
+                notify(T("Denetlenemedi: %1", err or "?"))
+                return
             end
-        end
-        if #items == 0 then
-            notify("İndirdiğin bütün ciltler güncel.", 3)
-            return
-        end
-        self.update_menu = self:showList(T("Güncellemeler (%1)", #items), items)
+            if not self.release_map or next(self.release_map) == nil then
+                notify("Release bilgisi alınamadı (GitHub kotası dolmuş olabilir), biraz sonra tekrar dene.")
+                return
+            end
+            -- Taze katalog ve Release bilgisiyle bir kez daha: sürümü bilinmeyen dosya boyutundan tanınır.
+            Shelf.adopt(self:cachedSeries(), false, self)
+            local rows = self:updateRows()
+            if #rows == 0 then
+                notify("İndirdiğin bütün ciltler güncel.", 3)
+                return
+            end
+            Shelf.announceUpdates(self, true) -- listede görüldü: ayrıca haber verilmez
+            self.update_menu = self:showList("Güncellemeler", rows)
+        end }
     end)
 end
 
@@ -1005,7 +1190,7 @@ function Eptran:addToMainMenu(menu_items)
                 text_func = function() return T("Eklenti sürümü: %1 (güncellemeyi denetle)", lib.PLUGIN_VERSION) end,
                 keep_menu_open = true,
                 callback = function()
-                    NetworkMgr:runWhenOnline(function() self:checkPluginVersion(true) end)
+                    whenConnected(function() self:checkPluginVersion() end)
                 end,
             },
             {
@@ -1194,8 +1379,8 @@ function Eptran:onCloseWidget()
 end
 
 Reader.attach(Eptran, {
-    request = request, json = json, notify = notify, withMessage = withMessage, fileExists = fileExists,
-    ConfirmBox = ConfirmBox, Shelf = Shelf, makePath = util.makePath,
+    request = request, json = json, notify = notify, withMessage = withMessage,
+    fileExists = fileExists, isShown = isShown, ConfirmBox = ConfirmBox, Shelf = Shelf, makePath = util.makePath,
 })
 
 return Eptran

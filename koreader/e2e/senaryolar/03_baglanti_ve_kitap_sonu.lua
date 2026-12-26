@@ -13,7 +13,8 @@ return function(S)
     end
     S.vekil("kur", { oneri = { ["deneme-oneri-0001"] = "merged" } })
     e:showSuggestions()
-    S.dogru(S.gorunene("kelyme → kelime", 10) and S.bul("kütüphanede ✓"), "Önerilerim durumu gösteriyor", (S.ust()))
+    S.dogru(S.bul("kelyme → kelime"), "Önerilerim beklemeden açıldı", (S.ust()))
+    S.dogru(S.gorunene("kütüphanede ✓", 10), "durum arkada soruldu, satır yerinde tazelendi")
     e:closeMenus() S.bekle(0.5)
 
     local yol = S.klasor() .. "/fnr-2_tr.epub"

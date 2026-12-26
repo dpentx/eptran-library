@@ -38,6 +38,7 @@ jobs:
         run: |
           pip install -q lupa
           python3 koreader/tests/test_koplugin.py koreader/eptran.koplugin
+          python3 koreader/tests/test_arkaplan.py koreader/eptran.koplugin
 
   # Gerçek KOReader'da: kullanılan sürüm ve sözlük penceresi başka çalışan bir önceki kararlı sürüm.
   e2e:

@@ -19,6 +19,7 @@ return function(S)
     S.vekil("kur", { metin = { [lib.RELEASES_API] = rel, [lib.CATALOG_URL] = json.encode(kat) } })
     S.vekil("sil")
     S.cek(450, 550, 450, 1050) -- rafı aşağı çek
+    S.dogru(S.bul("eptran yenileniyor…"), "aşağı çekince yenilendiği görünüyor", (S.ust()))
     S.dogru(S.gorunene("Bir kitabının yeni sürümü var", 30) and S.bul("Lantern Tower: Volume 02"), "güncelleme bildirimi")
     S.foto("07_bildirim")
     S.dogru(S.istekler():find("304 bekleyenler/bekleyenler.json", 1, true), "değişmeyen dosya yeniden inmedi", S.istekler())

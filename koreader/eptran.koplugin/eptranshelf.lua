@@ -23,10 +23,11 @@ seriler gelince karışacaktı). Raf düzenleyicide "Görünüm: bütün ciltler
 Bookshelf kurulu değilse bu dosya hiçbir şey yapmaz; eklentinin kendi menüsü her zaman çalışır.
 
 Ağ: Bookshelf kendisi hiçbir şey indirmez. Katalog, Release bilgisi ve kapaklar raf ilk
-çizildiğinde (en çok 30 dakikada bir) ve rafı aşağı çekip yenileyince arka planda alınır;
-ağ yoksa son bilinen hal (ayarlarda saklı) gösterilir. Son yenilemenin zamanı ve dosyaların
-sürüm etiketleri (ETag) ayarlarda tutulur (bkz. Shelf.record): KOReader kapanıp açılınca süre
-sıfırlanmaz, süresi dolunca da değişmemiş dosya yeniden indirilmez (HTTP 304).
+çizildiğinde (en çok 30 dakikada bir) ve rafı aşağı çekip yenileyince alınır (bkz. Shelf.refresh);
+ağ yoksa son bilinen hal (ayarlarda saklı) gösterilir. İstekler ayrı süreçte gider, arayüz hiç
+beklemez (bkz. eptranbg.lua). Son yenilemenin zamanı ve dosyaların sürüm etiketleri (ETag) ayarlarda
+tutulur (bkz. Shelf.record): KOReader kapanıp açılınca süre sıfırlanmaz, süresi dolunca da değişmemiş
+dosya yeniden indirilmez (HTTP 304).
 ]]
 
 local DataStorage = require("datastorage")
@@ -36,6 +37,7 @@ local lfs = require("libs/libkoreader-lfs")
 local logger = require("logger")
 local util = require("util")
 
+local Bg = require("eptranbg")
 local lib = require("eptranlib")
 
 local Shelf = {
@@ -47,7 +49,8 @@ local Shelf = {
     series = nil,
     pending = nil,
     last_refresh = 0,
-    refreshing = false,
+    refreshing = false,      -- "liste" (katalog alınıyor), "ekler" (kapak, özet, öneri) ya da false
+    _waiting = {},           -- süren yenilemenin sonucunu bekleyenler
     -- Cihazdaki ciltlerin taranması (bkz. Shelf.localFiles).
     version_checked = false, -- bu açılışta eklentinin yeni sürümüne bakıldı mı
     UPDATE_COVER_PREFIX = "guncelleme-",
@@ -62,6 +65,9 @@ local Shelf = {
     _probe_dirty = false,
     _local = nil,
 }
+
+-- Arka plandaki iş bitince sonuç, o an açık olan ekranın (dosya yöneticisi ya da okuyucu) örneğine yazılır.
+Bg.current = function() return Shelf.plugin end
 
 local function fileExists(path)
     return type(path) == "string" and lfs.attributes(path, "mode") == "file"
@@ -171,11 +177,13 @@ function Shelf.drawUpdateBadge(bb, Blitbuffer)
 end
 
 --- Cildin simgeli kapağı (bir kez çizilip saklanır). Çizilemezse nil: düz kapak kalır.
+--- Yenileme sürerken arayüzde çizilmez: arka plandaki iş hepsini çizer (bkz. fetchExtras).
 function Shelf.updateCover(slug)
     local source = Shelf.coverPath(slug)
     if not source or Shelf._badge_failed[slug] then return nil end
     local target = Shelf.coverDir() .. "/" .. Shelf.UPDATE_COVER_PREFIX .. slug .. ".jpg"
     if fileExists(target) then return target end
+    if Shelf.refreshing and (not Bg.mode or Bg.mode == "oynat") then return nil end
     local part = target .. ".part"
     local ok, err = pcall(function()
         local Blitbuffer = require("ffi/blitbuffer")
@@ -254,9 +262,18 @@ function Shelf.markRefreshed(plugin)
     p.settings:saveSetting("yenileme_kaydi", rec)
 end
 
+--- Katalog alındı ama kapak ve özetler henüz inmedi. KOReader o arada kapanırsa işaret kalır ve bir
+--- sonraki açılış yarım kalanı tamamlar.
+function Shelf.markPartial(plugin, partial)
+    local rec = Shelf.record(plugin)
+    rec.eksik = partial or nil
+    plugin.settings:saveSetting("yenileme_kaydi", rec)
+end
+
 --- Elde güncel sayılan bir katalog var mı (ağa çıkmaya gerek yok).
 function Shelf.isFresh(plugin)
-    return Shelf.series ~= nil and os.time() - Shelf.lastRefresh(plugin) <= Shelf.REFRESH_EVERY
+    return Shelf.series ~= nil and not Shelf.record(plugin).eksik
+        and os.time() - Shelf.lastRefresh(plugin) <= Shelf.REFRESH_EVERY
 end
 
 --[[
@@ -513,7 +530,7 @@ function Shelf.records()
     if not p then return {} end
     local now = os.time()
     if not Shelf.refreshing and now - Shelf.last_refresh > Shelf.REFRESH_EVERY and not Shelf.isFresh(p) then
-        Shelf.refreshSoon()
+        Shelf.refresh()
     end
     if not Shelf.refreshing then Shelf.checkVersionSoon(p) end
     Shelf.adopt(Shelf.series)
@@ -528,96 +545,168 @@ function Shelf.records()
     })
 end
 
+local function connected()
+    local ok, c = pcall(NetworkMgr.isConnected, NetworkMgr)
+    return not ok or (c and true or false)
+end
+
 --- Eklentinin yeni sürümüne, katalog taze olsa da, KOReader'ın her açılışında bir kez bakar.
 --- (Yenileme kaydı kalıcı olunca sürüm denetimi de yarım saat bekliyordu.) Ağ yoksa sonra bakılır.
 function Shelf.checkVersionSoon(p)
-    if Shelf.version_checked then return end
-    local ok, connected = pcall(NetworkMgr.isConnected, NetworkMgr)
-    if ok and not connected then return end
+    if Shelf.version_checked or not connected() then return end
     Shelf.version_checked = true
     UIManager:scheduleIn(1, function()
-        local okc, err = pcall(p.checkPluginVersion, p)
-        if not okc then logger.warn("eptran: sürüm denetlenemedi:", err) end
+        Bg.run{
+            plugin = Shelf.plugin or p,
+            fetch = function(q) return q:fetchVersion() end,
+            done = function(data, _, q) q:offerVersion(data) end,
+        }
     end)
 end
 
---- Kataloğu, Release bilgisini ve eksik kapakları arka planda yeniler. Ağ bağlı değilse
---- sessizce vazgeçer (kullanıcıya Wi-Fi sorulmaz; rafa bakmak ağ açtırmamalı).
-function Shelf.refreshSoon(done)
-    if Shelf.refreshing then return end
-    Shelf.refreshing = true
-    Shelf.last_refresh = os.time()
-    UIManager:scheduleIn(0.3, function()
-        local ok, err = pcall(Shelf.refreshNow)
-        Shelf.refreshing = false
-        if not (ok and err) then -- ağ yok ya da katalog alınamadı: yarım saat beklemeden yeniden dene
-            Shelf.last_refresh = os.time() - Shelf.REFRESH_EVERY + Shelf.RETRY_AFTER
-        end
-        if not ok then logger.warn("eptran rafı yenilenemedi:", err) end
-        Shelf.changed()
-        if done then pcall(done) end
-    end)
-end
-
---- Döner: katalog alındı mı (değişmemiş olması da sayılır).
-function Shelf.refreshNow()
-    local p = Shelf.plugin
-    if not p then return false end
-    local connected = true
-    local okc, c = pcall(NetworkMgr.isConnected, NetworkMgr)
-    if okc then connected = c and true or false end
-    if not connected then return false end
+--- Yenilemenin birinci turu: listeler. Katalog alınamıyorsa (ağ yok) ötekiler de denenmez.
+--- Döner: { catalog, pending = "yeni"|"ayni"|nil, changed = raf değişti mi, version = tablo } ya da nil, hata.
+function Shelf.fetchLists(p)
     Shelf.loadCached()
-    local catalog = Shelf.fetchCatalog(p)
-    Shelf.fetchReleases(p)
-    local pending = Shelf.fetchPending(p)
-    if catalog then Shelf.markRefreshed(p) end
-    p.settings:flush()
-    -- Eksik kapaklar (ciltler küçük, ~30-60 KB). Klasör galeriden gizli (.nomedia).
+    local catalog, err = Shelf.fetchCatalog(p)
+    if not catalog then return nil, err end
+    local releases, pending = Shelf.fetchReleases(p), Shelf.fetchPending(p)
+    return {
+        catalog = catalog, pending = pending, version = p:fetchVersion(),
+        changed = catalog == "yeni" or releases == "yeni" or pending == "yeni",
+    }
+end
+
+--- İkinci tur: eksik kapaklar (ciltler küçük, ~30-60 KB; klasör galeriden gizli), "yeni sürüm" simgeleri,
+--- özetler, önerilerin durumu. all: katalog değişti, özetlerin hepsine yeniden bakılsın.
+--- Döner: { yarim = bağlantı koptuğu için eksik mi, merged, rejected = yeni sonuçlanan öneriler }.
+function Shelf.fetchExtras(p, all)
     local dir = Shelf.ensureCoverDir(true)
-    -- Yalnızca sunucunun doğruladığı katalogla budanır (ağ yokken eski önbellekle değil).
-    if catalog then Shelf.pruneCovers(Shelf.series) end
-    if pending then Shelf.prunePendingCovers(lib.visiblePending(Shelf.pending, Shelf.series)) end
+    local function fetchCover(url, name)
+        local target = dir .. "/" .. name
+        local part = target .. ".part"
+        if p:fetchFile(url, part) and (lfs.attributes(part, "size") or 0) > 0 then
+            os.rename(part, target)
+        else
+            os.remove(part)
+        end
+    end
     for _, s in ipairs(Shelf.series or {}) do
         for _, v in ipairs(s.ciltler or {}) do
-            if v.kapak and not Shelf.coverPath(v.slug) then
-                local target = dir .. "/" .. v.slug .. ".jpg"
-                local part = target .. ".part"
-                local ok = p:fetchFile(lib.coverUrl(v.kapak), part)
-                if ok and (lfs.attributes(part, "size") or 0) > 0 then
-                    os.rename(part, target)
-                else
-                    os.remove(part)
-                end
-            end
+            if v.kapak and not Shelf.coverPath(v.slug) then fetchCover(lib.coverUrl(v.kapak), v.slug .. ".jpg") end
         end
     end
     -- Bekleyen kitapların saatli kapakları (yayımlanmış olanlar zaten katalog kapağıyla görünür).
     for _, pb in ipairs(lib.visiblePending(Shelf.pending, Shelf.series)) do
         local url = lib.pendingCoverUrl(pb.kapak_saat)
         if url and not Shelf.pendingCoverPath(pb.slug) then
-            local target = dir .. "/" .. Shelf.PENDING_COVER_PREFIX .. pb.slug .. ".jpg"
-            local part = target .. ".part"
-            local ok = p:fetchFile(url, part)
-            if ok and (lfs.attributes(part, "size") or 0) > 0 then
-                os.rename(part, target)
-            else
-                os.remove(part)
-            end
+            fetchCover(url, Shelf.PENDING_COVER_PREFIX .. pb.slug .. ".jpg")
         end
     end
-    if catalog then
-        Shelf.fetchSummaries(p, catalog == "yeni")
-        Shelf.announceNew(p)
-        Shelf.announceUpdates(p)
+    -- Simge de burada çizilsin: rafı çizerken arayüzü bekletmesin.
+    for _, v in ipairs(lib.updates(Shelf.series or {}, p:books(), p.release_map or {}, fileExists)) do
+        Shelf.updateCover(v.slug)
     end
-    if p.backgroundSync then
-        local oks, serr = pcall(p.backgroundSync, p)
-        if not oks then logger.warn("eptran: öneriler eşitlenemedi:", serr) end
+    Shelf.fetchSummaries(p, all)
+    local out = { yarim = Bg.unreachable(lib.RAW_BASE) ~= nil }
+    out.merged, out.rejected = p:refreshSuggestions()
+    return out
+end
+
+--- Önbellekteki kapakların adları: ikinci tur bitince rafın değişip değişmediği buradan anlaşılır.
+local function coverNames()
+    local names = listNames(Shelf.coverDir(), function(n) return n:match("%.jpg$") ~= nil end)
+    table.sort(names)
+    return table.concat(names, "\n")
+end
+
+local function callEach(waiting, event, ...)
+    for _, w in ipairs(waiting) do
+        local f = w[event]
+        w[event] = nil
+        if f then
+            local ok, err = pcall(f, ...)
+            if not ok then logger.warn("eptran: yenileme sonucu işlenemedi:", err) end
+        end
     end
-    Shelf.version_checked = true
-    p:checkPluginVersion()
-    return catalog ~= nil
+end
+
+--[[
+Kataloğu, Release bilgisini, bekleyenleri; sonra eksik kapakları ve özetleri yeniler. Arayüzü bekletmez.
+Ağ bağlı değilse sessizce vazgeçer (Wi-Fi sorulmaz: rafa bakmak ağ açtırmamalı). Bir yenileme sürüyorsa
+yenisi başlamaz, ona katılınır. Raf yalnızca bir şey değiştiyse yeniden çizilir.
+  o.on_lists(alındı, hata)  listeler işlendi: menü ve raf doldurulabilir
+  o.quiet                   yeni cilt ve güncelleme haberi verme (kullanıcı zaten listeye bakıyor)
+]]
+function Shelf.refresh(o)
+    o = o or {}
+    if Shelf.refreshing == "ekler" then -- listeler bu yenilemede az önce alındı
+        if o.on_lists then o.on_lists(true) end
+        return
+    end
+    Shelf._waiting[#Shelf._waiting + 1] = o
+    if Shelf.refreshing then return end
+    Shelf.refreshing = "liste"
+    Shelf.last_refresh = os.time()
+
+    --- complete: hepsi alındı. Alınamadıysa yarım saat beklemeden yeniden denenir.
+    local function finish(complete, err)
+        local waiting = Shelf._waiting
+        Shelf._waiting, Shelf.refreshing = {}, false
+        if not complete then
+            Shelf.last_refresh = os.time() - Shelf.REFRESH_EVERY + Shelf.RETRY_AFTER
+        end
+        callEach(waiting, "on_lists", false, err)
+        if not Shelf.series then Shelf.changed() end -- "yükleniyor" yazısı kalksın
+    end
+
+    local function extras(lists)
+        local before = coverNames()
+        Bg.run{
+            plugin = Shelf.plugin,
+            max = 600,
+            fetch = function(q) return Shelf.fetchExtras(q, lists.catalog == "yeni") end,
+            done = function(r, _, q)
+                -- Yalnızca sunucunun doğruladığı listeyle budanır (ağ yokken eski önbellekle değil).
+                Shelf.pruneCovers(Shelf.series)
+                if lists.pending then Shelf.prunePendingCovers(lib.visiblePending(Shelf.pending, Shelf.series)) end
+                local complete = r ~= nil and not r.yarim
+                if complete then Shelf.markPartial(q, false) end
+                q.settings:flush()
+                finish(complete)
+                if coverNames() ~= before then Shelf.changed() end
+                if r then q:announceSuggestions(r.merged, r.rejected) end
+                q:sendQueued()
+            end,
+        }
+    end
+
+    UIManager:scheduleIn(0.3, function()
+        local p = Shelf.plugin
+        if not p or not connected() then return finish(false, "ağ bağlı değil") end
+        Bg.run{
+            plugin = p,
+            fetch = Shelf.fetchLists,
+            done = function(lists, err, q)
+                if not lists then return finish(false, err) end
+                Shelf.version_checked = true
+                Shelf.markRefreshed(q)
+                Shelf.markPartial(q, true)
+                q.settings:flush()
+                local waiting, quiet = Shelf._waiting, false
+                Shelf._waiting, Shelf.refreshing = {}, "ekler"
+                for _, w in ipairs(waiting) do quiet = quiet or w.quiet end
+                UIManager:scheduleIn(0.2, function() extras(lists) end) -- önce raf ve menüler çizilsin
+                if lists.changed then Shelf.changed() end
+                callEach(waiting, "on_lists", true)
+                if not quiet then
+                    Shelf.announceNew(q)
+                    Shelf.announceUpdates(q)
+                end
+                q:offerVersion(lists.version)
+            end,
+        }
+    end)
 end
 
 --- Ciltlerin özeti ve karakter tanımları (ozet.json): "Bu kimdi?" ve "Önceki ciltte ne oldu?" ağ
@@ -634,7 +723,6 @@ function Shelf.fetchSummaries(p, all)
             end
         end
     end
-    p.settings:flush()
 end
 
 --- Kütüphaneye yeni giren ciltleri bir kez haber verir. İlk çalışmada yalnızca bilinenleri kaydeder.
@@ -661,8 +749,9 @@ function Shelf.announceNew(p)
     if #fresh > 0 then p:notifyNewVolumes(fresh) end
 end
 
---- Cihazdaki ciltlerin yeni sürümünü, her sürüm için BİR KEZ, haber verir.
-function Shelf.announceUpdates(p)
+--- Cihazdaki ciltlerin yeni sürümünü, her sürüm için BİR KEZ, haber verir. silent: kullanıcı zaten
+--- gördü, yalnızca söylenmiş say.
+function Shelf.announceUpdates(p, silent)
     if not p.notifyUpdates then return end
     Shelf.adopt(Shelf.series, false, p)
     local told = p.settings:readSetting("bildirilen_guncelleme") or {}
@@ -677,7 +766,7 @@ function Shelf.announceUpdates(p)
     if #fresh == 0 then return end
     p.settings:saveSetting("bildirilen_guncelleme", told)
     p.settings:flush()
-    p:notifyUpdates(fresh)
+    if not silent then p:notifyUpdates(fresh) end
 end
 
 local function slugOf(book)
@@ -698,13 +787,11 @@ local function downloadAndOpen(slug, ctx)
     local p = Shelf.plugin
     local vol = lib.findVolume(Shelf.series, slug)
     if not (p and vol) then return false end
-    NetworkMgr:runWhenOnline(function()
-        p:download(vol, Shelf.changed, {
-            on_done = function(path)
-                if ctx and ctx.open then ctx.open(path) else p:openBook(path) end
-            end,
-        })
-    end)
+    p:startDownload(vol, nil, {
+        on_done = function(path)
+            if ctx and ctx.open then ctx.open(path) else p:openBook(path) end
+        end,
+    })
     return true
 end
 
@@ -743,9 +830,13 @@ function Shelf.spec()
             } } }
         end,
         refresh = function(_, _, done)
-            Shelf.last_refresh = 0
             Shelf._local = nil -- aşağı çekip yenileyince cihaz da yeniden taranır
-            Shelf.refreshSoon(done)
+            Shelf.plugin:toast("eptran yenileniyor…")
+            -- Liste gelince biter; kapaklar arkada inmeye devam eder.
+            Shelf.refresh{ on_lists = function(ok, err)
+                Shelf.plugin:toast(ok and "eptran güncel ✓" or "eptran yenilenemedi: " .. (err or "?"))
+                if done then done() end
+            end }
         end,
         owns = function(book)
             return slugOf(book) ~= nil or pendingOf(book) ~= nil
