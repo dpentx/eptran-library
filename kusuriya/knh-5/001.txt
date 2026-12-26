@@ -10,7 +10,7 @@ Arka Saray’da hadım rolünü üstlenmiştir, ancak gerçek kimliği İmparato
 
 Gaoshun
 
-Eskiden Jinshi’nin yardımcısı ve başıboş bırakılmaması için gözetmeniydi. Şimdi bu görevi oğlu üstlenmiş olup Gaoshun, İmparator’a bizzat hizmet etmektedir.
+Eskiden Jinshi’nin yardımcısı ve dadısıydı. Artık bu görevi oğlu üstlenmiştir; Gaoshun ise doğrudan İmparator’un hizmetindedir.
 
 Basen
 
@@ -18,47 +18,47 @@ Gaoshun’un oğlu; Jinshi’nin yardımcısı.
 
 Lakan
 
-Maomao’nun babası. Tek gözlük takan, tuhaf bir askeri stratejist. Olağanüstü yetenekli olmakla birlikte, kolay kolay idare edilecek biri değildir. Kızı için aşırı düşkündür, ancak Maomao ondan nefret eder.
+Maomao’nun babası. Tek gözlük takan, tuhaf bir askeri stratejist. Olağanüstü yetenekli olmakla birlikte, kolay kolay idare edilecek biri değildir. Kızına sırılsıklam düşkündür, ama Maomao ondan nefret eder.
 
 Lahan
 
-Maomao’nun kuzeni. Aslında Lakan’ın yarım kan kardeşinin oğlu, fakat Lakan onu evlat edinmiştir. Bir diğer tuhaf kişi.
+Maomao’nun kuzeni. Aslında Lakan’ın baba bir kardeşinin oğludur, ama Lakan onu evlat edinmiştir. O da tuhaf biridir.
 
 Luomen
 
-Maomao’nun büyük amcası ve evlat edinen babası; son derece yetkin bir hekim.
+Maomao’nun dedesinin kardeşi ve babalığı; son derece usta bir hekim.
 
 Lishu Hanım
 
-İmparator’un dört en gözde eşinden biri. Çok genç ve hâlâ ürkek.
+İmparator’un en gözde dört eşinden biri. Çok genç ve hâlâ ürkek.
 
 Ah-Duo
 
-Eskiden İmparator’un dört gözde eşinden biriydi. Majesteleri’nden bir oğlu vardı. Bir zamanlar…
+Eskiden İmparator’un dört gözde eşinden biriydi. Majestelerinden bir oğlu olmuştu. Bir zamanlar…
 
 Suirei
 
-Önceki imparatorun torunu ve yok edilmeye çalışılan Shi klanının hayatta kalanlarından biri. Eczacılık bilgisi vardır.
+Önceki imparatorun torunu; kökü kazınan Shi klanından sağ kalan birkaç kişiden biri. Eczacılık bilgisi vardır.
 
 Loulan
 
-Shisui olarak da bilinir. Suirei’nin yarım kan kız kardeşi. Eskiden İmparator’un dört gözde eşinden biriydi. Shi klanından olan Loulan, ciddi bir suç olan Arka Saray’dan kaçmıştır. Şu an hayatta olup olmadığı bilinmemektedir.
+Shisui olarak da bilinir. Suirei’nin baba bir kız kardeşi. Eskiden İmparator’un dört gözde eşinden biriydi. Shi klanındandır; Arka Saray’dan kaçarak ağır bir suç işlemiştir. Şu an sağ olup olmadığı bilinmiyor.
 
-Hükümdar İmparatoriçe
+Kadın İmparator
 
-Önceki imparatorun annesi, mevcut İmparator’un büyükannesi. Oğlunun yerine siyaseti yürüten güçlü bir kadındır; ancak hakkında karanlık söylentiler dolaşmaya devam etmektedir. Vefat etmiştir.
+Önceki imparatorun annesi, bugünkü İmparator’un babaannesi. Oğlunun yerine ülkeyi yönetmiş güçlü bir kadındır; ama hakkındaki karanlık söylentiler hâlâ dilden dile dolaşır. Vefat etmiştir.
 
 Önceki İmparator
 
-Hakkında dolaşan bir dizi çirkin lakap vardır: Aptal İmparator, Aptal Prens ve pedofil olarak anılır. Vefat etmiştir.
+Hakkında türlü çirkin lakaplar dolaşır: Ahmak İmparator, Budala Prens, hatta pedofil. Vefat etmiştir.
 
 İmparatoriçe Gyokuyou
 
-Batı’dan gelmiştir. Eskiden İmparator’un dört gözde eşinden biriydi, şimdi ise imparatoriçedir. Mevcut İmparator’dan bir oğlu ve bir kızı vardır; oğlu mevcut veliahttır.
+Batılıdır. Eskiden İmparator’un dört gözde eşinden biriydi, şimdi ise İmparatoriçe’dir. Bugünkü İmparator’dan bir oğlu ve bir kızı vardır; oğlu şu anki veliahttır.
 
-Madam
+Sahibe
 
-Maomao’nun dükkanının bulunduğu genelev olan Yosun Yeşili Evi’ni işleten yaşlı kadın. Gerçek bir cimri.
+Maomao’nun dükkânının bulunduğu genelevi, Yosun Yeşili Evi’ni işleten yaşlı kadın. Tam bir cimri.
 
 Üç Prenses
 
@@ -66,8 +66,8 @@ Pairin, Meimei ve Joka. Yosun Yeşili Evi’ndeki en popüler üç fahişe.
 
 Chou-u
 
-Shi klanının çocuk hayatta kalanlarından biri. Ona “diriltme ilacı” verildiği için vücudunun yarısı felçlidir ve ilacı almadan önceki her şeyin hafızasını kaybetmiştir.
+Shi klanından sağ kalan çocuklardan biri. Kendisine “diriltme ilacı” verildiği için vücudunun yarısı felçlidir ve ilacı almadan önceki her şeyi unutmuştur.
 
 Lihaku
 
-Maomao’nun asker tanıdıklarından biri. Pairin’e âşık âşığa sevdalıdır.
+Maomao’nun tanıdığı bir asker. Pairin’e sırılsıklam âşıktır.
