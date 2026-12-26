@@ -1,0 +1,30 @@
+{
+  "slug": "knh-5",
+  "olusturma": "2026-12-25",
+  "kisa": "Maomao, Jinshi ve ekibi Batı Başkenti'ne ulaşır. Çekirge istilası tehdidi ve Shaoh elçisinin iltica talebi gibi büyük siyasi krizler belirmektedir. Maomao, Lishu’nun öz babasının Uryuu olduğunu diş genetiğiyle kanıtlayarak aile krizini çözmeyi başarır. Ancak Jinshi, Maomao'yu yalnız yakalayıp boğazını sıkıp öperek onu bir eş adayı olarak gördüğünü sertçe ilan eder. Arka planda ise Ah-Duo'nun geçmişte yaptığı bebek takasıyla Jinshi'nin aslında İmparator ve Ah-Duo'nun öz oğlu olduğu gerçeği belirginleşir.",
+  "uzun": "Zevk mahallesinde eczacılığa dönen Maomao, Shi klanından kalan Chou-u ve kaleden çalınan kitapları satan eski muhafız Sazen ile ilgilenir. Chou-u'nun çizimleri ve ele geçirilen ansiklopediler sayesinde yaklaşan devasa çekirge istilası tehlikesi belirir. Jinshi, Maomao'nun yönlendirmesiyle Arka Saray kliniğinde Shisui (Loulan) tarafından bırakılan böcek araştırmalarını bulur. Maomao ayrıca Lahan ve Rikuson ile gittiği gösteride \"Beyaz Hanım\" adlı albinolu bir kadının ses frekansları ve düzeneklerle yaptığı illüzyon hilelerini çözer.\n\nJinshi (kılık değiştirerek), Basen, Maomao ve şarlatan doktor, batıya doğru yola çıkarak doktorun kâğıt üreticisi köyündeki borç krizini çözerler. Yolculuğun devamında gruba Ah-Duo ve Lishu Hanım katılır. Yolda bileklerinde çift yılan sembolü taşıyan afyon bağımlısı eşkıyaların saldırısını atlatırlar; bu afyonun geçmişte Beyaz Hanım tarafından dağıtıldığı anlaşılır.\n\nBatı Başkenti'ne ulaştıklarında Gyokuen'in konağında ziyafetlere katılırlar. Shaoh ülkesinin eski elçisi, Lahan ve Maomao'ya yaklaşarak kuzeyde beklenen böcek felaketinden bahseder ve siyasi sığınma ister. Ziyafette salıverilen öfkeli bir aslan Lishu'ya saldırır; Maomao ve Basen müdahale eder. Maomao, babası Uryuu tarafından reddedilen Lishu’nun İmparator’un kızı olmadığını, Uryuu ile aynı nadir doğuştan eksik diş genetiğini paylaştıklarını göstererek kanıtlar.\n\nGece Maomao ile yalnız kalan Jinshi, onu kıskançlık ve öfkeyle boğar gibi tutup öper; kaçamayacağını ve kendisi için bir eş adayı olduğunu ilan eder. Sonunda Ah-Duo, geçmişte İmparator'dan olan kendi bebeğini (Jinshi) eski İmparatoriçe Anshi'nin bebeğiyle takas ettiğini hatırlayarak Jinshi'nin aslında İmparator'un öz oğlu olduğu gerçeğini zihninde netleştirir.",
+  "karakterler": {
+    "Maomao": "Olayları keskin zekasıyla çözüp zehir ve ilaç bilgisini kullanan eczacı kız; Jinshi'nin beklenmedik duygusal ve sert hamlesine maruz kalır.",
+    "Jinshi": "Yara izini kılık değiştirerek gizleyen asilzade; Maomao'ya karşı sahiplenici hislerini açığa çıkarıp onu kendisi için bir eş adayı olarak gördüğünü ilan eder.",
+    "Chou-u": "Shi klanından kalan, kısmi felçli ve hafıza kaybı yaşayan çocuk; böcek istilasını hatırlatan çizimler yapar.",
+    "Sazen": "Shi klanının kalesinden kitap çalan eski muhafız; Ukyou'nun yanında çalışarak Maomao'ya araştırmalarında yardım eder.",
+    "Lihaku": "Pairin'e aşık olan ve çalıntı kitapların takibinde Maomao'ya yardım eden asker.",
+    "Basen": "Gaoshun'un oğlu; Jinshi'nin muhafızı olarak Batı seferine katılır ve kadınlarla iletişim kurmakta aşırı zorlanır.",
+    "Pairin": "Yosun Yeşili Evi'nin Üç Prensesi'nden biri; bakir olan Basen'i baştan çıkarmaya çalışır.",
+    "Joka": "Yosun Yeşili Evi'nin erkeklerden nefret eden Üç Prensesi'nden biri; Maomao ile hayata ve erkeklere dair dertleşir.",
+    "Şarlatan Doktor": "Maomao ve Jinshi ile birlikte memleketi olan kâğıt üreticisi köye giden saray hadımı.",
+    "Ah-Duo": "Eski üst düzey eş; Lishu'ya rehberlik eder ve geçmişte Jinshi'yi kendi öz oğlu olarak değiştirdiğini anımsar.",
+    "Lishu Hanım": "Öz babası Uryuu tarafından reddedilen genç eş; ziyafette aslan saldırısına uğrar ancak Maomao sayesinde soybağı kanıtlanır.",
+    "Beyaz Hanım": "Albinolu, ses frekanslarıyla illüzyon yapan ve afyon ile cıva kullanan gizemli gösterici.",
+    "Lahan": "Rakamlara tutkulu bürokrat; Batı Başkenti'nde Shaoh elçisiyle gizli ticaret ve sığınma görüşmesi yapar.",
+    "Rikuson": "Gördüğü yüzleri asla unutmayan, Lahan ile birlikte Batı Başkenti'ne gelen sakin yapılı görevli.",
+    "Uryuu": "Lishu'nun katı babası; Maomao'nun diş analizleri sayesinde Lishu'nun öz kızı olduğunu kabul etmek zorunda kalır."
+  },
+  "acik_uclar": [
+    "Jinshi'nin Maomao'yu açıkça bir eş adayı olarak ilan etmesi ve aralarındaki ilişkinin tehlikeli bir boyuta evrilmesi.",
+    "Yaklaşan ve tüm ülkeyi büyük bir felaket ve kıtlığa sürükleyebilecek olan çekirge istilası tehdidi.",
+    "Shaoh ülkesi elçisinin talep ettiği siyasi sığınma ve bunun yaratacağı uluslararası kriz.",
+    "Çift yılan sembollü afyon bağımlısı eşkıyalar ile ortadan kaybolan Beyaz Hanım'ın arkasındaki gerçek planlar.",
+    "Ah-Duo'nun geçmişteki bebek takası sırrı (Jinshi'nin aslında İmparator'un öz oğlu olması) ve bunun taht üzerindeki olası etkileri."
+  ]
+}
