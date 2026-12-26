@@ -8,6 +8,8 @@ sitesinin öneri adresleri burada taklit edilir: canlı siteye deneme verisi git
 Denetim (testten): POST /_/kur {...}
   cevrimdisi: true        her istek bağlantı kopmasıyla biter
   yavas: BAYT             saniyede bu kadar bayt (ilerleme çubuğu görünsün)
+  gecikme: SN             her yanıttan önce bu kadar beklenir (telefondaki TLS el sıkışması gibi)
+  takil: true             bağlantı kurulur ama hiç yanıt gelmez (Wi-Fi var, internet yok)
   metin: {adres: metin}   bu adresin yanıtı
   dosya: {adres: yol}     bu adresin yanıtı yerel bir dosya
   durum: {adres: kod}     bu adres bu HTTP koduyla döner
@@ -25,7 +27,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
 KOK = os.path.realpath(sys.argv[2]) if len(sys.argv) > 2 else "."
-BOS = {"cevrimdisi": False, "yavas": 0, "metin": {}, "dosya": {}, "durum": {}}
+BOS = {"cevrimdisi": False, "yavas": 0, "gecikme": 0, "takil": False, "metin": {}, "dosya": {}, "durum": {}}
 DURUM = dict(BOS)
 ONERI = {}
 KAYIT = []
@@ -50,13 +52,16 @@ class Vekil(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(govde)))
         self.end_headers()
         hiz = DURUM["yavas"]
-        if hiz and len(govde) > hiz:
-            adim = max(1, hiz // 10)
-            for i in range(0, len(govde), adim):
-                self.wfile.write(govde[i:i + adim])
-                time.sleep(0.1)
-        else:
-            self.wfile.write(govde)
+        try:
+            if hiz and len(govde) > hiz:
+                adim = max(1, hiz // 10)
+                for i in range(0, len(govde), adim):
+                    self.wfile.write(govde[i:i + adim])
+                    time.sleep(0.1)
+            else:
+                self.wfile.write(govde)
+        except (BrokenPipeError, ConnectionResetError):  # indirme yarıda durduruldu
+            self.close_connection = True
 
     def do_GET(self):
         self.gelen = self.rfile.read(int(self.headers.get("Content-Length") or 0)).decode("utf-8", "replace")
@@ -89,6 +94,16 @@ class Vekil(BaseHTTPRequestHandler):
             self.close_connection = True
             self.connection.close()
             return
+        if DURUM["takil"]:
+            with KILIT:
+                KAYIT.append({"m": self.command, "u": adres, "kod": 0, "bayt": 0, "govde": self.gelen})
+            while DURUM["takil"]:
+                time.sleep(0.2)
+            self.close_connection = True
+            self.connection.close()
+            return
+        if DURUM["gecikme"]:
+            time.sleep(DURUM["gecikme"])
         if adres in DURUM["durum"]:
             return self.yanit(DURUM["durum"][adres], {"error": "deneme hatası"}, adres)
         u = urlsplit(adres)

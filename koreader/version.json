@@ -1,4 +1,4 @@
 {
-  "surum": "1.8.0",
-  "not": "Yeni cilde başlarken öncekini hatırlatma, sürprizi en alta koyan \"Bu kimdi?\", rafta kapakların altında \"Cilt 5 · çevriliyor\" gibi okunur adlar ve gerçek KOReader'da bulunan küçük düzeltmeler."
+  "surum": "1.9.0",
+  "not": "KOReader açılırken takılma giderildi: internet işleri artık arka planda. İndirirken okumaya devam edebilir, indirmeyi durdurabilir, güncellemelerin hepsini tek dokunuşla alabilirsin."
 }

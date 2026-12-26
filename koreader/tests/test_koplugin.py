@@ -11,7 +11,7 @@ except ImportError:
     from lupa import LuaRuntime
 D = sys.argv[1]
 L = LuaRuntime(unpack_returned_tuples=True)
-for f in ("main.lua", "eptranlib.lua", "_meta.lua", "eptranshelf.lua", "eptranreader.lua", "eptranupdate.lua"):
+for f in ("main.lua", "eptranlib.lua", "_meta.lua", "eptranbg.lua", "eptranshelf.lua", "eptranreader.lua", "eptranupdate.lua"):
     src = open(f"{D}/{f}", encoding="utf-8").read()
     ok, err = L.eval("function(s, n) local f, e = (loadstring or load)(s, n); return f ~= nil, e end")(src, f)
     assert ok, (f, err)
@@ -267,8 +267,11 @@ local plugin = {
        {tag_name="knh-12", assets={{name="knh-12_tr.epub", updated_at="C", size=5, browser_download_url="u12"}}}} end
   end,
   fetchFile = function(_, url, path) fetched[#fetched + 1] = url; FILES[path] = true; return true end,
-  checkPluginVersion = function() versions = versions + 1 end,
-  download = function(_, vol, after, opts)
+  fetchVersion = function() return { surum = "1.0" } end,
+  offerVersion = function(_, d) assert(d.surum == "1.0"); versions = versions + 1 end,
+  refreshSuggestions = function() return 0, 0 end, announceSuggestions = function() end, sendQueued = function() end,
+  toast = function(_, s) TOAST = s end,
+  startDownload = function(_, vol, after, opts)
      downloads[#downloads + 1] = vol.slug; if after then after() end
      if opts and opts.on_done then opts.on_done("/b/" .. vol.slug .. "_tr.epub") end end,
   openBook = function() end,
@@ -286,12 +289,14 @@ assert(FILES[COV .. ".nomedia"], ".nomedia yazıldı")
 assert(not FILES[COV .. "knh-11.jpg"] and not FILES[COV .. "knh-99.jpg"], "galeride taranmış eski kapaklar silindi")
 assert(FILES["/b/knh-11_tr.epub"], "kitaba dokunulmadı")
 scheduled[1]()
-assert(changed == 1 and versions == 1, "yenileme sonrası raf yeniden çizildi")
-assert(#fetched == 2, "iki kapak indirildi")
+assert(changed == 1 and versions == 1 and #fetched == 0, "liste gelir gelmez, kapaklar beklenmeden raf yeniden çizildi")
+assert(#spec.fetch(FLAT, nil, 0, 100) == 2 and #scheduled == 2 and saved.yenileme_kaydi.eksik, "kapaklar sırada")
+scheduled[2]()
+assert(changed == 2 and #fetched == 2 and not saved.yenileme_kaydi.eksik, "iki kapak indirildi, raf bir daha çizildi")
 assert(FILES[COV .. "knh-11.jpg"] and FILES[COV .. "knh-12.jpg"], "kapaklar .nomedia'lı klasöre yeniden indi")
 assert(saved.catalog_cache and saved.release_cache, "katalog ve release önbelleğe yazıldı")
 local recs = spec.fetch(FLAT, nil, 0, 100)
-assert(#recs == 2 and #scheduled == 1, "ikinci çizim ağsız, önbellekten")
+assert(#recs == 2 and #scheduled == 2, "ikinci çizim ağsız, önbellekten")
 assert(recs[1].filepath == "/b/knh-11_tr.epub" and recs[1].display_title == "Vol 11 (güncelleme var)")
 assert(recs[1].cover_image_path == "/veri/cache/eptran-covers/knh-11.jpg")
 assert(recs[2].filepath == "eptran://knh-12" and recs[2].series_name == "KnH" and recs[2].series_num == "12")
@@ -307,7 +312,8 @@ local done_called = false
 FILES[COV .. "knh-98.jpg"] = true -- katalogdan çıkmış bir cildin kapağı
 spec.refresh({}, nil, function() done_called = true end)
 scheduled[#scheduled]()
-assert(done_called, "yenileme done")
+assert(done_called and TOAST == "eptran güncel ✓", "yenileme done")
+scheduled[#scheduled]()
 assert(not FILES[COV .. "knh-98.jpg"], "katalogda olmayan kapak budandı")
 assert(FILES[COV .. "knh-11.jpg"] and FILES[COV .. "knh-12.jpg"] and #fetched == 2, "var olanlar yeniden inmedi")
 assert(Shelf.register({ ui = {} }) == false)
@@ -367,14 +373,16 @@ local plugin = {
      if url == lib.PENDING_URL then return PENDING end
   end,
   fetchFile = function(_, url, path) fetched[#fetched + 1] = url; FILES[path] = true; return true end,
-  checkPluginVersion = function() end,
+  fetchVersion = function() end, offerVersion = function() end,
+  refreshSuggestions = function() end, announceSuggestions = function() end, sendQueued = function() end,
+  toast = function() end,
   pendingDialog = function(_, p) dialogs[#dialogs + 1] = p.slug end,
 }
 assert(Shelf.register(plugin))
 local spec = registered
 local FLAT = { kind = "eptran", duz = true }
 spec.fetch(FLAT, nil, 0, 100)
-scheduled[#scheduled]()
+scheduled[#scheduled]() scheduled[#scheduled]() -- listeler, sonra kapaklar
 local COV = "/veri/cache/eptran-covers/"
 assert(FILES[COV .. "bekleyen-knh-4.jpg"] and FILES[COV .. "bekleyen-knh-05.jpg"], "saatli kapaklar indi")
 assert(not FILES[COV .. "bekleyen-knh-03.jpg"], "katalogdaki cildin bekleyen kapağı inmez")
@@ -398,7 +406,7 @@ FILES[COV .. "knh-3.jpg"] = true
 CATALOG.seriler[1].ciltler[2] = {slug="knh-4", epub="e4", baslik="Vol 4", kapak="kusuriya/knh-4/cover.jpg"}
 PENDING.kitaplar[1] = nil; PENDING.kitaplar[1] = PENDING.kitaplar[2]; PENDING.kitaplar[2] = PENDING.kitaplar[3]; PENDING.kitaplar[3] = nil
 spec.refresh({}, nil, function() end)
-scheduled[#scheduled]()
+scheduled[#scheduled]() scheduled[#scheduled]()
 assert(not FILES[COV .. "bekleyen-knh-4.jpg"], "yayımlanan kitabın saatli kapağı silindi")
 assert(FILES[COV .. "bekleyen-knh-05.jpg"] and FILES[COV .. "knh-3.jpg"] and FILES[COV .. "knh-4.jpg"])
 recs = spec.fetch(FLAT, nil, 0, 100)
@@ -517,6 +525,7 @@ local NEW = {
   { "eptran.koplugin/eptranshelf.lua", "return {}" },
   { "eptran.koplugin/eptranupdate.lua", "return {}" },
   { "eptran.koplugin/eptranreader.lua", "return {}" },
+  { "eptran.koplugin/eptranbg.lua", "return {}" }, -- kurulu sürümde olmayan dosya
   { "eptran.koplugin/../kotu.lua", "os.exit()" },
   { "baska/x.lua", "return 0" },
 }
@@ -534,6 +543,7 @@ assert(not U.hasBackup(PLUG))
 assert(U.install(PLUG, files))
 local fh = io.open(PLUG .. "/main.lua"); local now = fh:read("*a"); fh:close()
 assert(now == "return 2", now)
+fh = assert(io.open(PLUG .. "/eptranbg.lua"), "yeni dosya da kuruldu"); fh:close()
 assert(U.hasBackup(PLUG))
 -- önceki sürüme dönüş
 assert(U.restore(PLUG))
@@ -658,7 +668,7 @@ P["socketutil"] = { set_timeout = function() end, reset_timeout = function() end
 P["util"] = { makePath = function(p) return py_makedirs(p) end }
 P["ffi/util"] = { template = function(s, ...)
   local a = { ... }; return (s:gsub("%%(%d)", function(i) return tostring(a[tonumber(i)]) end)) end }
-P["eptranshelf"] = { register = function() end }
+P["eptranshelf"] = { register = function() end, changed = function() end, fetchReleases = function() end }
 http_log = {}
 P["socket.http"] = { request = function(t)
   http_log[#http_log + 1] = t.url
@@ -697,7 +707,7 @@ def _last():
     return L4.eval("shown[#shown]")
 # 1) Yeni sürüm bildirimi -> "Güncelle" -> indir (yönlendirmeli), doğrula, yedekle, kur
 L4.execute('require("eptranlib").PLUGIN_VERSION = "1.2.0"')
-L4.execute("inst:checkPluginVersion(false)")
+L4.execute("inst:offerVersion(inst:fetchVersion())")
 box = _last()
 assert box["ok_text"] == "Güncelle" and NEWVER in box["text"], box["text"]
 box["ok_callback"]()
@@ -1127,21 +1137,23 @@ P["socket.http"] = { request = function(q)
   REQS[#REQS + 1] = "200"; q.sink(BODY[q.url]); return 1, 200, { etag = tag } end }
 saved, FLUSH = { download_dir = "/yok" }, 0
 function boot()   -- KOReader'ı kapatıp açmak: modül durumu gider, ayarlar kalır
-  P["eptranshelf"], P["eptranlib"], queue, REQS, SIDE, FLUSH, WIFI = nil, nil, {}, {}, 0, 0, 0
+  P["eptranshelf"], P["eptranlib"], queue, REQS, SIDE, FLUSH, WIFI, CIZIM = nil, nil, {}, {}, 0, 0, 0, 0
   lib, Shelf = require("eptranlib"), require("eptranshelf")
   local E = dofile(PLUGDIR .. "/main.lua")
   inst = setmetatable({ settings = { readSetting = function(_, k) return saved[k] end,
       saveSetting = function(_, k, v) saved[k] = v end, flush = function() FLUSH = FLUSH + 1 end },
-    ui = { bookshelf = { SOURCE_API = 1, registerSource = function(_, _, s) SPEC = s; return true end } } },
+    ui = { bookshelf = { SOURCE_API = 1, registerSource = function(_, _, s) SPEC = s; return true end,
+      sourceChanged = function() CIZIM = CIZIM + 1 end } } },
     { __index = E })
   inst.showList = function(_, _, items) LIST = items end
   assert(Shelf.register(inst))
 end
+function drain() while #queue > 0 do local q = queue; queue = {}; for _, f in ipairs(q) do f() end end end
 function draw() local r = SPEC.fetch({ kind = "eptran", duz = true }, nil, 0, 50)
-  local q = queue; queue = {}; for _, f in ipairs(q) do f() end; return #r, #q end
+  local n = #queue; drain(); return #r, n end
 function reqs() return table.concat(REQS, ",") end
 
-boot(); draw(); assert(reqs() == "200,200,200,200", "ilk açılış: " .. reqs())
+boot(); draw(); assert(reqs() == "200,200,200,200" and CIZIM == 1, "ilk açılış: " .. reqs())
 draw(); assert(SIDE == 1 and saved.probe_cache["/k/baska.epub"].slug == false)
 -- 10 dk sonra kapat-aç: ağa hiç çıkılmaz, dosyalar yeniden okunmaz, ayar yazılmaz
 NOW = NOW + 600; boot()
@@ -1152,16 +1164,17 @@ assert(SIDE == 0 and FLUSH == 0, "dosya sonuçları kayıttan geldi")
 -- kütüphane menüsü de eldeki kopyayla, Wi-Fi istemeden açılır; "Listeyi yenile" sunucuya sorar
 inst:showLibrary()
 assert(#REQS == 0 and WIFI == 0 and LIST[#LIST].text == "Listeyi yenile" and LIST[#LIST].mandatory == "10 dk önce")
-LIST[#LIST].callback()
-assert(reqs() == "304,304,304,200" and LIST[1].text == "S" and LIST[#LIST].mandatory == "az önce", reqs())
+LIST[#LIST].callback(); drain()
+assert(reqs() == "304,304,304,200" and WIFI == 1 and LIST[1].text == "S" and LIST[#LIST].mandatory == "az önce", reqs())
 -- süresi dolunca sorulur, değişmeyen inmez; değişen iner ve eşleşmemiş dosyaya yeniden bakılır
 NOW = NOW + 3600; boot(); draw(); assert(reqs() == "304,304,304,200" and #Shelf.series[1].ciltler == 2, reqs())
+assert(CIZIM == 0, "değişen yoksa raf yeniden çizilmez")
 NOW = NOW + 3600; ETAG[lib.CATALOG_URL] = "c2"
 BODY[lib.CATALOG_URL] = '{seriler={{klasor="k",ad="S",ciltler={{slug="knh-1",epub="e"},{slug="knh-2",epub="e"},{slug="knh-3",epub="e"}}}}}'
 boot(); draw(); assert(reqs() == "200,304,304,200" and #Shelf.series[1].ciltler == 3, reqs())
 draw(); assert(SIDE == 1, "yeni katalogla eşleşmemiş dosyaya yeniden bakıldı")
 -- rafı aşağı çekmek süreye bakmaz
-REQS = {}; SPEC.refresh({}, nil); queue[1](); queue = {}; assert(reqs() == "304,304,304,200", reqs())
+REQS = {}; SPEC.refresh({}, nil); drain(); assert(reqs() == "304,304,304,200", reqs())
 -- ağ yokken: kayıt ilerlemez, 2 dk sonra yeniden denenir (hemen değil)
 local at = saved.yenileme_kaydi.zaman
 NOW = NOW + 3600; ONLINE = false; boot(); draw()
@@ -1306,7 +1319,7 @@ local function sug(a, b) return { sourceKey = "knh-1", chapterIndex = 0, selecte
 SHOWN = {}; saved.oneriler = nil; ONLINE = false; boot(); WIFI = 0
 inst:submitSuggestion(sug("a", "b"), "Bölüm 1"); inst:submitSuggestion(sug("c", "d"), "Bölüm 2")
 assert(POSTS == 0 and WIFI == 0 and find("bağlantı gelince") and inst:countSuggestions("gonderilecek") == 2)
-boot(); assert(inst:sendQueued() == 0 and POSTS == 0)
+boot(); assert(inst:sendQueued() == false and POSTS == 0)
 -- bağlı ama sunucu yok / meşgul: sırada kalır, ilk hatada durur
 ONLINE = true; inst:sendQueued(); assert(POSTS == 1 and inst:countSuggestions("gonderilecek") == 2)
 REPLY = { 429, "{}" }; inst:sendQueued(); assert(POSTS == 2 and inst:countSuggestions("gonderilecek") == 2)
@@ -1318,13 +1331,15 @@ assert(saved.oneriler[1].istek == nil and saved.oneriler[1].id == "kimlik-0001" 
 inst:onNetworkConnected(); assert(#queue == 0, "bekleyen yoksa iş yok")
 -- kabul edilmeyen öneri yeniden denenmez, nedeni durur
 REPLY = { 404, '{error="bölüm bulunamadı"}' }; inst:submitSuggestion(sug("e", "f"), "B")
-assert(saved.oneriler[1].durum == "hata" and saved.oneriler[1].hata:find("HTTP") and inst:sendQueued() == 0)
+assert(saved.oneriler[1].durum == "hata" and saved.oneriler[1].hata:find("HTTP") and inst:sendQueued() == false)
+assert(find("Gönderilemedi: HTTP"), "kabul edilmeyenin nedeni hemen söylenir")
 -- durum: birleşince bir kez söylenir
 saved.oneriler[3].id = "kimlik-0002"
 STATUS = '{{id="kimlik-0001",status="merged"},{id="kimlik-0002",status="pr_open"}}'
-SHOWN = {}; inst:backgroundSync()
+local function esitle() inst:announceSuggestions(inst:refreshSuggestions()) end
+SHOWN = {}; esitle()
 assert(ASKED:find("kimlik%-0001,kimlik%-0002") and find("1 önerin kütüphaneye girdi"))
-SHOWN = {}; inst:backgroundSync(); assert(#SHOWN == 0 and not ASKED:find("0001"))
+SHOWN = {}; esitle(); assert(#SHOWN == 0 and not ASKED:find("0001"))
 inst:showSuggestions(); assert(#LIST == 3 and LIST[1].mandatory == "gönderilemedi" and LIST[2].mandatory == "kütüphanede ✓"
   and LIST[3].mandatory == "onay bekliyor" and LIST[3].text == "a → b")
 LIST[1].callback(); assert(SHOWN[#SHOWN].ok_text == "Sil"); inst.closeMenus = function() end

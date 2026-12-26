@@ -28,6 +28,11 @@ local function yaz(...)
 end
 S.yaz = yaz
 
+-- Süreç açamayan cihaz: eklenti işini eskisi gibi doğrudan yapmalı.
+if os.getenv("SURUCU_SURECSIZ") then
+    require("ffi/util").runInSubProcess = function() return false, "deneme: süreç yok" end
+end
+
 -- KOReader'ın ilk açılışa özgü bildirimi (kitap bilgisi önbelleği) ekranı örtmesin.
 if not UIManager._e2e_show then
     UIManager._e2e_show = UIManager.show
@@ -242,6 +247,25 @@ function S.menu(desen, liste)
     end
 end
 
+-- Donma ölçer --------------------------------------------------------------------------------
+-- KOReader tek iş parçacığıyla çalışır: uzun süren her iş ekranı ve dokunuşları dondurur. Saniyenin
+-- yirmide birinde bir atan nabzın gecikmesi, arayüzün ne kadar donduğunu verir.
+
+local nabiz = { en_uzun = 0, toplam = 0 }
+local function at()
+    local simdi = time.now()
+    if nabiz.son then
+        local ara = time.to_s(simdi - nabiz.son) - 0.05
+        if ara > nabiz.en_uzun then nabiz.en_uzun = ara end
+        if ara > 0.25 then nabiz.toplam = nabiz.toplam + ara end
+    end
+    nabiz.son = simdi
+    UIManager:scheduleIn(0.05, at)
+end
+--- Son sıfırlamadan beri en uzun donma ve çeyrek saniyeyi aşan donmaların toplamı (saniye).
+function S.donma() return nabiz.en_uzun, nabiz.toplam end
+function S.donmaSifirla() nabiz.en_uzun, nabiz.toplam, nabiz.son = 0, 0, nil end
+
 -- Akış ---------------------------------------------------------------------------------------
 
 local devam
@@ -309,6 +333,7 @@ end
 function Surucu:init()
     if G.basladi then return end
     G.basladi = true
+    at()
     local dosya = os.getenv("SURUCU_SENARYO")
     local co = coroutine.create(function() assert(loadfile(dosya))()(S) end)
     devam = function()

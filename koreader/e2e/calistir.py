@@ -83,7 +83,7 @@ class Ortam:
     def ayar(self, ad="eptran.lua"):
         return os.path.join(self.veri, "settings", ad)
 
-    def ac(self, senaryo, kitap=None):
+    def ac(self, senaryo, kitap=None, **ortam):
         """KOReader'ı aç, senaryoyu çalıştır. Döner: geçti mi."""
         sonuc = os.path.join(self.ev, "sonuc.txt")
         open(sonuc, "w").close()
@@ -91,11 +91,12 @@ class Ortam:
         env = {k: v for k, v in os.environ.items() if not k.lower().endswith("_proxy")}
         env.update(HOME=self.ev, XDG_CONFIG_HOME=os.path.join(self.ev, ".config"), KO_MULTIUSER="1", LC_ALL="C.UTF-8",
                    EMULATE_READER_W=str(GEN), EMULATE_READER_H=str(YUK), SURUCU_SONUC=sonuc, SURUCU_FOTO=self.a.foto or "",
-                   SURUCU_SENARYO=os.path.join(BURASI, "senaryolar", senaryo + ".lua"), SURUCU_VEKIL=f"http://127.0.0.1:{self.port}")
+                   SURUCU_SENARYO=os.path.join(BURASI, "senaryolar", senaryo + ".lua"), SURUCU_VEKIL=f"http://127.0.0.1:{self.port}",
+                   **ortam)
         komut = ["xvfb-run", "-a", "-s", f"-screen 0 {GEN}x{YUK}x24", "./luajit", "reader.lua"]
         if kitap:
             komut.append(os.path.join(self.kitaplar, "eptran", kitap))
-        print(f"\n== {senaryo}" + (f" ({kitap})" if kitap else ""), flush=True)
+        print(f"\n== {senaryo}" + "".join(f" ({x})" for x in (kitap, *ortam) if x), flush=True)
         t0 = time.time()
         with open(os.path.join(self.ev, "log.txt"), "w") as log:
             try:
@@ -140,6 +141,16 @@ def ilk_kullanim(o):
     return o.ac("04_raf_ve_guncelleme") and o.ac("05_isaret_ve_yerinde_guncelleme")
 
 
+def arkada_indirme(o):
+    """İndirirken okumaya devam etme, indirmeyi durdurma, yeniden başlatma, hepsini birden güncelleme."""
+    o.yeni_ev(cihazda=(1,))
+    o.kur(sifirla=True, yavas=500_000)
+    if not o.ac("14_arkada_indirme"):
+        return False
+    o.kur(sifirla=True, yavas=2_000_000)
+    return o.ac("15_hepsini_guncelle")
+
+
 def hatirlatma(o):
     """Yeni cilde başlarken önceki cildi hatırlatma ve sürprizi geciktiren Bu kimdi?."""
     o.yeni_ev(cihazda=(3,))
@@ -178,13 +189,28 @@ def bozuk_ayar(o):
 
 
 def bookshelfsiz(o):
-    """Bookshelf kurulu değilken eptran menüsünden kütüphane ve indirme."""
-    o.yeni_ev(bookshelf=False)
+    """Bookshelf kurulu değilken eptran menüsünden kütüphane ve indirme. Sonra bir de süreç açamayan cihazda."""
+    for ortam in ({}, {"SURUCU_SURECSIZ": "1"}):
+        o.yeni_ev(bookshelf=False)
+        o.kur(sifirla=True)
+        o.beklenen = ["ayrı süreç açılamadı"] if ortam else []
+        if not o.ac("11_bookshelfsiz", **ortam):
+            return False
+    return True
+
+
+def donma(o):
+    """Yavaş internet ve "Wi-Fi var, internet yok": KOReader açılırken ve kullanılırken donmamalı."""
+    o.yeni_ev(cihazda=(1,))
+    o.kur(sifirla=True, gecikme=0.4)
+    iyi = o.ac("12_yavas_ag")
+    o.kur(sifirla=True, takil=True)
+    iyi = o.ac("13_internetsiz_wifi") and iyi
     o.kur(sifirla=True)
-    return o.ac("11_bookshelfsiz")
+    return iyi
 
 
-ADIMLAR = [ilk_kullanim, hatirlatma, kendini_guncelleme, bozuk_ayar, bookshelfsiz]
+ADIMLAR = [ilk_kullanim, arkada_indirme, hatirlatma, kendini_guncelleme, bozuk_ayar, bookshelfsiz, donma]
 
 
 def main():

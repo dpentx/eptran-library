@@ -16,6 +16,7 @@ local NetworkMgr = require("ui/network/manager")
 local lfs = require("libs/libkoreader-lfs")
 local logger = require("logger")
 
+local Bg = require("eptranbg")
 local lib = require("eptranlib")
 
 local M = {
@@ -26,6 +27,7 @@ local M = {
     START_AT = 0.03,     -- kitabın ilk %3'ü "başlangıç" sayılır
     RECENT_DAYS = 3,     -- önceki cilt bu kadar yakında okunduysa hatırlatma önerilmez
     CONTEXT = 12,        -- "Bu kimdi?" alıntısında adın iki yanındaki en çok kelime
+    SEND_MAX = 10,       -- bir arka plan işinde en çok bu kadar öneri gönderilir
     sending = false,     -- eklentinin birden çok örneği olabilir: kuyruğu aynı anda biri gönderir
     job = nil,           -- süren önceden indirme
 }
@@ -74,10 +76,17 @@ function M.attach(Eptran, h)
         return n
     end
 
-    --- Tek öneriyi gönderir ve kaydını günceller. Döner: "gonderildi", "sonra" (ağ/sunucu
-    --- sorunu: sırada kalır) ya da "hata" (kabul edilmedi: yeniden denenmez).
+    --- Öneriyi tanıtan metin: aynı istek iki süreçte de aynı adla bulunsun (bkz. Bg.wrap).
+    local function idOf(o)
+        return table.concat({ "ONERI", tostring(o.zaman), tostring(o.slug), tostring(o.once), tostring(o.sonra) }, "\n")
+    end
+
+    --- Tek öneriyi gönderir ve kaydını günceller. Döner: "gonderildi", "sonra" (ağ/sunucu sorunu:
+    --- sırada kalır), "hata" (kabul edilmedi: yeniden denenmez) ya da "yeni" (iş başladıktan sonra
+    --- eklenmiş, bu turda gönderilmedi).
     function Eptran:postSuggestion(o)
         local ok, body, code = request{
+            key = idOf(o),
             url = self:webBase() .. "/api/suggestions",
             method = "POST",
             body = json.encode(o.istek),
@@ -90,32 +99,54 @@ function M.attach(Eptran, h)
             o.durum, o.istek, o.hata = "pending", nil, nil
             return "gonderildi"
         end
+        if body == Bg.NOT_FETCHED then return "yeni" end
         if not code or code == 408 or code == 429 or code >= 500 then return "sonra" end
         o.durum, o.istek, o.hata = "hata", nil, tostring(body)
         return "hata"
     end
 
-    --- Bekleyen önerileri sırayla gönderir; ilk ağ sorununda durur.
-    function Eptran:sendQueued()
-        if M.sending or not connected() or self:countSuggestions("gonderilecek") == 0 then return 0 end
-        M.sending = true
-        local sent, failed = 0, 0
-        local ok, err = pcall(function()
-            local list = self:suggestions()
-            for _, o in ipairs(list) do
-                if o.durum == "gonderilecek" then
-                    local res = self:postSuggestion(o)
-                    if res == "sonra" then break end
-                    if res == "hata" then failed = failed + 1 else sent = sent + 1 end
-                    self:saveSuggestions(list)
-                end
+    --- Bekleyen önerileri gönderir (Bg.run'ın içinde); ilk ağ sorununda durur. Bir turda en çok SEND_MAX:
+    --- KOReader tam o sırada kapanırsa sonucu işlenemeyenler bir daha gönderilir, az olsunlar.
+    --- Döner: { gonderildi, hata = kaç tane, durdu, results = { [idOf] = sonuç } }.
+    function Eptran:postQueued()
+        local list = self:suggestions()
+        local r = { gonderildi = 0, hata = 0, durdu = false, results = {} }
+        for _, o in ipairs(list) do
+            if o.durum == "gonderilecek" then
+                local id = idOf(o)
+                local res = self:postSuggestion(o)
+                r.results[id] = res
+                if res == "sonra" then r.durdu = true break end
+                if res ~= "yeni" then r[res] = r[res] + 1 end
+                if r.gonderildi + r.hata >= M.SEND_MAX then break end
             end
-        end)
-        M.sending = false
-        if not ok then logger.warn("eptran: öneriler gönderilemedi:", err) end
-        if sent > 0 then notify("Bekleyen " .. sent .. " önerin gönderildi ✓", 3) end
-        if failed > 0 then notify(failed .. " önerin gönderilemedi. Nedeni \"Önerilerim\"de.", 5) end
-        return sent
+        end
+        if r.gonderildi + r.hata > 0 then self:saveSuggestions(list) end
+        return r
+    end
+
+    --- Bekleyen önerileri arkada gönderir. after(sonuç): bitince (bkz. postQueued; iş hiç çalışamadıysa
+    --- nil). Verilmezse sonuç kısaca söylenir, ağ sorunu söylenmez. Döner: iş başladı mı.
+    function Eptran:sendQueued(after)
+        if M.sending or not connected() or self:countSuggestions("gonderilecek") == 0 then return false end
+        M.sending = true
+        Bg.run{
+            plugin = self,
+            max = 400,
+            fetch = function(p) return p:postQueued() end,
+            done = function(r, _, p)
+                M.sending = false
+                if after then
+                    after(r)
+                elseif r then
+                    if r.gonderildi > 0 then p:toast("Bekleyen " .. r.gonderildi .. " önerin gönderildi ✓") end
+                    if r.hata > 0 then notify(r.hata .. " önerin gönderilemedi. Nedeni \"Önerilerim\"de.", 5) end
+                end
+                -- Bu arada eklenenler ya da bir tura sığmayanlar.
+                if r and not r.durdu and r.gonderildi + r.hata > 0 then p:sendQueued() end
+            end,
+        }
+        return true
     end
 
     function Eptran:submitSuggestion(payload, chapter_title)
@@ -123,26 +154,31 @@ function M.attach(Eptran, h)
             durum = "gonderilecek", istek = payload, zaman = os.time(), slug = payload.sourceKey,
             bolum = chapter_title, once = payload.selectedText, sonra = payload.suggestedText,
         }
+        local id = idOf(o)
         local list = self:suggestions()
         table.insert(list, 1, o)
         -- Önce kaydet: gönderirken uygulama kapanırsa öneri kaybolmasın.
         self:saveSuggestions(list)
-        local res = "sonra"
-        if connected() then
-            res = withMessage("Gönderiliyor…", function() return self:postSuggestion(o) end) or "sonra"
-            self:saveSuggestions(list)
-        end
-        if res == "gonderildi" then
-            notify("Gönderildi, teşekkürler ✓", 3)
-            self:sendQueued()
-        elseif res == "hata" then
-            notify("Gönderilemedi: " .. (o.hata or "?"))
-        else
-            notify("Şu an gönderilemiyor. Önerin kaydedildi, bağlantı gelince kendiliğinden gidecek.")
-        end
+        local later = "Şu an gönderilemiyor. Önerin kaydedildi, bağlantı gelince kendiliğinden gidecek."
+        if not connected() then return notify(later) end
+        self:toast("Önerin kaydedildi, gönderiliyor…")
+        -- O sırada başka bir gönderme sürüyorsa bu öneri onun ardından gider.
+        self:sendQueued(function(r)
+            local res = r and r.results[id]
+            if res == "gonderildi" then
+                self:toast("Gönderildi, teşekkürler ✓")
+            elseif res == "hata" then
+                local why
+                for _, x in ipairs(self:suggestions()) do if idOf(x) == id then why = x.hata break end end
+                notify("Gönderilemedi: " .. (why or "nedeni \"Önerilerim\"de."))
+            else
+                notify(later)
+            end
+        end)
     end
 
-    --- Gönderilmiş önerilerin durumunu siteden sorar. Döner: yeni birleşen, yeni reddedilen sayısı.
+    --- Gönderilmiş önerilerin durumunu siteden sorar (Bg.run'ın içinde). Döner: yeni birleşen, yeni
+    --- reddedilen sayısı.
     function Eptran:refreshSuggestions()
         local list, ids = self:suggestions(), {}
         for _, o in ipairs(list) do
@@ -165,38 +201,42 @@ function M.attach(Eptran, h)
         return merged, rejected
     end
 
-    --- Raf yenilenirken arka planda: bekleyenleri gönder, durumları sor, sonuçlananı bir kez söyle.
-    function Eptran:backgroundSync()
-        self:sendQueued()
-        local merged, rejected = self:refreshSuggestions()
+    --- Raf yenilenirken sonuçlanan öneriler bir kez söylenir.
+    function Eptran:announceSuggestions(merged, rejected)
         local parts = {}
         if (merged or 0) > 0 then parts[#parts + 1] = merged .. " önerin kütüphaneye girdi ✓" end
         if (rejected or 0) > 0 then parts[#parts + 1] = rejected .. " önerin kabul edilmedi." end
         if #parts > 0 then notify(table.concat(parts, "\n"), 4) end
     end
 
-    function Eptran:showSuggestions()
-        if connected() and #self:suggestions() > 0 then
-            withMessage("Öneriler denetleniyor…", function()
-                self:sendQueued()
-                self:refreshSuggestions()
-            end)
-        end
-        local list = self:suggestions()
-        if #list == 0 then
-            notify("Bu cihazdan henüz öneri göndermedin.\n\nEklentinin 1.7.0'dan önceki sürümleriyle ya da "
-                .. "siteden gönderdiklerin burada görünmez.")
-            return
-        end
+    function Eptran:suggestionRows()
         local rows = {}
-        for _, o in ipairs(list) do
+        for _, o in ipairs(self:suggestions()) do
             rows[#rows + 1] = {
                 text = lib.diffText(o.once, o.sonra),
                 mandatory = lib.SUGGESTION_LABEL[o.durum] or o.durum,
                 callback = function() self:suggestionDialog(o) end,
             }
         end
-        self:showList("Önerilerim", rows)
+        return rows
+    end
+
+    --- Liste hemen açılır; durumlar arkada sorulur, değişen satır yerinde tazelenir.
+    function Eptran:showSuggestions()
+        if #self:suggestions() == 0 then
+            notify("Bu cihazdan henüz öneri göndermedin.\n\nEklentinin 1.7.0'dan önceki sürümleriyle ya da "
+                .. "siteden gönderdiklerin burada görünmez.")
+            return
+        end
+        local menu = self:showList("Önerilerim", self:suggestionRows())
+        if not connected() then return end
+        local function update()
+            if h.isShown(menu) then menu:switchItemTable(nil, self:suggestionRows(), -1) end
+        end
+        local function askStatus()
+            Bg.run{ plugin = self, fetch = function(p) return p:refreshSuggestions() end, done = update }
+        end
+        if not self:sendQueued(function() update() askStatus() end) then askStatus() end
     end
 
     function Eptran:suggestionDialog(o)
@@ -249,7 +289,7 @@ function M.attach(Eptran, h)
             cancel_text = "Sonra",
             ok_callback = function()
                 if #vols > 1 then return self:showLibrary() end
-                NetworkMgr:runWhenOnline(function() self:download(vols[1], h.Shelf.changed) end)
+                self:startDownload(vols[1])
             end,
         })
     end

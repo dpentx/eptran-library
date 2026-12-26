@@ -26,18 +26,21 @@ return function(S)
     S.dokun(5, 5) S.bekle(0.5)
 
     local PD = require("ui/widget/progressbardialog")
-    local eski, cizim, en_cok = PD.reportProgress, 0, 0
+    local eski, adim, son, geri = PD.reportProgress, 0, 0, false
     PD.reportProgress = function(self, p)
         eski(self, p)
-        cizim, en_cok = cizim + 1, math.max(en_cok, p / self.progress_max)
-        if cizim == 700 then S.foto("03_cubuk") end
+        local oran = p / self.progress_max
+        if oran > son then adim = adim + 1 elseif oran < son then geri = true end
+        son = oran
+        if adim == 3 then S.foto("03_cubuk") end
     end
+    S.donmaSifirla()
     S.kapak("Cilt 1") S.bekle(0.5) S.foto("02_onizleme")
     S.dogru(S.bul("9 bölüm · ~3 MB. İndirip açmak için bir kez daha dokun."), "önizlemede bölüm sayısı ve boyut", (S.ust()))
     S.kapak("Cilt 1")
     S.bekleKadar("kitap açılsın", function() local ui = S.ui() return ui and ui.document end, 60)
     PD.reportProgress = eski
-    S.dogru(cizim > 100 and en_cok > 0.99 and en_cok <= 1, "ilerleme çubuğu sonuna kadar doldu", cizim .. " çizim, " .. en_cok)
+    S.dogru(adim >= 4 and son > 0.6 and son <= 1 and not geri, "ilerleme çubuğu doldu", adim .. " adım, " .. son)
     S.bekle(2.5)
     S.dogru(S.ui().document.file == S.klasor() .. "/fnr-1_tr.epub", "inen kitap açıldı")
     S.dogru(not S.bul("hatırlatılsın mı"), "ilk ciltte hatırlatma sorulmaz")

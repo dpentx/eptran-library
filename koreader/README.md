@@ -2,9 +2,11 @@
 
 KOReader içinden eptran kütüphanesini kullanmak için.
 
-- **Kütüphane:** ciltleri listeler, epub'ı ilerleme çubuğuyla indirir ve açar.
+- **Kütüphane:** ciltleri listeler, epub'ı ilerleme çubuğuyla indirir ve açar. Çubuğa dokununca indirme
+  durdurulabilir ya da arkaya alınabilir: o sırada başka kitap okunur, inince haber verilir.
 - **Güncellemeler:** okuyucu düzeltmeleri birleşince Release'teki epub güncellenir; eklenti
-  bunu görüp yenisini indirmeyi önerir. Okuma konumu ve notlar korunur.
+  bunu görüp yenisini indirmeyi önerir. Birden çoksa "Hepsini güncelle" sırayla indirir. Okuma konumu ve
+  notlar korunur.
 - **Düzeltme öner:** eptran'dan indirilen bir kitapta metin seçince vurgulama menüsünde
   "Düzeltme öner (eptran)" çıkar. Öneri sitedeki kuyruğa gider, oradan kütüphaneye PR
   olarak açılır ve onaylanınca girer (sitedeki "düzelt" düğmesiyle aynı yol).
@@ -126,14 +128,22 @@ kereliğine elle yapılır.
   pip install lupa
   python koreader/tests/test_koplugin.py koreader/eptran.koplugin
   ```
+- `tests/test_arkaplan.py`: arka plan işleri, gerçek alt süreçlerle (`os.fork`): sonucun taşınması, iptal,
+  zaman aşımı, süreç açamayan cihaz, gönderirken eklenen öneri.
 - `e2e/`: eklentiyi gerçek KOReader'ın ve Bookshelf'in içinde, ekrana dokunarak dener
   ([e2e/README.md](e2e/README.md)).
 
-İkisi de geçmeden Release'teki zip değişmez (`koreader-plugin.yml`). Uçtan uca testler haftada bir en yeni
+Hepsi geçmeden Release'teki zip değişmez (`koreader-plugin.yml`). Uçtan uca testler haftada bir en yeni
 KOReader ve Bookshelf ile de çalışır (`koreader-e2e.yml`).
 
 ## Nasıl çalışır
 
+- **Arayüz ağı beklemez** (1.9.0). KOReader ekranı da dokunuşları da tek bir iş parçacığında yürütür; orada
+  beklenen her yanıt ekranı dondurur. Eklentinin bütün internet işleri ayrı bir süreçte yapılır
+  (`eptranbg.lua`, `Bg.run`): aynı işlev önce orada gerçekten çalışır ve yanıtları kaydeder, sonra arayüzde o
+  kayıttan çalışıp sonuçları işler. Eldeki liste hemen gösterilir, yenisi gelince yerinde tazelenir. Yeni bir
+  istek eklerken onu `Bg.run`'ın `fetch`'ine koy; `fetch` pencere açmaz, inen dosyayı silmez. KOReader süreç
+  açamıyorsa iş eskisi gibi doğrudan yapılır.
 - Liste: `catalog.json` (repo kökü, raw adres; GitHub API kotası harcamaz).
 - Güncelleme: GitHub Releases API'deki asset `updated_at` değeri, indirme sırasında
   kaydedilenle karşılaştırılır. API kotası (saatte 60 istek, oturumsuz) dolarsa liste yine
@@ -149,5 +159,6 @@ KOReader ve Bookshelf ile de çalışır (`koreader-e2e.yml`).
   contextBefore, contextAfter, suggestedText, note}`. `chapterIndex`, epub içindekiler
   listesindeki üst düzey sıradır (0 tabanlı) ve kütüphanedeki `NNN.txt` = `chapterIndex + 1`.
 
-Kod: `eptranlib.lua` KOReader'a bağımsız mantık (test edilebilir), `main.lua` arayüz ve ağ, `eptranreader.lua` öneri kuyruğu,
-önceden indirme ve "Bu kimdi?".
+Kod: `eptranlib.lua` KOReader'dan bağımsız mantık (test edilebilir), `main.lua` arayüz ve istekler, `eptranbg.lua`
+arka plan işleri, `eptranshelf.lua` katalog, yenileme ve Bookshelf rafı, `eptranreader.lua` öneri kuyruğu, önceden
+indirme ve "Bu kimdi?", `eptranupdate.lua` kendini güncelleme.
