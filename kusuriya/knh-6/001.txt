@@ -2,7 +2,7 @@ Karakter Tanımları
 
 Maomao
 
-Zevk mahallesinde bir eczacı. İlaçlara ve zehirlere takıntılı derecede düşkün. On dokuz yaşında. Bir fahişenin ve askeri stratejist Lakan’ın kızı.
+Zevk mahallesinde bir eczacı. İlaçlara ve zehirlere düpedüz takıntılı. On dokuz yaşında. Bir fahişe ile askeri stratejist Lakan’ın kızı.
 
 Jinshi
 
@@ -10,11 +10,11 @@ Arka Saray’da hadım rolünü oynadı, ancak gerçek kimliği İmparator’un 
 
 Basen
 
-Gaoshun’un oğlu; Jinshi’nin yardımcısı. Neredeyse çaresiz bir özenle hareket edebilir, ama savaşta yanınızda olmak isteyeceğiniz kimse ondan başkası değildir.
+Gaoshun’un oğlu; Jinshi’nin yardımcısı. Kimi zaman neredeyse çaresizce ciddi olabilir, ama savaşta yanınızda ondan iyisini isteyemezsiniz.
 
 Lakan
 
-Maomao’nun babası. Tuhaf stratejist; tek gözlüklü tuhaf; yaşlı kabadayı. (Maomao’nun ona taktığı tüm takma adlar.)
+Maomao’nun babası. Tuhaf stratejist; tek gözlüklü tuhaf adam; moruk. (Hepsi Maomao’nun ona taktığı lakaplar.)
 
 Lahan
 
@@ -22,11 +22,11 @@ Maomao’nun kuzeni ve Lakan’ın evlatlık oğlu. Rakamlara çok düşkün.
 
 Luomen
 
-Maomao’nun babası; Lakan’ın amcası. Son derece yetkin bir hekim, ama başına gelen şanssızlıklar ve mutsuzluklar normalin çok üzerinde.
+Maomao’nun babalığı; Lakan’ın amcası. Son derece usta bir hekim, ama payına düşenden fazla talihsizlik ve mutsuzluk yaşamış gibi.
 
 Lishu Hanım
 
-İmparator’un dört en gözde eşinden biri. Çok genç ve hâlâ ürkek. On altı yaşında.
+İmparator’un en gözde dört eşinden biri. Çok genç ve hâlâ ürkek. On altı yaşında.
 
 Ah-Duo
 
@@ -34,11 +34,11 @@ Eskiden İmparator’un dört gözde eşinden biriydi. Erkek kıyafetleri giyen 
 
 İmparatoriçe Gyokuyou
 
-İmparator’un yasal eşi. Batı’dan geliyor. Gyokuen’in kızı. Kızıl saçlı ve yeşil gözlü egzotik bir güzellik.
+İmparator’un resmî eşi. Aslen batılı. Gyokuen’in kızı. Kızıl saçlı ve yeşil gözlü egzotik bir güzellik.
 
 Sahibe
 
-Maomao’nun çalıştığı genelev olan Yosun Yeşili Evi’ni işleten yaşlı kadın. Gerçek bir cimri.
+Maomao’nun dükkânının bulunduğu genelevi, Yosun Yeşili Evi’ni işleten yaşlı kadın. Tam bir cimri.
 
 Üç Prenses
 
@@ -46,19 +46,19 @@ Pairin, Meimei ve Joka. Yosun Yeşili Evi’ndeki en popüler üç fahişe.
 
 Chou-u
 
-Shi klanından sağ kurtulan bir çocuk. Kısmi felçli ve hafızasını yitirmiş durumda. Yetenekli bir sanatçı.
+Shi klanından sağ kurtulan bir çocuk. Vücudu kısmen felçli ve hafızasını yitirmiş. Resimde yetenekli.
 
 Ukyou
 
-Yosun Yeşili Evi’nin baş hizmetçisi. Orta yapılı ve ilk bakışta hemen dikkat çekmiyor, ama düşünceli doğası onu fahişeler arasında popüler kılıyor.
+Yosun Yeşili Evi’nin baş hizmetlisi. Orta yapılı, ilk bakışta pek göze çarpmıyor, ama düşünceli olduğu için fahişeler onu çok seviyor.
 
 Sazen
 
-Shi isyanından sonra başkente kaçan eski bir çiftçi. Şu anda eczacı olarak eğitim görüyor.
+Shi isyanından sonra başkente kaçan eski bir çiftçi. Şimdilerde eczacılık öğreniyor.
 
 Zulin
 
-Yosun Yeşili Evi’nde çırak. Konuşamıyor. Chou-u’nun adamı.
+Yosun Yeşili Evi’nde çırak. Konuşamıyor. Chou-u’nun yardakçısı.
 
 Gyokuen
 
@@ -66,4 +66,4 @@ Gyokuen
 
 Uryuu
 
-Lishu Hanım’ın babası. Lishu’yu büyüttü, ama onu asla sevmedi.
+Lishu Hanım’ın babası. Lishu’yu büyüttü ama onu hiç sevmedi.
