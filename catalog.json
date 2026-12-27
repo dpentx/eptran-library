@@ -59,7 +59,16 @@
           "bolum_sayisi": 21,
           "epub": "https://github.com/dpentx/eptran-library/releases/download/knh-6/knh-6_tr.epub",
           "kapak": "kusuriya/knh-6/cover.jpg",
-          "ozet": "Batı Başkenti'ndeki entrikaların ve sahte gelin intiharının ardından Maomao, Beyaz Hanım'ın hızlı bilgi akışını eğitilmiş güvercinlerle sağladığını çözer. Bu sırada Lahan'ın babasının yetiştirdiği tatlı patatesler yaklaşan böcek istilasına çözüm olarak seçilir. Saraya dönüldüğünde Lishu Hanım, yasak bir aşk romanını kopyaladığı için iftiraya uğrayıp hapishane kulesine atılır ve kulede saklanan Beyaz Hanım tarafından zihinsel olarak çökertilir. Balkondan düşen Lishu'yu Basen sakatlanma pahasına kurtarır. Lishu unvanını kaybedip manastıra gönderilirken Basen'e olan duyguları tamamen değişir."
+          "ozet": "Batı Başkenti'ndeki entrikaların ve sahte gelin intiharının ardından Maomao, Beyaz Hanım'ın hızlı bilgi akışını eğitilmiş güvercinlerle sağladığını çözer. Bu sırada Lahan'ın babasının yetiştirdiği tatlı patatesler yaklaşan böcek istilasına çözüm olarak seçilir. Başkente dönüldüğünde Lishu Hanım, denetçilerden geçmemiş bir aşk romanından kopyaladığı satırlar aşk mektubu diye gösterilince iftiraya uğrayıp zindan kulesine kapatılır; kulede Sotei adıyla saklanan Beyaz Hanım onu tütsü ve sözleriyle çökertir. Çürük balkon çöküp düşen Lishu'yu Basen ağır yaralanma pahasına kurtarır. Lishu eş unvanını kaybedip bir yıllığına manastıra gönderilirken Basen'le birbirlerine âşık olurlar."
+        },
+        {
+          "slug": "knh-7",
+          "baslik": "The Apothecary Diaries: Volume 07",
+          "yazar": "Natsu Hyuuga",
+          "bolum_sayisi": 27,
+          "epub": "https://github.com/dpentx/eptran-library/releases/download/knh-7/knh-7_tr.epub",
+          "kapak": "kusuriya/knh-7/cover.jpg",
+          "ozet": "Maomao, saray kadınları için açılan tıp asistanlığı sınavını kazanarak sarayın tıp dairesinde göreve başlar. Shaoh ülkesinden gelen ve gizemli bir hastalığı olan Tapınak Rahibesi'nin ziyareti sırasında gerçekleşen zehirlenme vakasını meslektaşları Yao ve En'en ile birlikte araştırır. Rahibenin aslında erkek (hadım) olduğunu ve taht entrikalarından kaçmak için sahte bir ölüm kurguladığını çözer. Rahibenin ölümünü sahteyle gizleyip hayatta kalmasını sağlayan Maomao, Jinshi ve saray erkanıyla olan karmaşık ilişkilerini sürdürür."
         },
         {
           "slug": "knh-11",

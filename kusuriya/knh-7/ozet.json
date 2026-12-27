@@ -1,0 +1,29 @@
+{
+  "slug": "knh-7",
+  "olusturma": "2026-12-27",
+  "kisa": "Maomao, saray kadınları için açılan tıp asistanlığı sınavını kazanarak sarayın tıp dairesinde göreve başlar. Shaoh ülkesinden gelen ve gizemli bir hastalığı olan Tapınak Rahibesi'nin ziyareti sırasında gerçekleşen zehirlenme vakasını meslektaşları Yao ve En'en ile birlikte araştırır. Rahibenin aslında erkek (hadım) olduğunu ve taht entrikalarından kaçmak için sahte bir ölüm kurguladığını çözer. Rahibenin ölümünü sahteyle gizleyip hayatta kalmasını sağlayan Maomao, Jinshi ve saray erkanıyla olan karmaşık ilişkilerini sürdürür.",
+  "uzun": "Maomao, Gaoshun ve yetkililerin baskısıyla girdiği tıp asistanlığı sınavını kazanarak sarayın tıp dairesinde göreve başlar. Burada gururlu ve yetenekli genç kadın Yao ile onun gölgesi gibi yanında duran zeki hizmetkârı En’en ile çalışma arkadaşı olur. Bu dönemde İmparatoriçe Gyokuyou resmen İmparator’un yasal eşi ilan edilir ve oğlu tahtın birinci varisi sıfatını alır. Zevk mahallesindeki eczanesini Sazen ve Kokuyou’ya emanet eden Maomao, hem Arka Saray’daki hem de askeri kampa yakın tıp dairesindeki yoğun tempo arasında gidip gelir.\n\nShaoh ülkesinden gelen ve cildinde renk bulunmayan (albino) kutsal Tapınak Rahibesi, tedavi görmek ve diplomatik temaslarda bulunmak üzere saraya gelir. Rahibenin ziyareti sırasında düzenlenen büyük resmi ziyafette, rahibe ve tadım görevlisi olarak çalışan Yao zehirli yemekten etkilenerek yığılır. Yao ölümden dönerken, Maomao olayın bir suikast mi yoksa kurgu mu olduğunu anlamak için babası Luomen ve Lahan ile iş birliği yapar. Shaoh’lu orta rütbeli eş Aylin suçu üstlenip itiraf etse de gerçeğin arkasında başka bir sır yatmaktadır.\n\nMaomao, rahibenin beslenme alışkanlıklarını, göğüs yapısını ve erkek işlevlerini baskılayan sahte-hadım ilaçlarını inceleyerek rahibenin aslında hiç adet görmemiş bir erkek olduğunu çözer. Shaoh’taki siyasi baskılardan ve zorunlu evlilikten kaçmak isteyen rahibe, zehirli mantar çorbası içerek canına kıymayı planlamıştır. Maomao, son anda müdahale ederek rahibenin ölmesini engeller; babası Luomen ile birlikte ilaçlar yardımıyla rahibeyi geçici olarak ölmüş gibi gösterip gizlice saraydan çıkarırlar. Böylece uluslararası bir kriz engellenir. Yao iyileşme sürecine girerken En’en yeniden onun yanına döner, Maomao ise Jinshi ile olan karmaşık bağını ve tıp görevini sürdürmeye devam eder.",
+  "karakterler": {
+    "Maomao": "Sarayda tıp asistanı olarak göreve başlayıp Shaoh rahibesinin sırrını ve zehirlenme vakasını çözmüştür.",
+    "Jinshi": "Maomao'ya olan ilgisini korurken sarayın ağır idari işleri ve imparatorluk ailesi sorumluluklarıyla mücadele etmiştir.",
+    "Luomen": "Maomao'nun hekim babasıdır; rahibenin sahte ölümünü organize ederek uluslararası bir krizin engellenmesine yardım etmiştir.",
+    "Yao": "Tıp sınavını kazanan gururlu genç kadındır; ziyafetteki zehirlenmede ağır hastalanmış ve tedaviyle iyileşmiştir.",
+    "En'en": "Yao'ya derin bağlılık duyan zeki tıp asistanıdır; bir süre Jinshi'nin yanında nedimelik yapmıştır.",
+    "Rahibe": "Shaoh'tan gelen, aslında erkek olduğu ve taht baskılarından kaçmak için sahte ölüm kurguladığı anlaşılan dini liderdir.",
+    "Lahan": "Maomao'ya Shaoh rahibesinin geçmişi ve siyasi arka plan hakkında kritik ipuçları sağlayan bürokrattır.",
+    "Aylin": "Shaoh'tan gelen orta rütbeli eştir; rahibenin sırrına dahil olup suikast suçlamasını sahte itirafla üstlenmiştir.",
+    "Gaoshun": "Maomao'yu tıp sınavına girmeye ikna eden ve Jinshi'nin yardımcılığını yürüten görevlidir.",
+    "İmparatoriçe Gyokuyou": "Resmi olarak imparatoriçe ilan edilen ve oğlunu tahtın varisi yapmayı başaran yüksek rütbeli eştir.",
+    "Lakan": "Gıda zehirlenmesi atlatan ve saraydaki kriz yönetiminde Luomen'e destek olan askeri stratejisttir.",
+    "Sazen": "Maomao saraydayken zevk mahallesindeki eczaneyi işleten çıraktır.",
+    "Kokuyou": "Maomao'nun dükkanına ot desteği sağlayan ve kadın kılığında gezen hekim yardımcısıdır.",
+    "Jazgul": "Rahibenin yanında bulunan, dilsiz ve resimlerle iletişim kurabilen küçük yabancı kız çocuğudur."
+  },
+  "acik_uclar": [
+    "Jinshi'nin Maomao ile arasındaki toplumsal engelleri kaldırma vaadi ve gerçek kimliğiyle ilgili saklanan sırlar.",
+    "Jazgul'un çizdiği gizemli çizimlerin ve Tapınak Rahibesi'nin söylediği kehanet niteliğindeki sözlerin gerçek anlamı.",
+    "Beyaz Hanım'ın (albino kadının) akıbeti ve Shaoh ülkesindeki gelecekteki yeri.",
+    "Rahibenin sahte ölümünün Shaoh ülkesi ve Li İmparatorluğu arasındaki diplomatik ilişkilere uzun vadeli etkisi.",
+    "Yao'nun zehirlenmenin ardındaki gerçek süreçten habersiz olması ve En'en'in gerçeği öğrenme ihtimali."
+  ]
+}

@@ -45,6 +45,13 @@
       "epub": "https://github.com/dpentx/eptran-library/releases/download/knh-6/knh-6_tr.epub"
     },
     {
+      "slug": "knh-7",
+      "baslik": "The Apothecary Diaries: Volume 07",
+      "yazar": "Natsu Hyuuga",
+      "bolum_sayisi": 27,
+      "epub": "https://github.com/dpentx/eptran-library/releases/download/knh-7/knh-7_tr.epub"
+    },
+    {
       "slug": "knh-11",
       "baslik": "The Apothecary Diaries: Volume 11",
       "yazar": "Natsu Hyuuga",
