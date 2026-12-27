@@ -2,60 +2,60 @@ Karakter Tanımları
 
 Maomao
 
-Zevk mahallesinde bir eczacı. İlaçlara ve zehirlere takıntılı derecede düşkün, ama diğer konulara büyük ölçüde ilgisiz. On dokuz yaşında.
+Zevk mahallesinde bir eczacı. İlaçlara ve zehirlere düpedüz takıntılı, ama başka şeylere pek ilgi duymuyor. On dokuz yaşında.
 
 Jinshi
 
-İmparator’un küçük kardeşi. İnsanüstü bir güzelliğe sahip. Maomao’yu aklından çıkaramıyor, ancak Maomao her seferinde bir şekilde ondan kurtulmayı başarıyor. Gerçek adı: Ka Zuigetsu. Yirmi yaşında.
+İmparator’un küçük kardeşi. İnsanüstü bir güzelliğe sahip. Maomao’yu aklından çıkaramıyor, ama Maomao her seferinde bir yolunu bulup ondan sıyrılıyor. Gerçek adı: Ka Zuigetsu. Yirmi yaşında.
 
 Basen
 
-Gaoshun’un oğlu; Jinshi’nin yardımcısı. Çoğu insandan daha az acı hissettiği için fiziksel sınırları çoğu insandan çok daha yüksek. Çok ciddi biridir, ama bu onu kolayca sinir bozucu hale getirir. Lishu Hanım’a âşıktır.
+Gaoshun’un oğlu; Jinshi’nin yardımcısı. Acıyı çoğu insan kadar keskin hissetmediği için bedeninin sınırları başkalarınınkinden çok daha geniş. Çok ciddi biri, ama bu yüzden ona takılmak çok kolay. Lishu Hanım’a âşık.
 
 Gaoshun
 
-Basen’in babası. Sağlam yapılı bir asker, eskiden Jinshi’nin yardımcısıydı, ama şimdi İmparator’a bizzat hizmet ediyor.
+Basen’in babası. İri yapılı bir asker; eskiden Jinshi’nin yardımcısıydı, şimdi doğrudan İmparator’a hizmet ediyor.
 
 Lakan
 
-Maomao’nun babası ve Luomen’in yeğeni. Tek gözlüğüyle garip bir tip. Askeri hiyerarşide yüksek rütbeli bir üye, ama tuhaf davranışları yüzünden insanlar ondan uzak duruyor.
+Maomao’nun babası ve Luomen’in yeğeni. Tek gözlüklü tuhaf bir adam. Orduda yüksek rütbeli biri, ama garip davranışları yüzünden herkes ondan uzak duruyor.
 
 Lahan
 
-Lakan’ın yeğeni ve evlatlık oğlu. Yuvarlak gözlü, kısa boylu bir adam; güzel kadınlara karşı zayıf bir noktası var ve gördüğü her güzel kadınla sohbet etmeye çalışıyor, kendi görünüşünün onlarla eşleşmediği gerçeğini hiçe sayarak.
+Lakan’ın yeğeni ve evlatlık oğlu. Yuvarlak gözlüklü, ufak tefek bir adam. Güzel kadınlara zaafı var; kendi görünüşü onlarınkine hiç uymasa da gördüğü her güzel kadına laf atmaya çalışıyor.
 
 Luomen
 
-Maomao’nun babası; Lakan’ın amcası. Bir zamanlar Arka Saray’da hadımdı, şimdi saray hekimi olarak görev yapıyor. Bir diz kapağı eksik, bu ceza yıllar önce ona verilmişti.
+Maomao’nun babalığı; Lakan’ın amcası. Bir zamanlar Arka Saray’da hadımdı, şimdi saray hekimi olarak görev yapıyor. Yıllar önce verilen bir ceza yüzünden bir diz kapağı yok.
 
 Ah-Duo
 
-Eskiden İmparator’un dört favori eşinden biriydi. Erkek kıyafetleri giyen yakışıklı bir kadın. Otuz yedi yaşında.
+Eskiden İmparator’un dört gözde eşinden biriydi. Erkek kıyafetleri giyen yakışıklı bir kadın. Otuz yedi yaşında.
 
 İmparatoriçe Gyokuyou
 
-İmparator’un yasal eşi. Kırmızı saçlı ve yeşil gözlü egzotik bir güzellik. Yirmi bir yaşında.
+İmparator’un resmî eşi. Kızıl saçlı ve yeşil gözlü egzotik bir güzellik. Yirmi bir yaşında.
 
 Lihua Hanım
 
-İmparator’un eşlerinden biri. Dolgun göğüslere sahip. Yirmi beş yaşında.
+İmparator’un eşlerinden biri. Göğüsleri bir hayli dolgun. Yirmi beş yaşında.
 
 Kokuyou
 
-Bir doktor. Yakışıklı sayılabilir, ama yüzünün yarısında çiçek izleri var. Bu kadar trajik bir geçmişe sahip bir adam için şüpheli derecede neşeli.
+Bir hekim. Yakışıklı sayılır, ama yüzünün yarısı çiçek bozuğu. Bu kadar trajik bir geçmişi olan biri için şüphe uyandıracak kadar neşeli.
 
 Aylin
 
-Eskiden Shaoh’dan bir elçi. Altın sarısı saçlı ve mavi gözlü güzel bir kadın; siyasi bir mücadelede kaybettikten sonra sığınma talebiyle Li’ye kaçtı.
+Eskiden Shaoh’un elçisiydi. Altın sarısı saçlı ve mavi gözlü güzel bir kadın; siyasi bir mücadeleyi kaybedince sığınmak için Li’ye kaçtı.
 
-Madam
+Sahibe
 
-Yosun Yeşili Evi’ni işleten yaşlı kadın. Kızdığında korkunç.
+Yosun Yeşili Evi’ni işleten yaşlı kadın. Kızdığında çok korkunçtur.
 
 İmparator
 
-Gerçek bir girişimci ve olağanüstü bir sakal sahibine. Kadınlarda dolgun göğüsleri tercih eder. Otuz altı yaşında.
+Atak ve girişken biri; gür bir sakalı var. Kadınlarda dolgun göğüslerden hoşlanır. Otuz altı yaşında.
 
 Şarlatan Doktor
 
-Arka Saray’da hadım ve oranın yerleşik hekimi. Şişman, yaşlı bir adam; sakalı bir sazan balığının bıyıklarına benziyor.
+Arka Saray’da görevli bir hadım ve oranın hekimi. Tombul, yaşlıca bir adam; bıyıkları çamur balığının bıyıklarına benziyor.
