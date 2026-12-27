@@ -1,0 +1,30 @@
+{
+  "slug": "knh-8",
+  "olusturma": "2026-12-27",
+  "kisa": "Bu ciltte Maomao, zehirli kozmetikler, tıbbi vakalar ve üçüz askerlerin davasıyla ilgilenirken Jinshi, iş yükünü Ma klanından Baryou ve Maamei yardımıyla hafifletir. Kan Lakan'ın Go turnuvası büyük organizasyonlara sahne olur. Batı Başkenti'ni yöneten ağabeyi Gyoku-ou'nun saraya kızını sokma entrikalarıyla karşılaşan İmparatoriçe Gyokuyou, pasif kalmayıp mücadele etmeye karar verir. Cildin sonunda Jinshi, İmparator ve Gyokuyou'nun huzurunda taht hakkından vazgeçtiğini ve Maomao'yu resmen yanında istediğini ilan eder.",
+  "uzun": "Zehirlenme krizini atlatan Yao ve onunla ilgilenen En'en ile tıp dairesindeki işlerine dönen Maomao, başkentte yasaklanan zehirli yüz tozları ve tıbbi malzemeler üzerine araştırmalarını sürdürür. Jinshi ise üzerindeki aşırı iş yükünü hafifletmek adına Gaoshun'un bürokrasiye yatkın ama çelimsiz oğlu Baryou'yu gizlice göreve getirir. Baryou'nun kız kardeşi Maamei de zekice tavsiyeleriyle Jinshi'ye rehberlik eder.\n\nBüyük Komutan Kan Lakan'ın sarayda düzenlemek istediği Go turnuvası, Jinshi ve Maamei'nin yönlendirmesiyle Argent Tiyatrosu'na taşınır ve Lahan organizasyonu ticari bir panayıra dönüştürür. Bu sırada Jinshi, çekirge istilasına uğrayan bir köyü denetler, böceklerin yumurta bıraktığını tespit ederek tarlaların yakılması emrini verir ve örnekleri incelemesi için Maomao'ya gönderir.\n\nTıp dairesinde Luomen ve Maomao, bir kadına saldırmakla suçlanan üçüz asker kardeşleri sorgular. Maomao; şimşek çakması, gök gürültüsü ve çan seslerinin ulaşma sürelerindeki fiziksel farkları kullanarak ortanca kardeşin yalan söylediğini ve olay yerinde olduğunu kanıtlar.\n\nİmparatoriçe Gyokuyou, Batı Başkenti'ni yöneten baba bir ağabeyi Gyoku-ou'dan bir mektup alır. Gyoku-ou, Arka Saray'a kendi yetiştirdiği yabancı görünümlü kızı göndermeyi planlamaktadır. Şölen sırasında kaybolan ve sabote edilen bir saç çubuğu vakasını çözen Maomao, Gyokuyou'nun nedimeleri Haku-u ve Koku-u'nun Gyoku-ou'ya karşı derin bir güvensizlik beslediğini öğrenir.\n\nGo turnuvasının finalinde Jinshi, Lakan ile karşılaşır. Ancak maç, üçüzlerin babası Bowen'ın iki kesik parmakla tiyatroya dalmasıyla kesilir. Maomao, en büyük kardeşin ucuz şaraplardaki kurşun zehirlenmesinden öldüğünü, diğer kardeşlerin ise mirası ve sırları korumak için cesedin parmaklarını kesip kurgu bir şantaj olayı yarattığını çözer. Oyun kaldığı yerden devam eder ve Lakan kazansa da Jinshi'nin hamlelerini takdir eder.\n\nCildin sonunda Jinshi, Maomao'yu gece yarısı İmparator ve Gyokuyou'nun bulunduğu özel odaya çağırır. Tahta geçmeyeceğini, Veliaht Prens'i destekleyeceğini açıklayan Jinshi, tamamen güvenebileceği tek kadın olarak Maomao'yu istediğini herkesin önünde açıkça ilan eder.",
+  "karakterler": {
+    "Maomao": "Tıp dairesindeki görevlerini sürdürürken karmaşık adli vakaları çözer ve Jinshi'nin şok edici ilanıyla yüzleşir.",
+    "Jinshi": "İş yükünü Ma klanına devreder, Go turnuvasında Lakan'a karşı mücadele eder ve Maomao'ya olan niyetini İmparator'un önünde açıklar.",
+    "Yao": "Zehirlenme sonrasında karaciğeri hasar görse de iyileşip tıp dairesindeki görevine ve Maomao ile arkadaşlığına devam eder.",
+    "En'en": "Yao'ya olan aşırı korumacı bağlılığını sürdürür ve Go turnuvasına büyük ilgi gösterir.",
+    "Luomen": "Tıp dairesinde saygın hekimliğini sürdürür ve üçüz kardeşler sorgulamasında Maomao'ya rehberlik eder.",
+    "Kan Lakan": "Devasa bir Go turnuvası düzenler, Jinshi ile maç yapar ve olayları sıra dışı sezgileriyle değerlendirir.",
+    "İmparatoriçe Gyokuyou": "Ağabeyi Gyoku-ou'nun siyasi tehditlerine karşı Arka Saray'daki konumunu ve çocuklarını korumaya kararlıdır.",
+    "Gyoku-ou": "Gyokuyou'nun Batı Başkenti'ni yöneten, Arka Saray'a kendi evlatlık kızını sokarak güç kazanmaya çalışan baba bir ağabeyidir.",
+    "Baryou": "Gaoshun'un büyük oğlu ve Basen'in abisidir; Jinshi'nin biriken bürokratik işlerini ekran arkasından yürütür.",
+    "Maamei": "Baryou ve Basen'in kız kardeşidir; zekası ve idari kabiliyetiyle Jinshi'ye bürokratik hamlelerde yol gösterir.",
+    "Lahan": "Lakan'ın evlatlık oğlu olarak Go turnuvasını organize eder ve yeni tarım ürünlerinin tanıtımından kâr sağlar.",
+    "İmparator": "Jinshi'nin taht hakkından feragat edip Maomao'yu isteme kararını kişisel odada Gyokuyou ile birlikte dinler.",
+    "Haku-u": "Gyokuyou'nun Batı Başkenti'nden gelen sadık nedimesidir ve Gyoku-ou'nun tehlikelerine karşı hanımını uyarır.",
+    "Gaoshun": "Jinshi'ye çekirge istilasına uğrayan köy gezisinde eşlik eder ve oğullarının Jinshi'ye yardım etmesini sağlar.",
+    "Basen": "Jinshi'nin korumalığını yapmayı sürdürür, kardeşleri Maamei ve Baryou ile Jinshi arasındaki ilişkiye aracılık eder."
+  },
+  "acik_uclar": [
+    "Jinshi'nin İmparator ve İmparatoriçe Gyokuyou huzurunda Maomao'yu kendisine istediğini resmen açıklaması ve Maomao'nun buna vereceği yanıt.",
+    "Gyokuyou'nun ağabeyi Gyoku-ou'nun Arka Saray'a kendi yetiştirdiği kızı göndererek taht üzerinde güç kurma planları.",
+    "Jinshi'nin Maamei aracılığıyla son derece gizli bir şekilde gönderdiği üç mektubun içeriği ve nihai amacı.",
+    "Çekirgelerin köydeki topraklara bıraktığı yumurtaların ilkbahar geldiğinde tarlalarda yaratacağı olası büyük veba riski.",
+    "Piyasada satılan zehirli ucuz üzüm şaraplarının ve yasaklı yüz tozlarının arkasındaki tedarik ağlarının durumu."
+  ]
+}

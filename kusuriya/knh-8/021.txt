@@ -1,0 +1,234 @@
+Bölüm 19: Go Bilgesi
+
+Jinshi derin bir nefes alıp, taşlarıyla dolup taşan Go tahtasına baktı. Birkaç gün önce Go hocasının söylediklerini hatırladı.
+
+“Sanırım bunu başarmak imkânsız, demeliyim.” Adam, İmparator’un kişisel Go hocasıydı ve görünüşüne bakılırsa oldukça açık sözlü biriydi. “Beni bir kez bile yenemedin. Ona karşı umudun yok.” Go Bilgesi, ifadesiz bir yüzle beyaz bir taşı tahtaya sertçe yerleştirdi.
+
+“Grk,” Jinshi’nin çıkardığı tek ses buydu. Başka ne diyebilirdi ki? Gayet iyi bir oyun oynadığını düşünmüştü, ama Bilge tek bir hamleyle her şeyi çözmüştü.
+
+Sonuç böyle olabileceğini gayet iyi biliyordu: Her işe el atabilen, çoğu şeyi bir ölçüde yapabilen biriydi. Ama en iyi ihtimalle, bunlarda ortalamanın biraz üstündeydi. Hiçbir konuda üstün değildi. Yetenekli olabilirdi, ama dahi değildi.
+
+Yine de, hiçbir şey yapmamaktan iyiydi.
+
+“Joseki kalıplarını ezbere biliyorsun, bu konuda haklısın. Ama belirlenen sıradan ayrıldığında, ortalama bir oyuncudan daha az hayal gücüne sahipsin. Daha önce hiç görmediğin bir hamleyle karşılaştığında panik yapıyorsun.”
+
+“Yumuşak davranmıyorsun, öyle mi?”
+
+“Bunu istediğini hatırlıyorum.” Go Bilgesi, Suiren’in onlar için yaptığı buharda pişmiş ekmeklerden birine uzandı. Atıştırmalık, Go oyunuyla ilişkilendirilen zarafetle çelişiyor gibi görünse de, oyuncular arasında tatlı bir şeylerin yenmesi adeta zorunluluk sayılıyordu. Düşünme doğal olarak tatlı bir iştah uyandırıyordu—ya da en azından, belirli bir tuhaf stratejistin sürekli olarak bu tür atıştırmalıklar tüketmesini meşrulaştırmak için kullandığı mantık buydu.
+
+İmparator, Jinshi’ye hocasını ödünç vermeye razı olandan beri günlerdir, işten çıkan her gün Go’ya delicesine çalışıyordu.
+
+Yeteneksiz.
+
+Basit hamleler.
+
+Aşırı gayretli olanın sönük oyun tarzı.
+
+Evet, hoca acımasızdı. Jinshi, başladıklarında Bilge’nin duygularına saygı göstermesini istemediğini söylemişti ve adam onu sözünde tutmuştu. Jinshi, Bilge’nin tüm öğrencilerine bu kadar acımasız olup olmadığını sorduğunda, “Söylediklerim için beni cezalandıramayacak rakipler seçiyorum” diye cevap vermişti. Çok dikkatliydi.
+
+Bir insanı motive etmenin yolunu da biliyordu: “Öyle oynayan o tuhaf stratejisti yenmeyi mi umuyorsun?”
+
+Jinshi bir kara taşı alıp tahtaya yerleştirdi; bunu yaparken bile doğru hamle olup olmadığından emin değildi.
+
+Go Bilgesi’yle çalışıyordu, çünkü oyunda tuhaf stratejisti (yani Lakan’ı) yenebilecek tek adamın o olduğunu duymuştu.
+
+“Peki. Kazanamayacağıma ikna oldun, öyle mi?”
+
+“Tamamen ikna oldum. Çok fazla açık oynuyorsun, Ay Prensi. Çok fazla düz bir oyuncu.” Go Bilgesi’nden gelince, bu iltifat gibi durmuyordu.
+
+“Ne olursa olsun, onu yenecek bir yol bulmalıyım.”
+
+“Ve bunu nasıl yapacağımı öğretmeye çalışmak için buradayım. Ama kesinlikle umutsuz.” Go Bilgesi başka bir buharda pişmiş ekmeğe daldı.
+
+“Bana bir şans ver, kazanmanın herhangi bir yolu—yüzde bir bile.”
+
+“Lakan en iyi halindeyken, ben bile iki oyundan birinde onu yenmekten memnun olurum. Ve ben de en iyi halimdeysem.”
+
+“Kasteddiğini anlamıyorum sanırım…”
+
+Go Bilgesi, oyunda Lakan’dan daha iyiydi; bu yüzden Go Bilgesi deniyordu.
+
+“Sanırım anlıyorsun. Sana bir soru sorayım, Prenses: Bir ayıyı çıplak elle yenebileceğini mi düşünüyorsun?”
+
+“Tabii ki hayır.”
+
+“Peki bir kurt?”
+
+“Koşullar lehimeyse, belki… Ama zor olurdu.”
+
+“O zaman bir köpek.”
+
+“Daha az ya da daha çok hallederim sanırım.”
+
+Bu, av sırasında ona kazınmış bir dersi hatırlatıyordu: İnsanlar boyutlarına şaşırtıcı derecede zayıftı. Hayatta kalmalarını sağlayan araçların kullanımıydı; ekipman olmadan, sokak köpeği bile silâhsız bir adam için fazla gelebilirdi.
+
+“Zafer için neye ihtiyacın olurdu?” diye sordu Go Bilgesi. Bir taş yerleştirdi ve Jinshi’den başka bir inilti daha çıkardı: Hocası yine onu şeffaf görmüştü.
+
+“Yaralanmadan çıkmak için? Bir tüfek ideal görünebilir, ama yaratığı vurabileceğimi sanmıyorum. Bir kılıç tercih ederdim, alışık olduğum bir şey. Ya da belki bir hançer ve kollarımı koruyacak zırhlar.”
+
+Bir kılıçla, en azından dar bir alanda kendi başına çıkabilirdi. Açık bir arazide çok daha zor olurdu. Hayvanı çevikliğinin işe yaramayacağı bir yere çekmeli—sonra da ön kol zırhını ısırmasına izin verirken, boğazına gitmeliydi.
+
+“Görünüşün zarif olabilir, ama gerektiğinde pis taktikler kullanmaya razı olduğunu görüyorum.”
+
+“Tercihim bu olmazdı. Sadece kılıçla o kadar yetkin değilim,” diye cevap verdi Jinshi. Basen, daha iyi bir iş çıkarabilirdi. O ayıyla yüzleşebilir, Jinshi tahmin etti—ama böyle bir karşılaşmadan bile ağır yaralı çıkardı.
+
+“Hmm. O halde, senin için işe yarayabilecek bir stratejim var.”
+
+“Strateji?”
+
+“Oh, özel bir şey değil. Sadece şansları lehine çevirmenin bir yolu.” Go Bilgesi sırıttı ve bir an için dünyaya sunduğu sakin, kültürlü yön tamamen kayboldu. “Hiçbir kuralı bozmak zorunda kalmayacaksın. Çünkü kurallar, tahtanın dışında olanlara uygulanmaz.”
+
+Jinshi yutkunarak.
+
+Go Bilgesi kesin bir dille konuştu: “Bu yöntem işe yaramazsa, hayatın boyunca Lakan Bey’i asla yenemezsin.”
+
+“Kaybettim…”
+
+Tahtadaki alanı kaç kez sayarsa saysın, ele geçirilen taşları yeniden ve yeniden hesaba katsa da, rakibinin sayısını geçemiyordu. Aradaki fark yalnızca iki hamleydi—ama bin hamle gibi hissettiriyordu.
+
+Orta oyunda, kırılamaz görünen bir öne geçiş sağlamıştı. Alanı güvence altına alınmıştı ve akıntının yön değiştirmesi imkânsız görünüyordu. Üstelik Jinshi, bariz bir şekilde kötü hamleler yapmamıştı; buna rağmen atıştırmalıklarını kemiren o saygın figür, farkı göz kamaştırıcı bir hızla kapatmıştı.
+
+Basen ve birkaç muhafız yakınlarda ayakta duruyordu. Go turnuvasından birkaç gün sonraydı. Jinshi, ofisinde çalışırken, tek gözlüklü stratejist hiçbir uyarı vermeden belirivermişti.
+
+“Devam edelim,” demişti. Sadece işten kaçıyor olsaydı, Jinshi muhtemelen reddederdi; ama öğle yemeği vaktiydi.
+
+Ofisin yakınındaki açık hava pavilyonunda bir Go tahtası ve taşları hazır bekliyordu; tahta, oyunlarının bu denli kaba bir şekilde yarıda kesildiği andaki hâliyle düzenlenmişti. Birkaç izleyici uzaktan izliyordu, ancak Jinshi’nin onları uzaklaştırması ya da bu oyunu reddetmesi için hiçbir sebep yoktu.
+
+Tiyatroda karşı karşıya geldikleri o andan bu yana, avantajını pekiştirmek ve zaferi ele geçirmek için neler yapabileceğini defalarca düşünmüştü. Bu denli komuta edici bir öne geçişe sahipken kaybedebileceğine inanamıyordu.
+
+“İmkânsız…” demişti Basen, şaşkınlıkla. İmkânsız: evet, bunun için tek kelime buydu. O adamın kafasında neler oluyordu acaba?
+
+Go Bilgesi’nin sözleri kulağında yankılanıyordu:
+“Hayatın boyunca Lakan Bey’i asla yenemezsin.”
+
+Jinshi’nin eğitmeni, rakibini neden bir insana değil de bir cana benzetti? Jinshi, pişmanlık sızıları hissetti. Ayı, kurt, köpek: Lakan bunların hiçbiri değildi. Kendi başına bir canavardı ve Jinshi bunu takdir etmeyi başaramamıştı.
+
+Lakan tek gözlüğünü düzeltti, biraz meyve suyu yudumladı ve her açıdan mükemmel bir sağlıkta görünüyordu. Yeterince uyumuştu ve sürekli Go oyunlarıyla bitap düşmemişti. Ne içeceğinde ne de atıştırmalıklarında alkol vardı, bu yüzden kafası berraktı.
+
+Jinshi, ifade edilemez bir alçaklık hissetti. En pis hileleri kullanmış ve yine de kaybetmişti. Görünüşe bürünmekle ilgilenmiyordu, ama bu durum onu sadece daha da zavallı hissettiriyordu. Seyirci olmasaydı, yüzüstü tahtaya kapanıp inlerdi.
+
+Jinshi, kalan onurunu toparlayıp sakin görünmeye çalıştı. Övünebileceği tek bir nitelik varsa, o da Arka Saray’daki zamanlarında geliştirdiği kalın derisiydi.
+
+Çenesini yukarıda tutmalıydı. Darbelerini şıklıkla alabilen biri gibi davranmalıydı.
+
+Başını kaldırmak üzereyken, tahtada bir parmak belirdi.
+
+“Bu hamle, son oyunda. Bunu şuraya oynamalıydın,” dedi Lakan.
+
+Jinshi, şaşkınlıkla ona baktı. O canavar, seğirli çenesini kaşıyarak ve işaret etmeye devam ederek konuşuyordu. “Ve bu, şurası. Sonra beyazın gidecek yeri kalmazdı…”
+
+Mırıldanarak konuşuyordu, onu duymak zordu, ama Jinshi’nin hatalarını açıkça izah ediyordu.
+
+“Lakan Efendi, bir analiz mi yapıyor?” diye sordu stratejisti yardımcısı, hayretle.
+
+“Bir analiz mi?” Sözler, izleyiciler arasında bir gürültüye yol açtı.
+
+“Saygıdeğer babalık babam, nadiren böyle oyun sonu değerlendirmeleri yapar,” dedi, sanki hiç yoktan belirmiş gibi Lahan. Oyunun devam edeceği haberini duyup koşarak gelmiş olmalıydı, çünkü hafifçe nefes nefeseydi. “Bu, Ay Prensi, onun ilgisini çektiğiniz anlamına geliyor.” Son kelimeleri vurgulu bir şekilde söyledi.
+
+“Peki, neden bu hamleyi yaptım? Hrm…” Canavar, bir analizden ziyade oyunla ilgili kişisel bir iç muhasebeye dalmış gibiydi. Kritik hatası hakkında konuşuyor gibiydi; neden yaptığını anlamıyordu.
+
+Beyni yorgunluk, bitkinlik ve alkolle bulanıklaşmış olsa da, oyunun her hamlesini hatırlıyordu.
+
+Jinshi, sadece gülebildi.
+
+“Neyse, eğlenceliydi,” dedi canavar, Jinshi’nin yanına gelerek. “Ne peşinde olduğunu bilmiyorum, ama yöntemlerin büyüleyiciydi.”
+
+Ve ardından, Go tahtasını olduğu gibi bırakarak, şişesini sallayarak uzaklaştı.
+
+Jinshi, onu şaşkınlıkla izledi. Kalabalık dağılmaya başladı. Birkaç izleyici Jinshi’ye yaklaşmak istiyor gibi görünüyordu, ama Basen ve diğer muhafızlar buna izin vermeyecekmiş gibi görünüyorlardı.
+
+Jinshi’nin yanında yalnızca Lahan kaldı, öylece dolaşıyordu. Basen, varlığından pek memnun değildi, ama izin verdi. Lahan’la neredeyse hiç konuşmamışlardı, ama aralarında iyi geçineceklerine dair bir işaret yoktu.
+
+“Yardımımın yeterli olmaması için özür dilerim,” dedi Lahan. “En azından babam memnun göründü, sanırım.”
+
+“Memnun,” diye yankıladı Jinshi. “Zavallı stratejime mi?” İğneleyici bir gülümseme takındı; alay edildiğini hissediyordu.
+
+“Planının detayları ona önemli değil. İlginç olduğunu söylüyorsa, öyle demektir.”
+
+Jinshi tam olarak anlayamamıştı. Lahan, ona benziyordu—belki stratejistle kan bağı, belki de böyle benzersiz yeteneklere sahip olanlar birbirini doğal olarak anlıyordu.
+
+Jinshi, aklını kurcalayan bir soruyu sonunda sesli hale getirmeye karar verdi. “Lakan Bey neden bir Go turnuvası düzenlemek istedi? Dürüst olmak gerekirse, parayla ilgili olsun ya da olmasın, istediği zaman Go oynayacağını düşünürdüm.”
+
+“Evet, sanırım kendi başına bırakılsa öyle yapardı.” Lahan, bu tüm çılgınlığı başlatan stratejistin Go kitabını çıkardı. “Bu kitapta, saygıdeğer babamla belirli bir kadın arasında oynanmış oyunların sayısız kaydı var. Bazıları tam yirmi yıl öncesine ait—hamle sıraları hâlâ babamın hafızasında duruyordu. Dün kimle görüştüğünü bile hatırlayamayan bir adamdan bu! Bu oyunlar onun için paha biçilmez… ve bir daha asla böyleleri olmayacak. Geriye kalan tek şey bu.”
+
+“Aa…”
+
+Jinshi, “kadın”ın kim olduğunu makul bir şekilde tahmin edebilmişti: Yosun Yeşili Evi’nden bir fahişe ve Maomao’nun annesi. Geçen yıl Lahan onu büyük bir masrafla satın almış, ancak bu yılın baharında kadın vefat etmişti.
+
+“O kadar benzeri birini bir daha asla bulamayacak. Sanırım babam bunu anlıyor… Ama belki de geçmiş oyunların bu kayıtlarından ilham alarak, ona benzeyen birinin ortaya çıkmasını umuyordu.”
+
+“Yani geçmişi diriltmeye mi çalışıyordu?”
+
+“Sanmıyorum. Aslında, geleceğe bir köprü kurmaya çalıştığını düşünüyorum. Ya da belki saygıdeğer babam o kadar uzağı göremiyor.” Lahan, aniden rahatsız olmuş gibi ensesini kaşıdı. “Keşke diğer maçlarında da sizinle yaptığı gibi oyun sonrası analizler yapsa. Peki ya ders ücreti ödeyen insanlar paralarını geri istese?”
+
+“Ders… Ne demek istiyorsunuz?” diye sordu Jinshi. Stratejistle bir oyun oynama ayrıcalığı için ödeme yapılabildiğini duyduğunu hatırlıyordu—her ne kadar bu oyunların çoğu Lakan’ın rahatsızlığı nedeniyle ertelenmiş olsa da.
+
+“Son birkaç gündür bu ders oyunlarını toparlamaya çalışıyoruz. Ah, size söylemekten gocunmuyorum, herkesin programını ayarlamak bir kâbus oldu. Aslında az önce başkasıyla bir oyun oynuyordu ve biter bitmez aniden kayboldu. Onu neredeyse bulacağımı sanırdım ki, işte buradaydı?”
+
+Daha önceki nefes darlığının sebebi buydu.
+
+“Acaba bir soru sorabilir miyim?” dedi Lahan.
+
+“Evet? Ne?”
+
+“O küçük hilenin aklınıza kim soktu, Jinshi Efendi? Go Bilgesi mi?”
+
+Bu aslında bir soru değildi. Bilge turnuvadaydı; Lahan muhtemelen neler olduğunu gayet iyi biliyordu.
+
+“İmparator’a ait olan zamanı, kendi eğitimim için ödünç aldım,” dedi Jinshi.
+
+“Aa. O zaman mantıklı,” dedi Lahan ve başını salladı. “Babam, Bilge’yle oynadığı oyunlarda elinde hep sadece tuzlu atıştırmalıklar bulunduğunu sık sık şikâyet eder.”
+
+“Aa,” dedi Jinshi. Demek adam, ayıya da eli boş karşı çıkmak istemiyormuş.
+
+“Şimdi, sanırım yoluma devam etmeliyim… Ah, bir şey daha,” dedi Lahan ve hafifçe sırıttı. “Geçen gün getirdiğiniz o atıştırmalıklar. Saygıdeğer babam onlara bayılmış görünüyor. Nasıl yapıldıklarını öğrenmek istiyor—mümkünse alkol kullanmadan. Ayrıca nasıl davrandığını biliyorum, ama babam borçlu kalmaktan nefret eder.”
+
+“Öyle görünmüyor.”
+
+“Gerçekten öyle. Borçlarını unutabilir, ama…” dedi Lahan, sessizce ve anlamlı bir şekilde. Ardından hızlı adımlarla uzaklaştı.
+
+“Oldukça uzun bir sohbet gibiydi. Her şey yolunda mı?” Basen, Jinshi’nin yanına gelerek biraz tedirgin bir ifadeyle sordu.
+
+“Yolunda mı? Sadece havadan sudan konuşuyorduk. Suiren’den o atıştırmalıkların tarifini yazmasını rica eder misin?”
+
+“Eh, e-evet, efendim.”
+
+“Alkolsüz olanı. Anlaşıldı mı?”
+
+“Evet, efendim.”
+
+Jinshi, Basen’in kafası karışık halde onu takip etmesiyle pavilyondan ayrıldı.
+
+Döndüklerinde Jinshi’nin ofisinde bir şey buldular.
+
+“Burada ne var?” diye sordu Jinshi. Basen, nesnenin üzerindeki kumaşı çekti ve askeri strateji formüle edilirken kullanılan türden bir Go tahtası ortaya çıktı. Stratejistin ofisindeki bir şeyin daha basit bir versiyonuydu—ancak üzerindeki dizilimi gördüğünde Jinshi kaşını kaldırdı.
+
+“Borçlu kalmayı sevmiyor, öyle mi?” diye mırıldandı.
+
+Jinshi, Li’nin kuzeyinde ve batısında sorunlar öngördüğü için ordunun güçlendirilmesinin kararlı bir savunucusu olmuştu.
+
+Baryou, odanın köşesinden kafasını uzattı. “Düzenlemeyi ne güzel yapmış, değil mi? Endişelendiğiniz her şeyi halletti, Jinshi Efendi.”
+
+“Onun benden bununla sınırlı olmayan, biraz daha fazla bir şey borçlu hissetmesini ummuştum.”
+
+Maamei, bir kâğıt demetiyle odaya girdi ve hemen Jinshi’ye yüklenmeye başladı. “Ne demek istediğinizi bilmiyorum, ama hâlâ yapmamız gereken işler var—küçük molanızdan kalan işler. Umarım acele edip bitirirsiniz. Yıl sonu birçok tören yapılacak, bu yüzden bir daha tatil yapamayacağınız varsayımıyla hareket etmenizi öneririm.”
+
+“Evet, biliyorum.” Jinshi acı bir gülümsemeyle işine koyulmaya karar verdi. Gerçekten de çok iş vardı. “Maamei,” dedi.
+
+“Evet, efendim?”
+
+Jinshi, hâlâ ilgilenmesi gereken başka bir konu olduğunu hatırladı.
+
+“Sizin için üç mektup teslim etmenizi istiyorum.” Masasındaki çekmeceyi açtı.
+
+“Evet, efendim. Kimlere?” Ona sorgulayıcı bir bakış attı ve mektuplardaki adresleri gördüğünde soruları daha da arttı.
+
+“Mümkün olan en kısa sürede, lütfen—ama yapabildiğiniz kadar gizlilikle. Ve bir arabaya hazırda bekletilmesini sağlayın.”
+
+“Evet, efendim.” Bu, çok fazla derinine inmemesi gereken bir konu olduğunu yeterince çabuk kavradı. Bunun yerine sadece mektupları aldı ve odadan çıktı.
+
+“Sanırım henüz erken olabilir, ama olsun,” dedi Jinshi. Özel yetenekleri yoktu ve uzatırsa, çok geç kalacaktı. Ondan önce hamlesini yapması gerekiyordu.
+
+Yine de, gerçekten—
+
+“…gerçekten onun benden borçlu olmasını isterdim.” Jinshi uzun bir nefes verdi ve masasına geri oturdu.

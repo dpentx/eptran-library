@@ -68,7 +68,16 @@
           "bolum_sayisi": 27,
           "epub": "https://github.com/dpentx/eptran-library/releases/download/knh-7/knh-7_tr.epub",
           "kapak": "kusuriya/knh-7/cover.jpg",
-          "ozet": "Maomao, saray kadınları için açılan tıp asistanlığı sınavını kazanarak sarayın tıp dairesinde göreve başlar. Shaoh ülkesinden gelen ve gizemli bir hastalığı olan Tapınak Rahibesi'nin ziyareti sırasında gerçekleşen zehirlenme vakasını meslektaşları Yao ve En'en ile birlikte araştırır. Rahibenin aslında erkek (hadım) olduğunu ve taht entrikalarından kaçmak için sahte bir ölüm kurguladığını çözer. Rahibenin ölümünü sahteyle gizleyip hayatta kalmasını sağlayan Maomao, Jinshi ve saray erkanıyla olan karmaşık ilişkilerini sürdürür."
+          "ozet": "Maomao, Gaoshun’un ısrarıyla tıp dairesinde çalışacak saray hanımları için açılan sınava girer ve Yao ile En’en’le birlikte hekim yardımcısı olur. Tedavi için Shaoh’dan gelen albino rahibe ile çeşnicisi Yao resmî yemeğin ardından zehirlenir; suçu Aylin üstlenir. Maomao, rahibenin bebekken hadım edilmiş bir erkek olduğunu ve sırrı gömülsün diye yabancı bir ülkede ölmeyi planladığını çözer, ikinci zehirlenmeyi son anda engeller. Rahibe, babası Luomen’in de göz yummasıyla ölmüş sayılır ve bildikleri karşılığında Ah-Duo’nun villasında saklanır. Bu arada Jinshi, Maomao’ya onu eşi yapacağını söyler."
+        },
+        {
+          "slug": "knh-8",
+          "baslik": "The Apothecary Diaries: Volume 08",
+          "yazar": "Natsu Hyuuga",
+          "bolum_sayisi": 25,
+          "epub": "https://github.com/dpentx/eptran-library/releases/download/knh-8/knh-8_tr.epub",
+          "kapak": "kusuriya/knh-8/cover.jpg",
+          "ozet": "Bu ciltte Maomao, zehirli kozmetikler, tıbbi vakalar ve üçüz askerlerin davasıyla ilgilenirken Jinshi, iş yükünü Ma klanından Baryou ve Maamei yardımıyla hafifletir. Kan Lakan'ın Go turnuvası büyük organizasyonlara sahne olur. Batı Başkenti'ni yöneten ağabeyi Gyoku-ou'nun saraya kızını sokma entrikalarıyla karşılaşan İmparatoriçe Gyokuyou, pasif kalmayıp mücadele etmeye karar verir. Cildin sonunda Jinshi, İmparator ve Gyokuyou'nun huzurunda taht hakkından vazgeçtiğini ve Maomao'yu resmen yanında istediğini ilan eder."
         },
         {
           "slug": "knh-11",
