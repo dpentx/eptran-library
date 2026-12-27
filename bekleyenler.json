@@ -14,18 +14,6 @@
       "kapak_saat": "knh-8/kapak-saat.jpg"
     },
     {
-      "slug": "knh-7",
-      "durum": "onay-bekliyor",
-      "sira": 0,
-      "baslik": "The Apothecary Diaries: Volume 07",
-      "yazar": "Natsu Hyuuga",
-      "seri": "kusuriya",
-      "cilt": 7,
-      "eklendi": "2026-12-26T11:38:46.731881+00:00",
-      "kapak": "knh-7/kapak.jpg",
-      "kapak_saat": "knh-7/kapak-saat.jpg"
-    },
-    {
       "slug": "knh-09",
       "durum": "sirada",
       "sira": 1,
@@ -86,5 +74,5 @@
       "kapak_saat": "knh-16/kapak-saat.jpg"
     }
   ],
-  "guncellendi": "2026-12-27T02:49:35Z"
+  "guncellendi": "2026-12-27T07:19:48Z"
 }
