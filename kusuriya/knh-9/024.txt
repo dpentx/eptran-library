@@ -4,7 +4,7 @@ Eczacı Günlükleri Günlükleri
 
 Cilt 9
 
-Sakin Bir El
+Emin Bir El
 
 9. cilde hoş geldiniz — ya da belki bu noktada şunu demeliyim: 9. cildi okuduğunuz için teşekkürler! Mahallenizin samimi çevirmeni, perde arkasından bir bakış daha sunmak için burada. Bu denemelerde, İngilizce çevirinin oluşturulmasında verilen türden kararlardan bolca bahsettik. Bugün ise bir çevirinin nasıl elinize (ya da dijital karşılığına) ulaştığına dair sürecin kendisinden biraz söz etmek istiyorum.
 
@@ -20,45 +20,27 @@ Editörlük ne anlama geliyor? Geniş yayıncılık terimleriyle, bu, metnin gel
 
 Ancak birçok durumda, Sasha’nın katkıları sadece stil ve dilbilgisi kurallarına uyduğumdan emin olmaktan öteye geçer ve metnin kendisini şekillendirmeye yardımcı olur. Bu, editörlük spektrumunun ilginç bir noktasında duruyor ve özgün (türev olmayan) bir eseri yayınlarken herhangi bir şeye tam olarak karşılık gelmiyor. Özgün metin zaten var olduğundan (Japonca olarak), çeviri ekibi elbette olay örgüsünde ya da sunumda büyük değişiklikler yapma yetkisine ya da serbestliğine sahip değildir. Ancak ekip, metni hedef dilde olabildiğince etkileyici kılmak ister ve iyi bir editörün paha biçilmez olduğu yer tam da burasıdır.
 
-Bir editörün ne yaptığını ve aramızdaki bu ileri-geri gidişin metnin nihai formunu nasıl oluşturduğunu görmek için bu cildteki belirli bir pasajı inceleyelim. İşte Sasha’nın bakmadan önce, ilk revizyon turumdan sonraki ilk taslağım:
+Bir editörün ne yaptığını ve aramızdaki bu ileri-geri gidişin metnin nihai formunu nasıl oluşturduğunu görmek için bu ciltteki belirli bir pasajı inceleyelim. İşte Sasha’nın bakmadan önce, ilk revizyon turumdan sonraki ilk taslağım:
 
-Gemiye döndüklerinde, orada son derece sessiz bir ortam buldular. Belki herkes dışarı çıkmıştı. Denizciler her şeyin düzgün olduğundan emin olurken, temizlikçiler odalardaki çöpleri topluyor ve güverteyi süpürüyordu. Temizlikçiler, erkek kıyafetleri giymiş, orta yaşlı bir kadın grubuydu ve gemideki her yüzeyi özenle parlatıyorlardı. Çoğu, denizcilerin aile üyeleri gibi görünüyordu; ayrıca yolcuların yemeklerini de hazırlıyorlardı.
+Gemiye döndüklerinde her yeri son derece sessiz buldular. Belki herkes dışarı çıkmıştı. Denizciler her şeyin yerli yerinde olduğundan emin olurken temizlikçiler odalardaki çöpleri topluyor ve güverteyi süpürüyordu. Temizlikçiler erkek kıyafetleri giymiş orta yaşlı kadınlardı ve gemideki her yüzeyi özenle parlatıyorlardı. Çoğu denizcilerin aile üyeleri gibi görünüyordu; ayrıca yolcuların yemeklerini de hazırlıyorlardı.
 
 Bir editör gözüne sahipseniz, hemen birkaç şey fark edersiniz. Örneğin, “temizlikçiler” ifadesi iki kez geçiyor ve onlarla ilgili toplamda dört ana cümle öbeği içeren üç cümle var. (Sonuncusu noktalı virgül içeriyor.) Sasha bunu, akışkanlığı artırmak için yumuşatılabilecek bir durum olarak gördü ve bazı malzemeleri yeniden düzenledi, diğer kısımların bağlanma şeklini değiştirdi. İşte Sasha’nın değişiklikleriyle birlikte, metindeki değişiklikleri üstü çizili, Sasha’nın değişikliklerini ise köşeli parantezlerle gösteren paragraf:
 
-Gemiye döndüklerinde, orada son derece sessiz bir ortam buldular. Belki herkes dışarı çıkmıştı. Denizciler her şeyin düzgün olduğundan emin olurken, temizlikçiler[, erkek kıyafetleri giymiş orta yaşlı kadınlar,]
-çöpleri
-odaların
-[
-dan
-]
-topluyor
-ve
-güverteyi süpürüyordu
-.
-[,]
-Temizlikçiler, erkek kıyafetleri giymiş orta yaşlı bir kadın grubuydu
-ve gemideki her yüzeyi özenle parlatı
-yordu
-[
-lardı
-].
-Çoğu,
-onlar
-[temizlikçiler]
-denizcilerin aile üyeleri gibi görünüyordu
-[ve]
-;
-onlar
-yolcuların yemeklerini de hazırlıyordu.
+Gemiye döndüklerinde her yeri son derece sessiz buldular. Belki herkes dışarı çıkmıştı. Denizciler her şeyin yerli yerinde olduğundan emin olurken temizlikçiler[, erkek kıyafetleri giymiş orta yaşlı kadınlar,] odalardaki çöpleri topluyor[,] ve güverteyi süpürüyordu.[,] Temizlikçiler erkek kıyafetleri giymiş orta yaşlı kadınlardı ve gemideki her yüzeyi özenle parlatıyorlardı[parlatıyordu]. Çoğu [Temizlikçilerin çoğu] denizcilerin aile üyeleri gibi görünüyordu [ve]; ayrıca yolcuların yemeklerini de hazırlıyorlardı[hazırlıyordu].
 
-Açıklık adına, Sasha’nın değişiklikleriyle birlikte tam paragraf şu şekilde:
+Açıklık adına, Sasha’nın değişiklikleriyle birlikte paragrafın tamamı şöyle:
 
-Gemiye döndüklerinde, orada son derece sessiz bir ortam buldular. Belki herkes dışarı çıkmıştı. Denizciler her şeyin düzgün olduğundan emin olurken, temizlikçiler, erkek kıyafetleri giymiş orta yaşlı bir kadın grubuydu ve gemideki her yüzeyi özenle parlatıyorlardı. Çoğu, denizcilerin aile üyeleri gibi görünüyordu ve yolcuların yemeklerini de hazırlıyorlardı.
+Gemiye döndüklerinde her yeri son derece sessiz buldular. Belki herkes dışarı çıkmıştı. Denizciler her şeyin yerli yerinde olduğundan emin olurken, erkek kıyafetleri giymiş orta yaşlı kadınlardan oluşan temizlikçiler odalardaki çöpleri topluyor, güverteyi süpürüyor ve gemideki her yüzeyi özenle parlatıyordu. Temizlikçilerin çoğu denizcilerin aile üyeleri gibi görünüyordu ve yolcuların yemeklerini de hazırlıyordu.
 
-Açıklık adına, Sasha’nın değişiklikleriyle birlikte tam paragraf şu şekilde:
+Sasha burada birkaç akıllıca düzeltme yapmış; en önemlisi, temizlikçilerin tarifini onlardan ilk söz edilen yere taşımış. İngilizcede tarifin yer alacağı en doğal yer de orası. Bu ve tarifin orta kısmındaki eylemleri birleştirme biçimi sayesinde temizlikçilerden bir kez söz etmeye gerek kalmamış; böylece metin daha akıcı ve daha az yapay okunuyor. Aynı şekilde, süreklilik bildiren (“-ing”) “polishing” biçiminin yerine düz geçmiş zamanlı “polished” biçimini koymuş.
 
-Gemiye döndüklerinde, orada son derece sessiz bir ortam buldular. Belki herkes dışarı çıkmıştı. Denizciler her şeyin düzgün olduğundan emin olurken, temizlikçiler, erkek kıyafetleri giymiş orta yaşlı bir kadın grubuydu ve odalardaki çöpleri topluyor, güverteyi süpürüyor ve gemideki her yüzeyi özenle parlatıyorlardı. Temizlikçiler yolcuların yemeklerini de hazırlıyordu ve çoğu, denizcilerin aile üyeleri gibi görünüyordu.
+Sasha bir bölümün düzeltmesini bitirince metne bir kez daha bakıyor, değişikliklerini ya kabul ediyor ya da sorguluyorum. Genel olarak düzeltmelerinin çoğunu kabul ederim (ya hemen ya da onunla konuştuktan sonra). Örnek paragrafımızda biri hariç bütün değişikliklerini kabul ettim: “Temizlikçilerin çoğu denizcilerin aile üyeleri gibi görünüyordu ve yolcuların yemeklerini de hazırlıyordu” cümlesini sorguladım. Bana kalırsa “çoğu … gibi görünüyordu” ifadesi, temizlikçilerin denizcilerin aile üyeleri olmasını makul biçimde anlatıyordu (bu hepsi için geçerli olmayan ve Maomao’nun ancak tahmin edebileceği bir durum), ama yemek yapmalarını anlatmıyordu (o işi hepsi birden yapıyor olabilirdi ve Maomao bunu onları çalışırken görerek biliyor olabilirdi). Bu yüzden cümle bana biraz sakil ve kafa karıştırıcı gelmişti.
+
+Sasha’nın çabuk ve basit bir çözümü vardı: fikirlerin yerini değiştirmek. Sonunda cümleyi “Temizlikçiler yolcuların yemeklerini de hazırlıyordu ve çoğu denizcilerin aile üyeleri gibi görünüyordu” şeklinde kurduk. Böylece “çoğu” kelimesi en az kafa karıştıracağı yere oturuyor, cümle de bütünüyle daha akıcı oluyor.
+
+Bütün bunlardan sonra paragrafın son hâli şöyle:
+
+Gemiye döndüklerinde her yeri son derece sessiz buldular. Belki herkes dışarı çıkmıştı. Denizciler her şeyin yerli yerinde olduğundan emin olurken, erkek kıyafetleri giymiş orta yaşlı kadınlardan oluşan temizlikçiler odalardaki çöpleri topluyor, güverteyi süpürüyor ve gemideki her yüzeyi özenle parlatıyordu. Temizlikçiler yolcuların yemeklerini de hazırlıyordu ve çoğu denizcilerin aile üyeleri gibi görünüyordu.
 
 Sasha’nın ve benim bu konuyu tartışabilmemiz, hafif roman çeviri projeleri için biraz alışılmadık bir durum. Genellikle hafif roman sektöründe, bir çevirmen taslağı hazırlar, bunu müşteriye (yayınevine) gönderir ve yayınlanana kadar bir daha sesini duymaz. Çevirmenler ve editörler nadiren bu kadar yakın çalışır; bunun nedeni büyük ölçüde editörlerin sıklıkla ezici iş yüklerinden kaynaklanır. Çoğu zaman, isterlerse bile çevirmenlerle ilgilenmek için çok meşguldürler. J-Novel Club, çeviri ekiplerinin yakın çalışmasına hem izin verir hem de bunu bekler; bu da onların projelerinde çalışmanın avantajlarından biridir.
 
