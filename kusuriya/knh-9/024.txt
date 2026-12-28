@@ -1,0 +1,71 @@
+Çevirmen Notları
+
+Eczacı Günlükleri Günlükleri
+
+Cilt 9
+
+Sakin Bir El
+
+9. cilde hoş geldiniz — ya da belki bu noktada şunu demeliyim: 9. cildi okuduğunuz için teşekkürler! Mahallenizin samimi çevirmeni, perde arkasından bir bakış daha sunmak için burada. Bu denemelerde, İngilizce çevirinin oluşturulmasında verilen türden kararlardan bolca bahsettik. Bugün ise bir çevirinin nasıl elinize (ya da dijital karşılığına) ulaştığına dair sürecin kendisinden biraz söz etmek istiyorum.
+
+Çeviri yapmaya oturduğumda, boş bir Word belgesi ve önümde açık duran fiziksel Japonca kitapla başlıyorum. Ardından basitçe çevirmeye koyuluyorum. Kitabın belirli bir bölümünün sonuna (ya da daha uygun görünen başka bir durak noktasına; bu tür şeyler akışkan olabilir) ulaşana kadar her gün birkaç sayfa çeviriyorum.
+
+Bu, elbette bir taslak. Bunu kimseye göstermeden önce, gözden kaçan bariz hataları ve ifadede düzeltme yapmak ya da başka iyileştirmeler yapmak istediğim yerleri tespit etmek için baştan sona okuyorum. Ayrıca bir sürü yorum bırakıyorum. Bunlar daha harfiyen çeviriler, bir kelime ya da deyim hakkında arka plan bilgisi ya da diyelim ki belirli bir mantarın adını nereden aldığımı gösteren bir web bağlantısı olabilir.
+
+Yorumlar sorular da olabilir. Şu tür şeyler yazıyor olabilirim: “Bu kelimeyi şimdiye kadar üç kez kullandım. Bazı eş anlamlılar bulabilir miyiz?” ya da “Bunu çok iyi ifade etmediğimin farkındayım. Bunu açıkça nasıl ifade edebileceğimizi konuşalım.”
+
+Peki tüm bu yorumlar ve sorular kime yöneltiliyor? Bu, editörümüz Sasha McGlynn. İlk revizyon turumu bitirdiğimde — umarım bu, en azından sunulabilir bir durumdaki bir çeviriye dönüşmüştür — metni Sasha’ya devrediyorum ki o da elini taşın altına koyabilsin. Pratikte bu şu anlama geliyor: Metni Google Docs’a yüklüyorum, ikimizin de görebileceği ve üzerinde çalışabileceği bir platform. Ardından taslağı birkaç gün aklımdan çıkarıyorum. (Genellikle hemen kitabın bir sonraki bölümünü çevirmeye geçiyorum.) Sasha ise bu arada, taze bölümü editörlükle meşgul oluyor.
+
+Editörlük ne anlama geliyor? Geniş yayıncılık terimleriyle, bu, metnin geliştirilmesinin ve rafine edilmesinin çeşitli aşamalarını kapsayabilir. Geleneksel bir yayınevinde, bir kitabın geçtiği farklı aşamalardan sorumlu birkaç editör bulunabilir; ancak bu sektördeki bir editör muhtemelen birden fazla şapka giyiyor. Sasha’nın düzeltmelerinin bazıları mekanik nitelikte; örneğin, yayınevi stil kılavuzunu açıkça görmezden gelerek cümlenin sonundaki “too” ya da “either” kelimelerinden önce virgül bıraktığımda. (“Maomao picked the other mushroom, too.” 🡪 “Maomao picked the other mushroom too.”) Yanlış yazılmış kelimeler varsa ya da yanlış homonimi seçtiysem (örneğin, “counsel” demem gerekirken “council” yazdığım gibi), onları da düzeltir.
+
+Ancak birçok durumda, Sasha’nın katkıları sadece stil ve dilbilgisi kurallarına uyduğumdan emin olmaktan öteye geçer ve metnin kendisini şekillendirmeye yardımcı olur. Bu, editörlük spektrumunun ilginç bir noktasında duruyor ve özgün (türev olmayan) bir eseri yayınlarken herhangi bir şeye tam olarak karşılık gelmiyor. Özgün metin zaten var olduğundan (Japonca olarak), çeviri ekibi elbette olay örgüsünde ya da sunumda büyük değişiklikler yapma yetkisine ya da serbestliğine sahip değildir. Ancak ekip, metni hedef dilde olabildiğince etkileyici kılmak ister ve iyi bir editörün paha biçilmez olduğu yer tam da burasıdır.
+
+Bir editörün ne yaptığını ve aramızdaki bu ileri-geri gidişin metnin nihai formunu nasıl oluşturduğunu görmek için bu cildteki belirli bir pasajı inceleyelim. İşte Sasha’nın bakmadan önce, ilk revizyon turumdan sonraki ilk taslağım:
+
+Gemiye döndüklerinde, orada son derece sessiz bir ortam buldular. Belki herkes dışarı çıkmıştı. Denizciler her şeyin düzgün olduğundan emin olurken, temizlikçiler odalardaki çöpleri topluyor ve güverteyi süpürüyordu. Temizlikçiler, erkek kıyafetleri giymiş, orta yaşlı bir kadın grubuydu ve gemideki her yüzeyi özenle parlatıyorlardı. Çoğu, denizcilerin aile üyeleri gibi görünüyordu; ayrıca yolcuların yemeklerini de hazırlıyorlardı.
+
+Bir editör gözüne sahipseniz, hemen birkaç şey fark edersiniz. Örneğin, “temizlikçiler” ifadesi iki kez geçiyor ve onlarla ilgili toplamda dört ana cümle öbeği içeren üç cümle var. (Sonuncusu noktalı virgül içeriyor.) Sasha bunu, akışkanlığı artırmak için yumuşatılabilecek bir durum olarak gördü ve bazı malzemeleri yeniden düzenledi, diğer kısımların bağlanma şeklini değiştirdi. İşte Sasha’nın değişiklikleriyle birlikte, metindeki değişiklikleri üstü çizili, Sasha’nın değişikliklerini ise köşeli parantezlerle gösteren paragraf:
+
+Gemiye döndüklerinde, orada son derece sessiz bir ortam buldular. Belki herkes dışarı çıkmıştı. Denizciler her şeyin düzgün olduğundan emin olurken, temizlikçiler[, erkek kıyafetleri giymiş orta yaşlı kadınlar,]
+çöpleri
+odaların
+[
+dan
+]
+topluyor
+ve
+güverteyi süpürüyordu
+.
+[,]
+Temizlikçiler, erkek kıyafetleri giymiş orta yaşlı bir kadın grubuydu
+ve gemideki her yüzeyi özenle parlatı
+yordu
+[
+lardı
+].
+Çoğu,
+onlar
+[temizlikçiler]
+denizcilerin aile üyeleri gibi görünüyordu
+[ve]
+;
+onlar
+yolcuların yemeklerini de hazırlıyordu.
+
+Açıklık adına, Sasha’nın değişiklikleriyle birlikte tam paragraf şu şekilde:
+
+Gemiye döndüklerinde, orada son derece sessiz bir ortam buldular. Belki herkes dışarı çıkmıştı. Denizciler her şeyin düzgün olduğundan emin olurken, temizlikçiler, erkek kıyafetleri giymiş orta yaşlı bir kadın grubuydu ve gemideki her yüzeyi özenle parlatıyorlardı. Çoğu, denizcilerin aile üyeleri gibi görünüyordu ve yolcuların yemeklerini de hazırlıyorlardı.
+
+Açıklık adına, Sasha’nın değişiklikleriyle birlikte tam paragraf şu şekilde:
+
+Gemiye döndüklerinde, orada son derece sessiz bir ortam buldular. Belki herkes dışarı çıkmıştı. Denizciler her şeyin düzgün olduğundan emin olurken, temizlikçiler, erkek kıyafetleri giymiş orta yaşlı bir kadın grubuydu ve odalardaki çöpleri topluyor, güverteyi süpürüyor ve gemideki her yüzeyi özenle parlatıyorlardı. Temizlikçiler yolcuların yemeklerini de hazırlıyordu ve çoğu, denizcilerin aile üyeleri gibi görünüyordu.
+
+Sasha’nın ve benim bu konuyu tartışabilmemiz, hafif roman çeviri projeleri için biraz alışılmadık bir durum. Genellikle hafif roman sektöründe, bir çevirmen taslağı hazırlar, bunu müşteriye (yayınevine) gönderir ve yayınlanana kadar bir daha sesini duymaz. Çevirmenler ve editörler nadiren bu kadar yakın çalışır; bunun nedeni büyük ölçüde editörlerin sıklıkla ezici iş yüklerinden kaynaklanır. Çoğu zaman, isterlerse bile çevirmenlerle ilgilenmek için çok meşguldürler. J-Novel Club, çeviri ekiplerinin yakın çalışmasına hem izin verir hem de bunu bekler; bu da onların projelerinde çalışmanın avantajlarından biridir.
+
+Çeviri sürecinin her aşamasında çevirmenin bakış açısının ve uzmanlığının değerli olduğuna kesinlikle inanıyorum. Örneğin, bir editör ya da çevirmen kolayca bir dil tuzağına düşebilir—mesela yanlış dost bir kelimeye—ve birbirlerinin anlayışını kontrol edebilmeleri işe yarar. Diğer yandan, bazen gerçekten garip bir İngilizce ifade üretebilirim—belki fazla sözcük sözcük çevirdim, belki de o günlerden birini yaşıyordum—ve Sasha’nın ne demek istediğimi sorması, oturup aklımın nereden geçtiğini çözmeye çalışmaktan hem daha verimli hem de metin için daha iyidir. Her ikimizin de son taslağın üretim sürecinin başından sonuna kadar orada olması, metnin kalitesi için neredeyse her zaman olumlu bir etki yaratır.
+
+Bu, Sasha ve benim haftalarca İngilizce bölümleri üretmemize rağmen, son taslakta rol oynayan tek kişiler olmadığımızı da belirtmek için harika bir zaman. Bir kitap tamamen tamamlandığında, Kalite Kontrol ekibine bir dizi son kontrol için gider. Bu, kitabın tam metnini en az iki farklı ek okuyucunun okumasını içerir. Genel olarak, Kalite Kontrol büyük değişiklikler yapmakla değil, tüm i’lerin noktalı ve tüm t’lerin yatay çizgili olduğundan emin olmakla ilgilidir—bazen mecazi, bazen de kelimenin tam anlamıyla. Kalite Kontrol okuyucuları, yayına hazırlık aşamasında Sasha ve benim gözden kaçırdığımız mekanik sorunları (ops—orada iki nokta var! Ah! Merriam-Webster o kelimenin tireyle yazılması gerektiğini söylüyor!) ve potansiyel bir sorun olabileceğini düşündükleri diğer her şeyi kontrol eder. Her Kalite Kontrol okumasından sonra, kitap Sasha ve bana geri gelir; Kalite Kontrol düzenlemelerini gözden geçirir ve açık kalan sorunlarla ne yapılacağına karar veririz. Sadece tüm bunlardan sonra son sürüm, e-kitap olarak yayınlanır.
+
+Sasha gibi editörlerin ve Kalite Kontrol ekibimizin işi, ideal olarak, görünmezdir—tamamlanmış bir el yazısına bakıp “Ah, o satırı çevirmen yazmış, ama editör açıkça bu diğer kısmı cilalamış!” demeniz neredeyse imkânsızdır. Tıpkı çevirmenin orijinal yazarın eserine şeffaf bir pencere olmaya çalışması gibi, editör de çevirmenin işinin metne en etkili şekilde hizmet ettiğinden gizlice emin olmaya çalışır. Ne var ki yaptıklarını fark etseniz ya da etmeseniz, editörler cilalı bir son ürün için vazgeçilmezdir. Bir kitapla akıcı bir okuma deneyimi yaşadığınızda, bir yerlerde bir editöre teşekkür etmeniz gerekir!
+
+Çeviri sürecinin bazen takdir edilmeyen bu yönüne bu bakıştan keyif aldığınızı umuyorum. Eğlenin, geniş bir yelpazede okuyun (ve o editörlere minnettar olun) ve bir sonraki ciltte görüşmek üzere!
