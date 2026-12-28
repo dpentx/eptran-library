@@ -2,7 +2,7 @@ Karakter Tanımları
 
 Maomao
 
-Zevk mahallesinde bir eczacı. İlaçlara ve zehirlere tamamiyle takıntılı, ama diğer konulara neredeyse hiç ilgi duymuyor. Babası Luomen’e derin bir saygı besliyor. Bu yılın başında yirmi yaşında.
+Zevk mahallesinde bir eczacı. İlaçlara ve zehirlere düpedüz takıntılı, ama başka konulara pek ilgi duymuyor. Babası Luomen’e derin bir saygı besliyor. Bu yılın başında yirmi yaşında.
 
 Jinshi
 
@@ -10,7 +10,7 @@ Jinshi
 
 Basen
 
-Gaoshun’un oğlu; Jinshi’nin yardımcısı. Çoğu insana kıyasla acıyı çok daha az hissediyor, bu da fiziksel sınırlarını çoğunluğun çok ötesine taşıyor. Çok ciddi bir yapıya sahip, ama bu özelliği onu kolayca kızdırmaya açık kılıyor. Lishu Hanım’a âşık.
+Gaoshun’un oğlu; Jinshi’nin yardımcısı. Çoğu insana kıyasla acıyı çok daha az hissediyor, bu da fiziksel sınırlarını çoğunluğun çok ötesine taşıyor. Çok ciddi biri, ama tam da bu yüzden ona takılmak çok kolay. Lishu Hanım’a âşık.
 
 Gaoshun
 
@@ -18,11 +18,11 @@ Basen’in babası. Sağlam yapılı bir asker; daha önce Jinshi’nin yardımc
 
 Lakan
 
-Maomao’nun öz babası ve Luomen’in yeğeni. Tek gözlüğüyle dolaşan tuhaf bir tip. Ordu içinde yüksek rütbeli bir üye olmasına rağmen, garip davranışları nedeniyle insanlar ondan uzak duruyor. Go ve shogi tutkusu var ve son derece yetkin bir oyuncu.
+Maomao’nun öz babası ve Luomen’in yeğeni. Tek gözlüklü tuhaf bir adam. Orduda yüksek rütbeli biri, ama tuhaf davranışları yüzünden herkes ondan kaçıyor. Go ve shogiye bayılıyor ve ikisinde de çok güçlü bir oyuncu.
 
 Lahan
 
-Lakan’ın yeğeni ve evlatlık oğlu. Yuvarlak gözlü, kısa boylu bir adam; güzel kadınlara karşı zayıf bir noktası var ve onlarla sohbet etmeye çalışıyor, kendi görünüşlerinin onlarla hiçbir ortak noktası olmadığı gerçeğini umursamadan. Evlatlık babasının borçlarını ödemek için bir dizi yan işle uğraşıyor.
+Lakan’ın yeğeni ve evlatlık oğlu. Yuvarlak gözlüklü, ufak tefek bir adam; güzel kadınlara zaafı var ve kendi görünüşü onlarınkiyle boy ölçüşemese de birini gördü mü hemen lafa tutmaya çalışıyor. Babalığının borçlarını ödemek için bir sürü yan işle uğraşıyor.
 
 Luomen
 
@@ -34,19 +34,19 @@ Maomao’nun babası; Lakan’ın amcası. Bir zamanlar Arka Saray’da hadım o
 
 İmparator
 
-Gerçek bir girişimci ve etkileyici bir sakal sahibine sahip. Kadınlarda bol göğüsleri tercih ediyor. Otuz yedi yaşında.
+Gözü pek, atılgan biri; gür bir sakalı var. Dolgun göğüslü kadınlardan hoşlanıyor. Otuz yedi yaşında.
 
 Yao
 
-Maomao’nun meslektaşı. Boyu uzun ve göğüsleri dolgun olduğu için Maomao’dan daha yaşlı görünüyor. Siyasi evliliklere zorlamaya çalışan amcasını nefretle karşılıyor. On altı yaşında.
+Maomao’nun meslektaşı. Boyu uzun ve göğüsleri dolgun olduğu için Maomao’dan daha yaşlı görünüyor. Onu durmadan siyasi evliliklere itmeye çalışan amcasından nefret ediyor. On altı yaşında.
 
 En’en
 
-Maomao’nun meslektaşı ve saray tıp dairesindeki yardımcısı; aynı zamanda Yao’nun nedimesi. Yaşamı Yao etrafında dönüyor ve bu dengesiz aşkı sıkça kendini belli ediyor. Yirmi yaşında.
+Maomao’nun meslektaşı, saray tıp dairesinde onun gibi hekim yardımcısı; aynı zamanda Yao’nun nedimesi. Yao için yaşıyor; bu biraz tek taraflı sevgisi sık sık kendini belli ediyor. Yirmi yaşında.
 
 Rikuson
 
-Bir zamanlar Lakan’ın yardımcısıydı, şimdi Batı Başkenti’nde görev yapıyor. İnsan yüzleri için fotoğrafik bir hafızaya sahip.
+Bir zamanlar Lakan’ın yardımcısıydı, şimdi Batı Başkenti’nde görev yapıyor. Yüzler konusunda fotoğraf gibi bir hafızası var.
 
 Gyokuen
 
@@ -54,7 +54,7 @@ Gyokuen
 
 Gyoku-ou
 
-Gyokuen’in en büyük oğlu; İmparatoriçe Gyokuyou’nun baba bir erkek kardeşi. Babası yokken Batı Başkenti’ni yönetiyor.
+Gyokuen’in en büyük oğlu; İmparatoriçe Gyokuyou’nun baba bir ağabeyi. Babası yokken Batı Başkenti’ni yönetiyor.
 
 Suiren
 
@@ -62,7 +62,7 @@ Jinshi’nin nedimesi ve eski sütannesi.
 
 Baryou
 
-Gaoshun’un oğlu ve Basen’in büyük erkek kardeşi. Başka bir insanla karşılaştığında hemen mide rahatsızlığına yakalanıyor.
+Gaoshun’un oğlu ve Basen’in ağabeyi. Biriyle yüz yüze gelince hemen midesi ağrımaya başlıyor.
 
 Dr. Liu
 
@@ -70,4 +70,4 @@ Sarayda kıdemli hekim. Luomen ile birlikte batıda eğitim almışlar.
 
 Tianyu
 
-Maomao’nun meslektaşlarından biri, genç bir hekim. Dalgın görünebilir ve En’en’e karşı özel bir ilgisi var.
+Maomao’nun meslektaşlarından biri, genç bir hekim. Biraz vurdumduymaz görünebilir; En’en’e karşı bir zaafı var.
