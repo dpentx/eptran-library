@@ -2,8 +2,20 @@
   "surum": 1,
   "kitaplar": [
     {
-      "slug": "knh-13",
+      "slug": "knh-14",
       "durum": "cevriliyor",
+      "sira": 0,
+      "baslik": "The Apothecary Diaries: Volume 14",
+      "yazar": "Natsu Hyuuga",
+      "seri": "kusuriya",
+      "cilt": 14,
+      "eklendi": "2026-12-29T11:12:19.603016+00:00",
+      "kapak": "knh-14/kapak.jpg",
+      "kapak_saat": "knh-14/kapak-saat.jpg"
+    },
+    {
+      "slug": "knh-13",
+      "durum": "onay-bekliyor",
       "sira": 0,
       "baslik": "The Apothecary Diaries: Volume 13",
       "yazar": "Natsu Hyuuga",
@@ -14,21 +26,9 @@
       "kapak_saat": "knh-13/kapak-saat.jpg"
     },
     {
-      "slug": "knh-14",
-      "durum": "sirada",
-      "sira": 1,
-      "baslik": "The Apothecary Diaries: Volume 14",
-      "yazar": "Natsu Hyuuga",
-      "seri": null,
-      "cilt": 14,
-      "eklendi": "2026-12-24T13:34:51Z",
-      "kapak": "knh-14/kapak.jpg",
-      "kapak_saat": "knh-14/kapak-saat.jpg"
-    },
-    {
       "slug": "knh-16",
       "durum": "sirada",
-      "sira": 2,
+      "sira": 1,
       "baslik": "The Apothecary Diaries: Volume 16",
       "yazar": "Hyuganatsu",
       "seri": null,
@@ -38,5 +38,5 @@
       "kapak_saat": "knh-16/kapak-saat.jpg"
     }
   ],
-  "guncellendi": "2026-12-29T08:35:03Z"
+  "guncellendi": "2026-12-29T11:12:58Z"
 }
