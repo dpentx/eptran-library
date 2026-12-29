@@ -6,15 +6,15 @@ Cilt 10
 
 Sasha McGlynn’in Bin Bir Çeşit Eğlencesi
 
-Herkese merhaba! 10. cildin nasıl olduğunu merak ediyorum. İçinde her şeyin olduğunu hissetmediniz mi? Siyaset. Aşk. Aksiyon. Entrika.
+Herkese merhaba! 10. cildi nasıl buldunuz? Her şey vardı sanki, değil mi? Siyaset. Aşk. Aksiyon. Entrika.
 
 Ördekler.
 
-Ah, kendimi tanıtmayı unuttum! Ben Sasha McGlynn, Eczacı Günlükleri’nin editörüyüm. Çevirmenimiz Kevin Steinbach ile yedi yılı aşkın süredir birlikte çalışmanın keyfini yaşıyorum! Bu süre zarfında, ince ayarı yapılmış bir makineye dönüştük: O Japonca metni İngilizceye çeviriyor, ben de ona o eski parıltıyı geri kazandırıyorum! Ben onun yin’i, o benim yang’ıyım. Ben onun X’i, o benim Y’m. Ya da… Gaoshun’un Jinshi’si? Anladınız ne demek istediğimi.
+Ah, kendimi tanıtmayı unuttum! Ben Sasha McGlynn, Eczacı Günlükleri’nin editörüyüm. Çevirmenimiz Kevin Steinbach ile yedi yılı aşkın süredir birlikte çalışmanın keyfini yaşıyorum! Bu süre zarfında, ince ayarı yapılmış bir makineye dönüştük: O Japonca metni İngilizceye çeviriyor, ben de onu silip parlatıyorum! Onun yang’ının yin’iyim. Y’sinin X’iyim. Jinshi’sinin… Gaoshun’uyum? Anladınız siz onu.
 
-Kevin, geçen ciltte genel düzenleme sürecini harika bir şekilde anlattığı için, bu sefer benim ne yaptığımın detaylarına biraz daha girmek istiyorum. Sizin nihai üründe göremeyeceğiniz bir şeyi size göstermek istiyorum. O halde peşimden gelin, olur mu? Ve dikkatli olun; her yerde tavşan delikleri var…
+Kevin, geçen ciltte genel düzenleme sürecini harika bir şekilde anlattığı için, bu sefer benim yaptığım işin ayrıntılarına biraz daha girmek istiyorum. Size son üründe göremediğiniz bir şeyi göstermek istiyorum. O halde peşimden gelin, olur mu? Ve dikkatli olun; her yerde tavşan delikleri var…
 
-Kevin’in geçen ciltte söylediği gibi, bir romanın bir bölümünü çevirdikten sonra dosyayı bana iletir. Düzenlememe yardımcı olacak notları zaten düşmüştür ve tartışma gerektirebilecek pasajları işaretlemiştir.
+Kevin’in geçen ciltte söylediği gibi, bir romanın bir bölümünü çevirdikten sonra dosyayı bana iletir. Düzenlememe yardımcı olacak notları zaten düşmüştür ve üzerinde konuşulması gerekebilecek pasajları işaretlemiştir.
 
 Düzenleme yaparken, ilerlerken üstlendiğim birden fazla küçük görev var. Bunlar şunları kontrol etmeyi içerir:
 
@@ -22,74 +22,112 @@ Yazım. Kelimelerin hepsi, kendi sözlüğümüze, J-Novel Club stil rehberine v
 
 Dilbilgisi ve noktalama. Kelimeler doğru sırada mı? Özne-yüklem uyumu var mı? Fiil çekimleri baştan sona doğru mu?
 
-Ses. Her karakter genellikle belirli bir şekilde konuşur ve belirli bir kelime hazinesini kullanır (veya kullanmaz). Örneğin, Nianzhen geçmişine dair hikâyeyi anlatırken, Kevin şöyle yazmıştı: İnsanlar, onun dediğinin doğru olduğu konusunda fikir birliğine varmaya başladılar: Bu felaketin sebebi bizdik, çünkü ritüel gözlemlerini zedelemiştik. “Zedelemek” (vitiated) kelimesini işaretledim ve Nianzhen’in alçakgönüllü kökeni göz önüne alındığında, bu tür bir kelime seçimi yapmasının olası olmadığını yorumladım. Nihai versiyonda bunu “kesintiye uğratmak” (interrupted) olarak değiştirdik: İnsanlar, onun dediğinin doğru olduğu konusunda fikir birliğine varmaya başladılar: Bu felaketin sebebi bizdik, çünkü ritüel gözlemlerini kesintiye uğratmıştık.
+Ses. Her karakter genellikle belirli bir şekilde konuşur ve belirli bir kelime hazinesini kullanır (veya kullanmaz). Örneğin, Nianzhen geçmişine dair hikâyeyi anlatırken, Kevin şöyle yazmıştı: İnsanlar, onun dediği gibi olduğunu kabul etmeye başladılar: Bu felaketin sebebi bizdik, çünkü ritüelin icrasına halel getirmiştik. “Halel getirmek” (vitiated) ifadesini işaretledim ve alt tabakadan gelen Nianzhen’in böyle bir kelime seçmesinin pek olası olmadığını not düştüm. Son hâlinde bunu “yarıda kesmek” (interrupted) olarak değiştirdik: İnsanlar, onun dediği gibi olduğunu kabul etmeye başladılar: Bu felaketin sebebi bizdik, çünkü ritüelin icrasını yarıda kesmiştik.
 
-Bu görevlerin çoğu oldukça yüzeysel; cümleleri ve paragrafları değiştirerek metnin belirli kurallara uymasını sağlıyorum ve okuyucunun dilbilgisi hataları ya da karaktere uymayan kelime seçimleri tarafından hikayeden kopmasını engelliyorum. Yazım ve dilbilgisini kontrol etmek, bir editörün işini yapması için asgari gerekliliktir; metnin sesini ayarlamak ise okuyucuların hikayeye daha derinlemesine dalmasını sağlayan bir sonraki adımdır.
+Bu görevlerin çoğu oldukça yüzeysel; cümleleri ve paragrafları değiştirerek metnin belirli kurallara uymasını sağlıyorum ve okurun dilbilgisi hataları ya da karaktere uymayan kelime seçimleri yüzünden hikâyeden kopmasını engelliyorum. Yazım ve dilbilgisini kontrol etmek, bir editörün işini yapması için asgari gerekliliktir; metnin sesini ayarlamak ise okuyucuların hikâyeye daha derinlemesine dalmasını sağlayan bir sonraki adımdır.
 
-Manuskripti yukarıda bahsettiğim genel düzenlemeleri yaparken tararken, düzenlemenin en sevdiğim kısımlarından birine zaman zaman rastlarım.
+Yukarıda bahsettiğim genel düzeltmeleri yaparak taslakta ilerlerken, zaman zaman editörlüğün en sevdiğim kısımlarından birine rastlarım.
 
-Gerçekleri doğrulama!
+Doğruluk kontrolü!
 
-Eczacı Günlükleri gerçek dünyaya dayanır ve bu nedenle gerçek dünya bilimi ile mantığını takip eder. Hikâye, emin olmadığım bir fikri ortaya koyduğunda, doğru kelimeleri kullandığımızdan ve çeviride sunduğumuz bilgilerin doğru olduğundan emin olmak için konuyu araştırarak derinlere dalarım. Yazar Natsu Hyuuga, Eczacı Günlükleri dünyasına renk katma konusunda son derece yetkin olduğu için araştırmalarım, makyaj terminolojisi için güzellik sitelerine göz atmak kadar basit ya da hamilelik komplikasyonlarının tedavileri hakkında bilgi edinmek kadar derin olabilir. Benim için, doğru dili ya da yaklaşımı anlamak adına parçaları bir araya getirmek, kendi başıma bir gizemi çözmeye benzer; birkaç dakika boyunca Maomao’nun ayakkabılarını giyerim! Keşfettiklerim doğrudan son sayfaya yansımamış olsa da, yazarın ne yazdığını daha iyi öğrenmek, bunu İngilizce okuyucular için daha kolay açıklamamızı sağlar.
+Eczacı Günlükleri gerçek dünyaya dayanır ve bu nedenle gerçek dünya bilimi ile mantığını takip eder. Hikâye, emin olmadığım bir fikri ortaya koyduğunda, doğru kelimeleri kullandığımızdan ve çeviride sunduğumuz bilgilerin doğru olduğundan emin olmak için kolları sıvayıp konuyu araştırırım. Yazar Natsu Hyuuga, Eczacı Günlükleri dünyasına renk katma konusunda son derece yetkin olduğu için araştırmalarım, makyaj terminolojisi için güzellik sitelerine göz atmak kadar basit ya da hamilelik komplikasyonlarının tedavileri hakkında bilgi edinmek kadar derin olabilir. Benim için, doğru dili ya da yaklaşımı anlamak adına parçaları bir araya getirmek, kendi başıma bir gizemi çözmeye benzer; birkaç dakikalığına Maomao’nun yerine geçerim! Keşfettiklerim doğrudan son sayfaya yansımasa da yazarın ne yazdığını daha iyi öğrenmek, bunu İngilizce okuyucular için daha kolay açıklamamızı sağlar.
 
 Bir Tavşan Deliğine Düşüp Çıkamıyorum
 
-Bazen, araştırmalarımı yaparken çok derine dalarım. Belki de fazla derine. Ve bazen, incelediğim şey, metinde sadece kısa bir kenar notu olup hikâyenin geneline hiçbir etki bırakmayan bir detaydır. İşte tavşan deliklerine yolculuklar bunlardır. Garipten bir terimin anlamını aramak, tuhaf bir bilgi parçası öğrenmeye, o da başka birine, o da birkaç hafta önce aklımda olan o biraz ilgili şeye beni götürür. Örneğin, bir keresinde Tang Hanedanlığı mutfakları ve pişirme gereçlerinin resimlerini aradım ve kendimi el yazmalarına geri dönmeye zorlamadan önce duvarlarım için renk paletleri seçerken buldum.
+Bazen, araştırmalarımı yaparken çok derine dalarım. Belki de fazla derine. Ve bazen, incelediğim şey, metinde sadece kısa bir kenar notu olup hikâyenin geneline hiçbir etki bırakmayan bir detaydır. İşte tavşan deliğine düşmek budur. Garip bir terimin anlamına bakarken tuhaf bir bilgi öğrenirim, o beni bir başkasına götürür, o da bana birkaç hafta önce düşündüğüm, az buçuk ilgili bir şeyi hatırlatır. Örneğin bir keresinde Tang Hanedanlığı mutfaklarının ve mutfak gereçlerinin resimlerine bakmaya başlamış, kendimi zorla taslağa döndürmeden önce duvarlarım için renk paletleri seçerken bulmuştum.
 
-Tüm bu tavşan delikleri onuruna, Eczacı Günlükleri üzerinde çalışırken kendimi kaybettiğim bazı eğlenceli gerçekleri ve arama terimlerini paylaşmak istiyorum. Belki serinin neresinde kendimi kaybettiğimi tanıyacaksınız; diğerleri ise sadece bükülmüş merakım tarafından açıklanabilir. Yine de, bunlar harika hikâyeler oluşturur ve kim bilir? Belki öğrendiklerimizi sonraki ciltlerde kullanabiliriz.
+Tüm bu tavşan delikleri onuruna, Eczacı Günlükleri üzerinde çalışırken kendimi kaybettiğim bazı eğlenceli gerçekleri ve arama terimlerini paylaşmak istiyorum. Bazılarında serinin neresinde kendimi kaybettiğimi tahmin edebilirsiniz; diğerlerini ise ancak benim çarpık merakım açıklayabilir. Her hâlükârda anlatmaya değer şeyler ve kim bilir? Belki öğrendiklerimi ileriki ciltlerde kullanabiliriz.
 
-Bilgi Parçaları:
+İlginç Bilgiler:
 
 Eczacı Günlükleri’nde tatula olarak bilinen Datura stramonium, zombi salatalığı olarak da adlandırılır.
 
 Sol kolu ve sol bacağı aynı anda (ya da sağ kol ve sağ bacak) hareket ettirmek, ipsilateral hareket olarak adlandırılır.
 
-Çoğu üç renkli kedi dişidir; yalnızca küçük bir yüzdesi erkektir. Üç renkli kediler, hem Doğu hem de Batı kültürlerinde şans getirdiğine inanılır.
+Çoğu üç renkli kedi dişidir; yalnızca küçük bir yüzdesi erkektir. Hem Doğu’da hem Batı’da pek çok kültürde üç renkli kedilerin şans getirdiğine inanılır.
 
-Otopsi ve nekropsi, ölüm nedenini bulmak için bir bedeni kesip açmayı tanımlamak için kullanılan terimlerdir. Otopsi insanlar için kullanılan terimdir; nekropsi diğer hayvanlar için kullanılır. Kadavra incelemesi, anatomisini çalışmak için bir bedeni (insan ya da başka bir canlı) açma eylemidir.
+Otopsi ve nekropsi, ölüm nedenini bulmak için bir bedeni kesip açmayı tanımlamak için kullanılan terimlerdir. Otopsi insanlar için kullanılan terimdir; nekropsi diğer hayvanlar için kullanılır. Diseksiyon ise anatomisini incelemek için bir bedenin (insan olsun olmasın) açılmasıdır.
 
-Bitler, 130 Fahrenheit derece üzerindeki sıcaklıklarda ölür.
+Bitler 130 Fahrenhayt derecenin (yaklaşık 54 °C) üzerindeki sıcaklıklarda ölür.
 
-Arama Motoru Tavşan Delikleri şunları içerdi:
+Arama motorunda düştüğüm tavşan deliklerinden bazıları:
 
-Kağıt hamuru ve kağıt yapımı
-Sedir ağacı otlarının alternatifleri
-Kadınların yüz dövmesi taşıdığı kültürler
+Kâğıt hamuru ve kâğıt yapımı
+
+Kedi nanesine alternatifler
+
+Kadınların yüz dövmesi yaptırdığı kültürler
+
 Bitki lifleri ile protein bazlı lifler için doğal boya sabitleyicileri
-Parazit mantar türleri
-The Last of Us konsept sanatı
-Şok belirtileri
-pH’nın ortancalar üzerindeki etkisi
-İnsan saçı iç çamaşırı
-Tığ işi iç çamaşırı kalıpları
-Farklı türlerdeki dışkılar için kelime dağarcığı
-Zehirli deniz yosunu türleri
-Karanlıkta parlayan mantarlar
-Topuklu ayakkabıların tarihi
-Berberler ne zaman cerrah olarak da hizmet vermeye başladı?
-Tembel ütüleme teknikleri
-Çin eczacı dolapları
-Yakımda satılık Çin eczacı dolapları
-Yakımda uygun fiyatlı satılık Çin eczacı dolapları
-El yapımı Çin eczacı dolabı talimatları
-Yakımda satılık bebek evi Çin eczacı dolapları
-Mühürleme teknikleri
-Buğdayın anatomisi
-Tatlı patateslerin anatomisi
-Kesilen uzuvların çürüme süreci
-Yenmek için bir göçmen çekirgeyi nasıl hazırlarsınız
-Göçmen çekirge tarifleri
-Göçmen çekirge kadavra incelemesi fotoğrafları
-Farklı ölüm aşamalarındaki cesetlerdeki kanama
-Arsenik zehirlenmesinin belirtileri
-Dantelin tarihi
-Sütlü çayın “doğru” içme şekli
-Çocuklar için eğlenceli bilim deneyleri
-Dolaplar
-Bebeklerin yememesi gereken şeyler
-Tang Hanedanlığı metal işçiliği
-Ördeklerin yumurtlama davranışları
-Bir kadının göğüs boyutunu artıran yiyecekler
-Dikilme önleyen yiyecekler
 
-Devam edebilirim… ama bu belki şu an için iyi bir durak noktası olur. Umarım bu çok eksik tur, bir editörün işinin gerçekten ne kadar geniş kapsamlı olabileceğine dair size bir bakış açısı sunmuştur. Bu, mesleği o kadar tatmin edici kılan şeylerin bir parçasıdır. Bir dahaki sefere kadar, eğlenceli olun, geniş okuyun ve o tavşan deliklerinden korkmayın! Nereye götürebileceklerini asla bilemezsiniz.
+Parazit mantar türleri
+
+The Last of Us konsept sanatı
+
+Şok belirtileri
+
+pH’nın ortancalar üzerindeki etkisi
+
+İnsan saçından iç çamaşırı
+
+Tığ işi iç çamaşırı kalıpları
+
+Farklı dışkı türlerini anlatan sözcükler
+
+Zehirli deniz yosunu türleri
+
+Karanlıkta parlayan mantarlar
+
+Topuklu ayakkabıların tarihi
+
+Berberler ne zaman cerrah olarak da hizmet vermeye başladı?
+
+Tembel ütüleme teknikleri
+
+Çin eczacı dolapları
+
+Yakınımda satılık Çin eczacı dolapları
+
+Yakınımda uygun fiyatlı satılık Çin eczacı dolapları
+
+Kendin yap: Çin eczacı dolabı yapım talimatları
+
+Yakınımda satılık oyuncak ev boyu Çin eczacı dolapları
+
+Mektup mühürleme teknikleri
+
+Buğdayın anatomisi
+
+Tatlı patateslerin anatomisi
+
+Kesilen uzuvların çürüme süreci
+
+Göçmen çekirge yemeye nasıl hazırlanır
+
+Göçmen çekirge tarifleri
+
+Göçmen çekirge diseksiyonu fotoğrafları
+
+Ölümün farklı evrelerindeki cesetlerde kanama
+
+Arsenik zehirlenmesinin belirtileri
+
+Dantelin tarihi
+
+Sütlü çayın “doğru” içme şekli
+
+Çocuklar için eğlenceli bilim deneyleri
+
+Dolaplar
+
+Bebeklerin yememesi gereken şeyler
+
+Tang Hanedanlığı metal işçiliği
+
+Ördeklerin yumurtlama davranışları
+
+Bir kadının göğüs boyutunu artıran yiyecekler
+
+Ereksiyonu önleyen yiyecekler
+
+Daha sayabilirim… ama şimdilik burada durmak iyi olacak. Umarım bu epey eksik tur, bir editörün işinin aslında ne kadar geniş kapsamlı olabileceğine dair size bir fikir vermiştir. Bu mesleği bu kadar tatmin edici kılan şeylerden biri de bu. Bir dahaki sefere kadar eğlenin, bol bol okuyun ve o tavşan deliklerinden korkmayın! Nereye götürebileceklerini asla bilemezsiniz.
