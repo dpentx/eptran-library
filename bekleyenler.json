@@ -2,18 +2,6 @@
   "surum": 1,
   "kitaplar": [
     {
-      "slug": "knh-16",
-      "durum": "cevriliyor",
-      "sira": 0,
-      "baslik": "The Apothecary Diaries: Volume 16",
-      "yazar": "Hyuganatsu",
-      "seri": "kusuriya",
-      "cilt": 16,
-      "eklendi": "2026-12-30T01:02:02.633642+00:00",
-      "kapak": "knh-16/kapak.jpg",
-      "kapak_saat": "knh-16/kapak-saat.jpg"
-    },
-    {
       "slug": "knh-13",
       "durum": "onay-bekliyor",
       "sira": 0,
@@ -36,7 +24,19 @@
       "eklendi": "2026-12-29T11:12:19.603016+00:00",
       "kapak": "knh-14/kapak.jpg",
       "kapak_saat": "knh-14/kapak-saat.jpg"
+    },
+    {
+      "slug": "knh-16",
+      "durum": "onay-bekliyor",
+      "sira": 0,
+      "baslik": "The Apothecary Diaries: Volume 16",
+      "yazar": "Hyuganatsu",
+      "seri": "kusuriya",
+      "cilt": 16,
+      "eklendi": "2026-12-30T01:02:02.633642+00:00",
+      "kapak": "knh-16/kapak.jpg",
+      "kapak_saat": "knh-16/kapak-saat.jpg"
     }
   ],
-  "guncellendi": "2026-12-30T01:02:19Z"
+  "guncellendi": "2026-12-30T17:16:13Z"
 }
