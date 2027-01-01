@@ -95,7 +95,7 @@
           "bolum_sayisi": 25,
           "epub": "https://github.com/dpentx/eptran-library/releases/download/knh-10/knh-10_tr.epub",
           "kapak": "kusuriya/knh-10/cover.jpg",
-          "ozet": "Maomao ve ekibi, Batı Başkenti'ne dönerek I-sei Eyaleti'ndeki gizlenen çekirge tehdidini ve Gyoku-ou'nun bölgedeki nüfuzunu araştırmıştır. Eski bir köle olan Nianzhen ve Rüzgar Okuyucuları soyundan Kulumu sayesinde geçmişteki çekirge felaketlerinin arkasındaki tarımsal gerçekler ile kuşla haberleşme ağları ortaya çıkarılmıştır. Lahan'ın Kardeşi'nin uyarısıyla tespit edilen devasa çekirge sürüsü ve ardından gelen dolu fırtınası çiftlik köylerini ve Batı Başkenti'ni vurmuştur. Maomao'nun pestisiti ve Jinshi'nin krizi yönetmesiyle felaket kısmen dizginlense de tarımsal yıkım ve Gyoku-ou'nun siyasi hamleleri gelecek cilt için kritik bir tehdit oluşturmaktadır."
+          "ozet": "Maomao ve ekibi, Batı Başkenti'ne dönerek I-sei Eyaleti'ndeki gizlenen çekirge tehdidini ve Gyoku-ou'nun bölgedeki nüfuzunu araştırmıştır. Eski bir toprak kölesi olan Nianzhen ve Rüzgâr Okuyucuları soyundan Kulumu sayesinde geçmişteki çekirge felaketlerinin arkasındaki tarımsal gerçekler ile kuşla haberleşme ağları ortaya çıkarılmıştır. Lahan'ın Kardeşi'nin uyarısıyla tespit edilen devasa çekirge sürüsü ve ardından gelen dolu fırtınası tarım köylerini ve Batı Başkenti'ni vurmuştur. Maomao'nun böcek ilacı ve Jinshi'nin krizi yönetmesiyle felaket kısmen dizginlense de tarımsal yıkım ve Gyoku-ou'nun siyasi hamleleri gelecek cilt için kritik bir tehdit oluşturmaktadır."
         },
         {
           "slug": "knh-11",
@@ -114,6 +114,15 @@
           "epub": "https://github.com/dpentx/eptran-library/releases/download/knh-12/knh-12_tr.epub",
           "kapak": "kusuriya/knh-12/cover.jpg",
           "ozet": "Gyoku-ou’nun ölümünden sonra Batı Başkenti’nde veraset çekişmesi kızışır: ailenin yüz karası sayılan büyük oğul Shikyou, ağırbaşlı Feilong ve alçakgönüllü Hulan. Maomao, Yinxing’in kızı Xiaohong’la yakınlaşırken şaraphanedeki zehirlenme ve han kasabasındaki gizemli bir hasta gibi işlerle uğraşır. Shikyou zehirli bir okla vurulunca Maomao kendini Xiaohong’la birlikte ardı arkası kesilmeyen bir kaçışın, sonra da Tek Gözlü Ejder’in eşkıyalarının elinde bulur. Bu yolculukta Chue’nin gizli yüzü de su yüzüne çıkacaktır."
+        },
+        {
+          "slug": "knh-13",
+          "baslik": "The Apothecary Diaries: Volume 13",
+          "yazar": "Natsu Hyuuga",
+          "bolum_sayisi": 19,
+          "epub": "https://github.com/dpentx/eptran-library/releases/download/knh-13/knh-13_tr.epub",
+          "kapak": "kusuriya/knh-13/cover.jpg",
+          "ozet": "Batı Başkenti dönüşü sonrası başkentte dengeler yeniden kurulmaktadır. Lakan’ın ofisinde işlenen Wang Fang cinayeti Maomao ve Lahan tarafından çözülürken, mülk sarsıntısı ve askeri huzursuzluklar gündeme gelir. Jinshi ile Maomao arasındaki yakınlaşma, Maomao’nun siyasi riskler ve hamilelik ihtimaline karşı koyduğu kesin sınırlar nedeniyle Jinshi’nin imparatorluk soyundan feragat etme kararlılığıyla duraksar. Bu sırada Saray’da gizli bir imparatorluk soyu söylentisi ve Joka’daki kırık yeşim tablet üzerinden yeni gizemler şekillenir."
         },
         {
           "slug": "knh-15",
