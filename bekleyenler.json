@@ -1,18 +1,5 @@
 {
   "surum": 1,
-  "kitaplar": [
-    {
-      "slug": "knh-16",
-      "durum": "onay-bekliyor",
-      "sira": 0,
-      "baslik": "The Apothecary Diaries: Volume 16",
-      "yazar": "Hyuganatsu",
-      "seri": "kusuriya",
-      "cilt": 16,
-      "eklendi": "2026-12-30T01:02:02.633642+00:00",
-      "kapak": "knh-16/kapak.jpg",
-      "kapak_saat": "knh-16/kapak-saat.jpg"
-    }
-  ],
-  "guncellendi": "2027-01-01T14:58:26Z"
+  "kitaplar": [],
+  "guncellendi": "2027-01-01T18:15:47Z"
 }
