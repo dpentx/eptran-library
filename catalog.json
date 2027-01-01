@@ -131,7 +131,7 @@
           "bolum_sayisi": 25,
           "epub": "https://github.com/dpentx/eptran-library/releases/download/knh-14/knh-14_tr.epub",
           "kapak": "kusuriya/knh-14/cover.jpg",
-          "ozet": "Maomao, İsimliler Toplantısı'nda U ve Shin klanları arasındaki husumeti çözüp Kada soyundan gelenlerin izini sürmüştür. Jinshi ile birlikte ikiye bölünmüş yeşim tabletin haritasını çözerek Kada'nın kayıp tıp kitabını bulmuşlardır. Ziyafette Lahan'ın Kardeşi (Junjie), Yao'yu savunurken En'en'e âşık olmuş; Yosun Yeşili Evi'nde Joka mesleği bırakıp mekânı devralma kararı almıştır. Ordu içindeki hizip çatışmalarını perde arkasından kışkırtan Ujun ise yeteneğini fark eden Chue tarafından kendi çırağı olarak seçilmiştir."
+          "ozet": "Maomao, ad taşıyanlar toplantısında U ve Shin klanları arasındaki husumeti çözüp Kada soyundan gelenlerin izini sürmüştür. Jinshi ile birlikte ikiye bölünmüş yeşim levhanın haritasını çözerek Kada'nın kayıp tıp kitabını bulmuşlardır. Ziyafette Lahan'ın Kardeşi (Junjie), Yao'yu savunurken En'en'e âşık olmuş; Yosun Yeşili Evi'nde Joka mesleği bırakıp mekânı devralma kararı almıştır. Ordu içindeki hizip çatışmalarını perde arkasından kışkırtan Ujun ise yeteneğini fark eden Chue tarafından kendi çırağı olarak seçilmiştir."
         },
         {
           "slug": "knh-15",
@@ -141,6 +141,15 @@
           "epub": "https://github.com/dpentx/eptran-library/releases/download/knh-15/knh-15_tr.epub",
           "kapak": "kusuriya/knh-15/cover.jpg",
           "ozet": "Maomao, apansız düzenlenen bir seçme sınavını geçip hekimlerin yanında gizemli ilaç denemelerinde çalışmaya başlar. Şehrin kenarındaki klinikte kör bağırsak iltihabı için yapılan denemeler, onarılan Kada’nın Kitabı ve canlı insanları ameliyat eden Tianyu büyük bir sırrı işaret eder: Hasta olan İmparator’dur. Maomao anestezi için Suirei’den yardım ister, İmparatoriçe Gyokuyou’ya durumu dürüstçe anlatır ve ameliyattan önceki gece İmparator, Ah-Duo ve Jinshi arasındaki itiraflara tanık olur. Ameliyat günü işler ters gidince neşter beklenmedik ellere geçer."
+        },
+        {
+          "slug": "knh-16",
+          "baslik": "The Apothecary Diaries: Volume 16",
+          "yazar": "Hyuganatsu",
+          "bolum_sayisi": 29,
+          "epub": "https://github.com/dpentx/eptran-library/releases/download/knh-16/knh-16_tr.epub",
+          "kapak": "kusuriya/knh-16/cover.jpg",
+          "ozet": "Bu ciltte imparatorluk kenti yeni bir çiçek hastalığı salgını riskiyle yüzleşir. Çiçek hastalığını atlatmış olan Yo ve halk hekimi Kokuyou salgın bölgesine gönderilir. Kokuyou'nun sığır çiçeğiyle koruma yöntemi araştırması öne çıkar. Jinshi ve Maomao, Hao’nun cariyesi tarafından zehirlenen Zhizi vakasını çözer; Zhizi iyileşmesi için Lakan'ın konağına yerleştirilir. Saldırıya uğrayan Basen karantinaya alınır, Lishu ile yakınlaşır. Maomao, salgının arkasındaki trajik geçmişi ve Kokuyou'nun rolünü keşfetse de salgını önlemek adına bunu gizli tutar."
         }
       ],
       "kisa_ad": "Kusuriya no Hitorigoto"
