@@ -6,11 +6,11 @@ Aslında…
 
 Maomao’ya kalırsa İmparator’un durumunun bu kadar uzun süre gizli kalması bir mucizeydi. Kronik ağrısını bastırıyor, doğru dürüst yemek yemiyor, ama güya her şey normalmiş gibi işini yapıyordu. Hatta ara sıra geceyi eşleriyle geçirmek için Arka Saray’a bile gidiyordu.
 
-Bütün tartışmalar yapılıp geriye neredeyse yalnızca neşteri eline almak kalmışken araya birilerinin girmesi, hekimler için bu yüzden çok sinir bozucuydu.
+Bütün görüşmeler yapılıp geriye neredeyse yalnızca neşteri eline almak kalmışken araya birilerinin girmesi, hekimler için bu yüzden çok sinir bozucuydu.
 
 Şaşırmamak lazım herhalde.
 
-Hasta yakınları hep tedaviye söz karıştırmak isterdi. Şehirdeki eczane dükkânında bile, düzenli bir müşterinin yakınları gelip ilacın çok pahalı olduğundan ve hiçbir işe yaramadığından şikâyet etmiş, sonunda öyleyse tedaviyi kendiniz bulun denip kapı dışarı edilmişlerdi. O müşteriyi o günden beri görmemişlerdi.
+Hasta yakınları hep tedaviye söz karıştırmak isterdi. Şehirdeki ilaç dükkânında bile, düzenli bir müşterinin yakınları gelip ilacın çok pahalı olduğundan ve hiçbir işe yaramadığından şikâyet etmiş, sonunda öyleyse tedaviyi kendiniz bulun denip kapı dışarı edilmişlerdi. O müşteriyi o günden beri görmemişlerdi.
 
 Umarım hâlâ hayattadır, diye düşündü Maomao.
 
@@ -84,7 +84,7 @@ O gün Maomao’nun yurdunda tanımadığı adamlar vardı. Görkemli bir at ara
 
 Chue Hanım olmadığı kesin.
 
-Chue, Maomao’yu Jinshi’yle ilgili işler için çağırmaya geldiğinde daha ihtiyatlı davranırdı. Daha gösterişsiz bir at arabası getirir ya da biraz daha uzağa park ederdi.
+Chue, Maomao’yu Jinshi’yle ilgili işler için çağırmaya geldiğinde daha ihtiyatlı davranırdı. Daha gösterişsiz bir at arabası getirir ya da arabayı biraz daha uzakta durdururdu.
 
 “Bizimle gelmenizi rica ediyoruz,” dedi adamlardan biri ve ona bir şakayık arması gösterdi. Jinshi’nin böğrüne yakılan armanın aynısıydı.
 
@@ -186,7 +186,7 @@ Sonra üç genç hanım ve Gyokuyou’nun yeğeni odadan çıktı. Tanımadığ�
 
 Maomao konuşurken hızla düşünüyordu, ama dürüstçe cevap verdi; Dr. Liu’nun ya da Luomen’in İmparatoriçe’ye yanlış teşhis söylemiş olmalarına imkân olmadığına karar vermişti; öyle yapmaları için hiçbir sebepleri yoktu.
 
-Gaoshun bile dahil herkes doktorlara şüpheyle bakmaya başlamıştı. Gyokuyou’nun ve odadakilerin yüzlerine bakılırsa, Maomao’nun tahmini doğruydu: Bunu daha önce duymuşlardı.
+Gaoshun dâhil herkes doktorlara şüpheyle bakmaya başlamıştı. Gyokuyou’nun ve odadakilerin yüzlerine bakılırsa, Maomao’nun tahmini doğruydu: Bunu daha önce duymuşlardı.
 
 “Apandisi almak da… Karnını kesmek demek, değil mi?” diye sordu Gyokuyou.
 
@@ -220,7 +220,7 @@ Maomao olası başarısızlıklar konusunda da her konuda olduğu kadar dürüst
 
 “O hâlde son bir soru,” dedi Gyokuyou. “Hekimler yanılıyorsa ve apandisit değilse ne yapacaksınız?”
 
-“O köprüye gelince geçeriz. Ama bunun ameliyatın boşa gittiği anlamına geleceğini sanmıyorum.”
+“Öyle bir şeyle karşılaşırsak o zaman düşünürüz. Ama bunun ameliyatın boşa gittiği anlamına geleceğini sanmıyorum.”
 
 Hastalığın yerini gözleriyle görebilmek çok değerli olurdu. Üstelik karnındaki pisliği çıkarabilseler bile bu, neredeyse kesin olarak belirtilerinin hafiflemesine katkıda bulunurdu. Asıl sorunu orada hemen tedavi edebilirler miydi, belli değildi, ama oturup beklemekten iyiydi.
 
@@ -240,7 +240,7 @@ Demek sonunda örgülü kadının kim olduğunu öğrenmişti: Gyokuyou’nun sa
 
 “Anlatırım,” diye cevap verdi kadın. “Ama çevresindekilerin bunu nasıl karşılayacağından sorumluluk kabul etmem.”
 
-“Yani Babam’ın anlayacağını düşünüyorsunuz.”
+“Yani babamın anlayacağını düşünüyorsunuz.”
 
 Öbür kadın sessizce başını salladı. Konuşmanın gidişatından ne kadar zeki olduğu belliydi.
 
