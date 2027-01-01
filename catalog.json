@@ -122,7 +122,16 @@
           "bolum_sayisi": 19,
           "epub": "https://github.com/dpentx/eptran-library/releases/download/knh-13/knh-13_tr.epub",
           "kapak": "kusuriya/knh-13/cover.jpg",
-          "ozet": "Batı Başkenti dönüşü sonrası başkentte dengeler yeniden kurulmaktadır. Lakan’ın ofisinde işlenen Wang Fang cinayeti Maomao ve Lahan tarafından çözülürken, mülk sarsıntısı ve askeri huzursuzluklar gündeme gelir. Jinshi ile Maomao arasındaki yakınlaşma, Maomao’nun siyasi riskler ve hamilelik ihtimaline karşı koyduğu kesin sınırlar nedeniyle Jinshi’nin imparatorluk soyundan feragat etme kararlılığıyla duraksar. Bu sırada Saray’da gizli bir imparatorluk soyu söylentisi ve Joka’daki kırık yeşim tablet üzerinden yeni gizemler şekillenir."
+          "ozet": "Batı Başkenti dönüşünün ardından başkentte dengeler yeniden kurulmaktadır. Lakan’ın çalışma odasında asılı bulunan Wang Fang’ın ölümünü Maomao ve Lahan çözer. Jinshi ile Maomao’nun yakınlaşması, Maomao’nun siyasi riskler ve hamilelik ihtimaline karşı koyduğu kesin sınırlar yüzünden duraksar; Jinshi imparatorluk ailesinden ayrılmayı düşünmeye başlar. Bu sırada sarayda gizli bir imparatorluk soyu söylentisi ve Joka’nın elindeki kırık yeşim levha üzerinden yeni gizemler şekillenir."
+        },
+        {
+          "slug": "knh-14",
+          "baslik": "The Apothecary Diaries: Volume 14",
+          "yazar": "Natsu Hyuuga",
+          "bolum_sayisi": 25,
+          "epub": "https://github.com/dpentx/eptran-library/releases/download/knh-14/knh-14_tr.epub",
+          "kapak": "kusuriya/knh-14/cover.jpg",
+          "ozet": "Maomao, İsimliler Toplantısı'nda U ve Shin klanları arasındaki husumeti çözüp Kada soyundan gelenlerin izini sürmüştür. Jinshi ile birlikte ikiye bölünmüş yeşim tabletin haritasını çözerek Kada'nın kayıp tıp kitabını bulmuşlardır. Ziyafette Lahan'ın Kardeşi (Junjie), Yao'yu savunurken En'en'e âşık olmuş; Yosun Yeşili Evi'nde Joka mesleği bırakıp mekânı devralma kararı almıştır. Ordu içindeki hizip çatışmalarını perde arkasından kışkırtan Ujun ise yeteneğini fark eden Chue tarafından kendi çırağı olarak seçilmiştir."
         },
         {
           "slug": "knh-15",
