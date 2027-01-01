@@ -2,7 +2,7 @@ Karakter Tanımları
 
 Maomao
 
-Eskiden zevk mahallesinde eczacıydı. Önce Arka Saray’da, sonra sarayda çalıştıktan sonra şimdi kendini tıp dairesinde yardımcı olarak buldu. Şu anki bir numaralı merakı Kada’nın Kitabı. Öz babası Lakan’dan nefret ediyor, ama son zamanlarda Hulan’a duyduğu tiksinti tavan yapmış durumda. Yirmi bir yaşında.
+Eskiden zevk mahallesinde eczacıydı. Önce Arka Saray’da, ardından imparatorluk sarayında çalıştıktan sonra şimdi kendini tıp dairesinde yardımcı olarak buldu. Şu anki bir numaralı merakı Kada’nın Kitabı. Öz babası Lakan’dan nefret ediyor, ama son zamanlarda Hulan’a duyduğu tiksinti tavan yapmış durumda. Yirmi bir yaşında.
 
 Jinshi
 
@@ -30,7 +30,7 @@ Jinshi’nin nedimesi, eski sütannesi ve büyükannesi.
 
 İmparatoriçe Gyokuyou
 
-İmparator’un nikâhlı eşi. Kızıl saçlı, yeşil gözlü egzotik bir güzel. Veliaht Prens’in annesi; ama görünüşü yüzünden pek çok kişi onu bu makama layık görmüyor. Yirmi üç yaşında.
+İmparator’un resmî eşi. Kızıl saçlı, yeşil gözlü egzotik bir güzel. Veliaht Prens’in annesi; ama görünüşü yüzünden pek çok kişi onu bu makama layık görmüyor. Yirmi üç yaşında.
 
 Hongniang
 
@@ -42,7 +42,7 @@ Adları Yinghua, Guiyuan ve Ailan. Yeşim Köşkü’nün eski hizmetkârları; 
 
 Yo
 
-Tıp dairesine yeni alınan, yüzünde çiçek bozuğu izleri olan bir yardımcı.
+Tıp dairesine yeni alınan, yüzünde çiçek izleri olan bir yardımcı.
 
 Changsha
 
@@ -74,7 +74,7 @@ Maomao’nun evlatlık babası; bir hadım. Şu an sarayda ve Arka Saray’da he
 
 Dr. Li
 
-Orta kademe bir hekim. Maomao ve ötekilerle birlikte Batı Başkenti’ne gitmişti; orada başından geçenler onu iyice kaslandırmıştı.
+Orta rütbeli bir hekim. Maomao ve ötekilerle birlikte Batı Başkenti’ne gitmişti; orada başından geçenler onu iyice kaslandırmıştı.
 
 İmparator
 
