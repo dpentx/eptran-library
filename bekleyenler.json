@@ -19,7 +19,7 @@
       "sira": 1,
       "baslik": "NEKOMONOKATARI WHITE",
       "yazar": "Nisioisin, Illustrated by Vofan",
-      "seri": null,
+      "seri": "monogatari",
       "cilt": 8,
       "eklendi": "2027-01-02T10:23:10Z",
       "kapak": "monogatari_series_v08_-_nekomonogatari__white___vertical___lucaz_/kapak.jpg",
@@ -27,5 +27,11 @@
       "kuyruk": "Monogatari_Series_v08_-_NEKOMONOGATARI__WHITE___Vertical___LuCaZ_"
     }
   ],
-  "guncellendi": "2027-01-02T10:54:50Z"
+  "seriler": {
+    "monogatari": {
+      "ad": "Monogatari",
+      "kisa_ad": "Monogatari"
+    }
+  },
+  "guncellendi": "2027-01-02T11:24:08Z"
 }
