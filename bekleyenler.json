@@ -1,5 +1,18 @@
 {
   "surum": 1,
-  "kitaplar": [],
-  "guncellendi": "2027-01-01T18:15:47Z"
+  "kitaplar": [
+    {
+      "slug": "mono-7",
+      "durum": "cevriliyor",
+      "sira": 0,
+      "baslik": "NEKOMONOGATARI (BLACK)",
+      "yazar": "Nisioisin, Illustrated by Vofan",
+      "seri": "monogatari",
+      "cilt": 7,
+      "eklendi": "2027-01-02T10:32:31.239484+00:00",
+      "kapak": "mono-7/kapak.jpg",
+      "kapak_saat": "mono-7/kapak-saat.jpg"
+    }
+  ],
+  "guncellendi": "2027-01-02T10:32:48Z"
 }
