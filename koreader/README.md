@@ -21,8 +21,9 @@ KOReader içinden eptran kütüphanesini kullanmak için.
   sonu davranışı (durum penceresi vb.) değişmez.
 - **Çevirisi bekleyenler:** yüklenmiş ama henüz yayımlanmamış ciltler (sıradakiler ve çevirisi
   sürenler) kütüphane listesinde "Çevirisi bekleyenler" altında ve kendi serilerinin sonunda,
-  durumlarıyla ("sırada: 2.", "çevriliyor") görünür. Bookshelf rafında kapaklarının üstünde saat
-  vardır. Dokununca durumunu söyler; yayımlanınca normal cilt olarak gelir. Bir cildi bitirdiğinde
+  durumlarıyla ("sırada: 2.", "çevriliyor") görünür. Serinin henüz yayımlanmış cildi yoksa (yeni başlayan
+  bir seri) bekleyen ciltleri yine kendi serisinin altında toplanır (1.10.0). Bookshelf rafında kapaklarının
+  üstünde saat vardır. Dokununca durumunu söyler; yayımlanınca normal cilt olarak gelir. Bir cildi bitirdiğinde
   sıradaki cilt henüz yayımlanmadıysa ama çevirisi bekliyorsa bunu da söyler.
 - **Önerilerim:** bu cihazdan gönderdiğin düzeltmeler ve durumları (gönderildi, onay bekliyor,
   kütüphanede, kabul edilmedi). Ağ yokken yazılan öneri saklanır, bağlantı gelince kendiliğinden gider.

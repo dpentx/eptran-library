@@ -516,12 +516,18 @@ end
 function Shelf.level(source, drill)
     local recs = Shelf.records()
     if type(source) == "table" and source.duz then
-        return lib.flatOrder(recs, Shelf.series)
+        return lib.flatOrder(recs, Shelf.groups())
     end
     if type(drill) == "table" and drill.eptran_series then
         return lib.volumeRecords(lib.seriesMembers(recs, drill.eptran_series))
     end
-    return lib.seriesFolders(recs, Shelf.series)
+    return lib.seriesFolders(recs, Shelf.groups())
+end
+
+--- Rafın serileri: katalogdakiler ve henüz yayımlanmış cildi olmayıp çevirisi bekleyenler
+--- (lib.withPendingSeries). Yalnızca gruplama içindir; güncelleme, kapak ve tanıma katalogla yapılır.
+function Shelf.groups()
+    return lib.withPendingSeries(Shelf.series, Shelf.pending)
 end
 
 function Shelf.records()
@@ -534,7 +540,7 @@ function Shelf.records()
     end
     if not Shelf.refreshing then Shelf.checkVersionSoon(p) end
     Shelf.adopt(Shelf.series)
-    return lib.shelfRecords(Shelf.series, {
+    return lib.shelfRecords(Shelf.groups(), {
         books = p:books(),
         exists = fileExists,
         cover = Shelf.coverPath,

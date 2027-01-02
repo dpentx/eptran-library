@@ -171,6 +171,52 @@ assert t('local p, n = lib.page({1,2,3,4,5}, 1, 2); return #p, p[1], p[2], n') =
 assert t('local p, n = lib.page({1,2,3}, 0, nil); return #p, n') == (3, 3)
 assert t('local p, n = lib.page({1,2,3}, 5, 10); return #p, n') == (0, 3)
 print("seri klasörleri: testler geçti")
+
+# --- Yayımlanmış cildi olmayan seri (1.10.0): bekleyen ciltleri kendi klasöründe toplanır (ör. Monogatari) ---
+MONO_W = "monogatari_series_v08_-_nekomonogatari__white___vertical___lucaz_"
+NEW = SERIES + """; local pend = assert(lib.parsePending({
+  seriler={monogatari={ad="Monogatari", kisa_ad="Monogatari"}, ["Kötü Ad"]={ad="x"}, kusuriya="çöp",
+           bos={ad=function() end}},
+  kitaplar={
+    {slug="mono-7", durum="cevriliyor", sira=0, baslik="NEKOMONOGATARI (BLACK)", seri="monogatari", cilt=7,
+     kapak_saat="mono-7/kapak-saat.jpg"},
+    {slug=\"""" + MONO_W + """\", durum="sirada", sira=1, baslik="NEKOMONOKATARI WHITE", seri="monogatari", cilt=8},
+    {slug="knh-4", durum="cevriliyor", sira=0, baslik="Vol 4", seri="kusuriya", cilt=4},
+    {slug="yalniz-1", durum="sirada", sira=2, baslik="Yalnız", seri="yalniz"},
+    {slug="serisiz", durum="sirada", sira=3, baslik="Serisiz"}}}))
+  local groups = lib.withPendingSeries(series, pend)"""
+# Liste dizi olarak kalır, seri adları yanında; bozuk adlar atılır.
+assert t(NEW + """; return #pend, pend.seriler.monogatari.kisa_ad, pend.seriler["Kötü Ad"] == nil,
+  pend.seriler.kusuriya == nil, pend.seriler.bos.ad == nil""") == (5, "Monogatari", True, True, True)
+# Katalogdaki seri ve sırası aynen; katalogda olmayan iki seri sona, adıyla (yoksa klasör adıyla); girdi değişmez.
+assert t(NEW + """; return #series, #groups, groups[1] == series[1], groups[2].klasor, groups[2].kisa_ad,
+  groups[2].bekleyen, #groups[2].ciltler, groups[3].klasor, groups[3].ad, lib.seriesSummary(groups[2]),
+  lib.seriesSummary({ciltler={}})""") == (1, 3, True, "monogatari", "Monogatari", True, 0, "yalniz", "yalniz",
+                                          "çevirisi bekliyor", "boş")
+assert t('return #lib.withPendingSeries(nil, nil), #lib.withPendingSeries({}, {})') == (0, 0)
+assert t('return lib.pendingLabel({slug="mono-7"}), lib.pendingLabel({slug="uzun_ad_v08_x_", cilt=8}), '
+         'lib.pendingLabel({slug="belge"})') == ("Cilt 7", "Cilt 8", "belge")
+# Rafta: Monogatari tek klasör, içinde iki bekleyen cilt sırayla; tek bekleyen kitaplı seri klasör olmaz.
+r = t(NEW + """
+  local recs = lib.shelfRecords(groups, { pending = pend,
+    pending_cover = function(slug) return slug == "mono-7" and "/c/bekleyen-mono-7.jpg" or nil end })
+  local top = lib.seriesFolders(recs, groups)
+  local titles = {}; for _, x in ipairs(top) do titles[#titles + 1] = x.title end
+  local mono
+  for _, x in ipairs(top) do if x.eptran_series == "monogatari" then mono = x end end
+  local inside = lib.volumeRecords(lib.seriesMembers(recs, "monogatari"))
+  return table.concat(titles, "|"), mono.is_folder, mono.book_count, mono.cover_image_path, mono.series_name,
+         inside[1].title, inside[2].title, inside[1].series_name""")
+assert r == ("Kusuriya no Hitorigoto|Monogatari|Serisiz|Yalnız", True, 2, "/c/bekleyen-mono-7.jpg", "Monogatari",
+             "Cilt 7 · çevriliyor", "Cilt 8 · sırada: 1.", "Monogatari"), r
+# Kütüphane listesinde serinin ciltleri: yalnızca bekleyenler, cilt sırasıyla.
+assert t(NEW + """; local o = lib.pendingOfSeries(pend, groups[2], groups)
+  return #o, o[1].slug, o[2].cilt""") == (2, "mono-7", 8)
+# Düz görünümde seri sırası: katalogdakiler önce, sonra yeni seri, serisizler en sonda.
+assert t(NEW + """; local recs = lib.shelfRecords(groups, { pending = pend })
+  local a = {}; for _, x in ipairs(lib.flatOrder(recs, groups)) do a[#a + 1] = x.eptran_slug or x.eptran_pending end
+  return table.concat(a, ",")""") == "knh-1,knh-4,knh-11,mono-7," + MONO_W + ",yalniz-1,serisiz"
+print("yayımlanmamış seri klasörleri: testler geçti")
 # cihazdaki ciltleri tanıma
 assert t('return lib.slugFromIdentifier("eptran-knh-1-tr")') == "knh-1"
 assert t('return lib.slugFromIdentifier("uuid:12\\nEPTRAN-knh-11-tr\\n")') == "knh-11"
@@ -457,6 +503,35 @@ assert(o2 == nil and h2:find("alınamadı"))
 Shelf.series = saved_series
 """)
 print("eptranshelf: bekleyenler uçtan uca testleri geçti")
+# Yayımlanmış cildi olmayan seri (1.10.0): rafın üst düzeyinde kendi klasörü, içinde bekleyen ciltleri.
+L5.execute(r"""
+local lib = require("eptranlib")
+local Shelf = require("eptranshelf")
+local spec = Shelf.spec()
+local saved_series, saved_pending = Shelf.series, Shelf.pending
+Shelf.series = lib.parseCatalog({seriler={{klasor="kusuriya", ad="Uzun", kisa_ad="KnH", ciltler={
+   {slug="knh-3", epub="e3", baslik="Vol 3"}, {slug="knh-4", epub="e4", baslik="Vol 4"}}}}})
+Shelf.pending = lib.parsePending({seriler={monogatari={ad="Monogatari", kisa_ad="Monogatari"}}, kitaplar={
+   {slug="mono-7", durum="cevriliyor", sira=0, baslik="NEKOMONOGATARI (BLACK)", seri="monogatari", cilt=7},
+   {slug="mono-w", durum="sirada", sira=1, baslik="NEKOMONOKATARI WHITE", seri="monogatari", cilt=8}}})
+local top, total = spec.fetch({ kind = "eptran" }, nil, 0, 10)
+local titles = {}
+for _, x in ipairs(top) do titles[#titles + 1] = x.title .. (x.is_folder and "/" or "") end
+assert(total == 2 and table.concat(titles, ",") == "KnH/,Monogatari/", table.concat(titles, ","))
+local mono = top[2]
+assert(mono.book_count == 2 and mono.series_name == "Monogatari")
+local drill = spec.open_folder(mono)
+assert(drill.eptran_series == "monogatari" and drill.label == "Monogatari")
+local vols = spec.fetch({ kind = "eptran" }, drill, 0, 10)
+assert(#vols == 2 and vols[1].eptran_pending == "mono-7" and vols[1].title == "Cilt 7 · çevriliyor"
+       and vols[2].title == "Cilt 8 · sırada: 1.", vols[1].title)
+local flat = spec.fetch({ kind = "eptran", duz = true }, nil, 0, 10)
+local order = {}
+for _, x in ipairs(flat) do order[#order + 1] = x.eptran_slug or x.eptran_pending end
+assert(table.concat(order, ",") == "knh-3,knh-4,mono-7,mono-w", table.concat(order, ","))
+Shelf.series, Shelf.pending = saved_series, saved_pending
+""")
+print("eptranshelf: yayımlanmamış seri klasörü testleri geçti")
 
 # --- eptranupdate.lua: kendini güncelleme (gerçek geçici klasörde; lfs Python'dan taklit) ---
 import os as _os, tempfile as _tf, shutil as _sh
@@ -847,6 +922,30 @@ inst:seriesDialog({ title = "Seri", books = { { filepath = "/b/x_tr.epub" }, { f
 """)
 _t = _last()["text"]
 assert _t.startswith("Seri\n\n2 cilt yayımlandı, 1 tanesi cihazda.\n1 cildin çevirisi bekliyor.") and "Dokununca" in _t, _t
+# Yayımlanmış cildi olmayan seri (1.10.0): kütüphane listesinde kendi satırı, dokununca bekleyen ciltleri.
+L4.execute(r"""
+package.loaded["eptranshelf"].pending = nil
+inst.settings:saveSetting("pending_cache", { seriler = { monogatari = { ad = "Monogatari", kisa_ad = "Monogatari" } },
+  kitaplar = {
+  { slug = "mono-7", durum = "cevriliyor", sira = 0, baslik = "NEKOMONOGATARI (BLACK)", seri = "monogatari", cilt = 7 },
+  { slug = "mono-w", durum = "sirada", sira = 1, baslik = "NEKOMONOKATARI WHITE", seri = "monogatari", cilt = 8 } } })
+local SH = package.loaded["eptranshelf"]
+SH.lastRefresh = SH.lastRefresh or function() return os.time() end   -- bu düzenekte raf modülü taklit
+LIB_ITEMS = inst:libraryItems(inst:cachedSeries())
+for _, it in ipairs(LIB_ITEMS) do if it.text == "Monogatari" then MONO_ROW = it end end
+shown = {}
+MONO_ITEMS = nil
+local showList = inst.showList
+inst.showList = function(_, title, items) MONO_TITLE, MONO_ITEMS = title, items end
+MONO_ROW.callback()
+inst.showList = showList
+""")
+assert L4.eval("MONO_ROW.mandatory") == "çevirisi bekliyor"
+assert L4.eval("MONO_TITLE") == "Monogatari"
+_mi = L4.eval("MONO_ITEMS")
+assert [(_mi[i]["text"], _mi[i]["mandatory"]) for i in range(1, len(_mi) + 1)] == [
+    ("Cilt 7 — NEKOMONOGATARI (BLACK)", "çevriliyor"), ("Cilt 8 — NEKOMONOKATARI WHITE", "sırada: 1.")], _mi
+L4.execute('package.loaded["eptranshelf"].pending = nil; inst.settings:saveSetting("pending_cache", nil)')
 # 8) Cihazdaki cilt (başka adla, başka klasörde) yerinde güncellenir: yan dosyası (ilerleme) korunur,
 #    indirme klasörüne ikinci bir kopya inmez. Kayıtta olmayan cilt indirme klasörüne iner.
 _old11 = _os.path.join(root4, "kitaplar", "Natsu Hyuuga - Cilt 11.epub")

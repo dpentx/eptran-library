@@ -1,4 +1,4 @@
 {
-  "surum": "1.9.0",
-  "not": "KOReader açılırken takılma giderildi: internet işleri artık arka planda. İndirirken okumaya devam edebilir, indirmeyi durdurabilir, güncellemelerin hepsini tek dokunuşla alabilirsin."
+  "surum": "1.10.0",
+  "not": "Yeni başlayan bir serinin henüz yayımlanmamış ciltleri de (ör. Monogatari) rafta ve kütüphane listesinde kendi serisinin altında toplanır."
 }
