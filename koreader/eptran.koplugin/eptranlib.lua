@@ -13,7 +13,7 @@ M.VERSION_URL = M.RAW_BASE .. "koreader/version.json"
 M.DEFAULT_WEB_BASE = "https://eptran-web-virid.vercel.app"
 -- Eklentinin sürümü. koreader/version.json'daki "surum" bundan büyükse kullanıcıya bir kez
 -- "yeni sürüm var" denir. Eklentiyi değiştiren her değişiklikte İKİSİ DE artırılır.
-M.PLUGIN_VERSION = "1.9.0"
+M.PLUGIN_VERSION = "1.10.0"
 M.REMOTE_PREFIX = "eptran://"
 -- Çevirisi bekleyen kitaplar (sıradakiler ve çevirisi sürenler): library'nin "bekleyenler" dalı.
 -- eptran'daki scripts/pending_books.py yazar; kapakların üstünde saat simgesi orada çizilir.
@@ -174,7 +174,7 @@ end
 --- Seri satırının sağ yanı: "4 cilt · son: Cilt 15" (ciltler doğal sırada olmalı).
 function M.seriesSummary(series)
     local vols = series and series.ciltler or {}
-    if #vols == 0 then return "boş" end
+    if #vols == 0 then return series and series.bekleyen and "çevirisi bekliyor" or "boş" end
     return #vols .. " cilt · son: " .. M.volumeLabel(vols[#vols].slug)
 end
 
@@ -370,11 +370,26 @@ local function safeAsset(p)
 end
 
 --- bekleyenler.json doğrulama: beklenen biçimde değilse nil + hata.
+--- Liste dizi olarak döner; "seriler" (seri klasörü -> { ad, kisa_ad }) yanında durur: katalogda henüz
+--- olmayan bir serinin (ilk cildi yayımlanmamış) rafta görünecek adı (bkz. withPendingSeries).
 function M.parsePending(data)
     if type(data) ~= "table" or type(data.kitaplar) ~= "table" then
         return nil, "bekleyenler listesi beklenen biçimde değil"
     end
     local out = {}
+    local names = {}
+    -- KOReader'ın JSON okuyucusu null'u fonksiyona çevirir: her alanın türüne bakılır.
+    if type(data.seriler) == "table" then
+        for key, v in pairs(data.seriler) do
+            if type(key) == "string" and key:match(PENDING_SLUG) and type(v) == "table" then
+                names[key] = {
+                    ad = type(v.ad) == "string" and v.ad ~= "" and v.ad or nil,
+                    kisa_ad = type(v.kisa_ad) == "string" and v.kisa_ad ~= "" and v.kisa_ad or nil,
+                }
+            end
+        end
+    end
+    out.seriler = names
     for _, k in ipairs(data.kitaplar) do
         if type(k) == "table" and type(k.slug) == "string" and k.slug:match(PENDING_SLUG) then
             out[#out + 1] = {
@@ -387,6 +402,33 @@ function M.parsePending(data)
                 cilt = tonumber(k.cilt),
                 kapak_saat = safeAsset(k.kapak_saat),
             }
+        end
+    end
+    return out
+end
+
+--[[
+Katalogdaki serilere, yalnızca çevirisi bekleyen kitabı olan serileri (ilk cildi henüz yayımlanmamış yeni
+bir seri, ör. Monogatari) boş ciltli olarak ekler: rafta ve kütüphane listesinde kendi klasörleri olur,
+bekleyen ciltleri orada cilt sırasıyla toplanır. Eskiden bu kitaplar seri katalogda olmadığı için üst
+düzeyde tek tek, serisiz duruyordu. Katalogdaki seriler ve sıraları aynen kalır, yeniler sona eklenir;
+girdi değişmez. Ad bekleyenler listesindeki "seriler"den (eptran'daki seri dosyası), yoksa klasör adı.
+]]
+function M.withPendingSeries(series_list, pending)
+    local out, known = {}, {}
+    for i, s in ipairs(series_list or {}) do
+        out[i] = s
+        local key = M.seriesKey(s)
+        if key then known[key] = true end
+    end
+    local names = type(pending) == "table" and type(pending.seriler) == "table" and pending.seriler or {}
+    for _, p in ipairs(M.visiblePending(pending, series_list)) do
+        local key = p.seri
+        if key and not known[key] then
+            known[key] = true
+            local info = names[key] or {}
+            out[#out + 1] = { klasor = key, ad = info.ad or info.kisa_ad or key, kisa_ad = info.kisa_ad,
+                              ciltler = {}, bekleyen = true }
         end
     end
     return out
@@ -441,6 +483,13 @@ end
 
 function M.pendingVolume(p)
     return p.cilt or trailingNumber(p.slug)
+end
+
+--- Listede bekleyen cildin etiketi: "Cilt 8"; numarası bilinmiyorsa kısa adı. Sıradaki kitabın kısa adı
+--- yüklenen dosyanın adından gelebilir ("monogatari_series_v08_-_…"), numara listedeki "cilt"ten.
+function M.pendingLabel(p)
+    local n = M.pendingVolume(p)
+    return n and ("Cilt " .. n) or tostring(p.slug)
 end
 
 --- Bekleyen kitabın serisi: listede seri yazıyorsa o; yoksa kısa adın öneki ("knh-04" -> "knh")

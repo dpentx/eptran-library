@@ -875,7 +875,8 @@ function Eptran:volumeItems(series)
             cilt = tonumber(vol.slug:match("(%d+)$")),
         }
     end
-    for _, p in ipairs(lib.pendingOfSeries(self:cachedPending(), series, self:cachedSeries())) do
+    for _, p in ipairs(lib.pendingOfSeries(self:cachedPending(), series,
+                                           lib.withPendingSeries(self:cachedSeries(), self:cachedPending()))) do
         items[#items + 1] = self:pendingItem(p)
         items[#items].cilt = lib.pendingVolume(p)
     end
@@ -891,7 +892,7 @@ end
 
 function Eptran:pendingItem(p)
     return {
-        text = lib.volumeLabel(p.slug) .. " — " .. p.baslik,
+        text = lib.pendingLabel(p) .. " — " .. p.baslik,
         mandatory = lib.pendingShort(p),
         callback = function() self:pendingDialog(p) end,
     }
@@ -987,7 +988,7 @@ function Eptran:updateMenus()
         self.library_menu:switchItemTable(nil, self:libraryItems(series), -1)
     end
     if isShown(self.volume_menu) then
-        for _, s in ipairs(series) do
+        for _, s in ipairs(lib.withPendingSeries(series, self:cachedPending())) do
             if s.klasor == self.volume_series then
                 self.volume_menu:switchItemTable(nil, self:volumeItems(s), -1)
             end
@@ -1045,6 +1046,9 @@ end
 function Eptran:libraryItems(series)
     local books = self:books()
     local items = {}
+    -- Henüz yayımlanmış cildi olmayan serilerin (ör. ilk cildi çevrilen Monogatari) bekleyen ciltleri de
+    -- kendi serilerinin altında toplansın.
+    series = lib.withPendingSeries(series, self:cachedPending())
     for _, s in ipairs(series) do
         local updates = #lib.updates({ s }, books, self.release_map, fileExists)
         items[#items + 1] = {
